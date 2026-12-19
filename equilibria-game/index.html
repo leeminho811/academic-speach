@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Equilibria 프로토타입</title>
+<meta name="claude:search" content="석회암 도시를 걸어 다니며 주민과 대화하고 산·염기 퍼즐을 푸는 탑다운 2D RPG 프로토타입이다. BTB 지시약으로 수로 물의 액성을 확인하고, 이온 입자 모형을 읽고, 중화 탱크에 수산화칼슘을 넣어 완전 중화를 맞춘다. 픽셀 폰트와 직접 그린 타일로 만든 교육용 화학 게임으로, 퍼즐 RPG나 어드벤처 게임과 비슷하다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ebe1cb,#161a19);--ink:light-dark(#1e2320,#ece3cf);--panel:light-dark(#f6efdf,#222826);--line:light-dark(#2b2f2c,#070908);--soft:light-dark(#5f584a,#b2a892);--btn:light-dark(#fffaf0,#2c3330);--acc:#3f9b5f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Galmuri11,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;overflow-x:clip}
+.band{padding-inline:max(16px,4vw)}
+header{max-width:960px;margin:0 auto;padding-block:20px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
+h1{font:400 clamp(32px,6vw,46px)/1.05 Galmuri14,Galmuri11,monospace;margin:0}
+header p{margin:0;color:var(--soft)}
+#frame{position:relative;max-width:960px;margin:0 auto;aspect-ratio:3/2;border:4px solid var(--line);border-radius:10px;overflow:hidden;background:#5a5852;box-shadow:0 8px 0 rgba(0,0,0,.22)}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+#quest{position:absolute;left:8px;top:8px;max-width:72%;background:rgba(20,24,22,.86);color:#f1e9d6;border:2px solid #070908;border-radius:5px;padding:5px 10px;font-size:13px;line-height:1.4}
+#quest b{font-weight:400;color:#9fe0b0;margin-right:6px}
+#dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:#dcc12c;border:1px solid #070908;vertical-align:-1px}
+#talk{position:absolute;left:8px;right:8px;bottom:8px;background:#f6efdf;color:#1e2320;border:3px solid #1e2320;border-radius:6px;padding:8px 14px 12px;font-size:clamp(14px,2.1vw,17px);line-height:1.45;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#who{display:inline-block;background:#1e2320;color:#f6efdf;padding:0 8px;border-radius:3px;font-size:13px;margin-bottom:2px}
+#line{margin:0}
+#talk i{position:absolute;right:12px;bottom:4px;font-style:normal;animation:blink 1s steps(2) infinite}
+#modal{position:fixed;inset:0;background:rgba(8,10,9,.72);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+#panel{width:min(620px,100%);background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.35);position:relative;outline:none}
+#panel h2{font:400 21px/1.25 Galmuri14,Galmuri11,monospace;margin:0 0 12px;padding-right:84px}
+#panel p{margin:8px 0}
+.x{position:absolute;right:12px;top:12px;min-height:36px;padding:4px 10px;font-size:13px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
+button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default;transform:none}
+button.main{background:var(--acc);color:#fff}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;width:100%}
+.opt.good{background:#3f9b5f;color:#fff;opacity:1}
+.opt.bad{background:#c8553d;color:#fff}
+.fb{margin-top:12px;padding:12px;border-radius:6px;border:2px solid var(--line);line-height:1.5}
+.fb.good{background:light-dark(#dff0e2,#1d3324)}
+.fb.bad{background:light-dark(#f7e0d8,#3a221c)}
+.fb button{display:block;margin-top:10px}
+.art{display:block;margin:0 auto 4px;width:100%;max-width:220px;height:auto}
+.art.wide{max-width:360px}
+.cap{color:var(--soft);font-size:14px}
+.q{font-size:17px;margin:14px 0 10px!important}
+.ion{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 7px;border-radius:15px;font-size:13px;border:2px solid rgba(0,0,0,.4);line-height:1}
+.ion.h{background:#e2574c;color:#fff}.ion.oh{background:#3b6fd1;color:#fff}.ion.cl{background:#5f8a5a;color:#fff}.ion.na{background:#9a6fc4;color:#fff}.ion.ca{background:#f2ecdf;color:#222}.ion.w{background:#a9d8ee;color:#123}
+.screen{background:#0f1a1d;border:3px solid #2e3a3e;border-radius:8px;padding:16px;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;box-shadow:inset 0 0 22px rgba(80,200,230,.28)}
+.tankwrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px}
+.tank{--liq:#dcc12c;position:relative;min-height:200px;border:3px solid var(--line);border-radius:10px 10px 26px 26px;background:linear-gradient(transparent 14%,var(--liq) 14%);padding:34px 10px 38px;transition:background .4s}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.btb{position:absolute;left:8px;bottom:8px;font-size:13px;background:rgba(255,255,255,.88);color:#222;padding:1px 8px;border-radius:4px}
+.side{display:grid;gap:8px;align-content:start}
+.therm{display:flex;align-items:flex-end;gap:8px;justify-content:center}
+.thermo{height:110px;width:22px;border:3px solid var(--line);border-radius:12px;position:relative;overflow:hidden;background:light-dark(#fff,#111)}
+#tfill{position:absolute;left:0;right:0;bottom:0;background:#d8452f;transition:height .4s}
+.bars{display:grid;gap:3px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:6px;font-size:13px}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--c);border:1px solid rgba(0,0,0,.35)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ctrl button{flex:1 1 220px}
+.learn{display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:10px 0;list-style:none}
+.learn li{border:2px solid var(--line);border-radius:14px;padding:2px 10px;font-size:14px}
+#pad{display:none;max-width:960px;margin:14px auto 0;justify-content:space-between;align-items:center;user-select:none;-webkit-user-select:none}
+#pad button{touch-action:none;padding:0;font-size:18px}
+.dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
+.dpad [data-d=up]{grid-column:2;grid-row:1}.dpad [data-d=left]{grid-column:1;grid-row:2}.dpad [data-d=right]{grid-column:3;grid-row:2}.dpad [data-d=down]{grid-column:2;grid-row:3}
+#btnA{width:80px;height:80px;border-radius:50%;background:var(--acc);color:#fff;font-size:22px}
+.help{max-width:960px;margin:14px auto 28px;color:var(--soft);font-size:14px}
+@media(pointer:coarse){#pad{display:flex}}
+@media(max-width:540px){.tankwrap{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:auto minmax(0,1fr);align-items:center}#panel{padding:16px}}
+@keyframes blink{50%{opacity:0}}
+@keyframes rise{from{transform:translateY(0);opacity:1}to{transform:translateY(-28px);opacity:0}}
+.bub{animation:rise 1.6s linear infinite}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>EQUILIBRIA</h1>
+  <p>무너진 균형 · 프로토타입 — 아시디아, 사라지는 석회의 도시</p>
+</header>
+<main class="band">
+  <div id="frame">
+    <canvas id="cv" width="960" height="640" aria-label="게임 화면: 석회암 도시 아시디아"></canvas>
+    <div id="quest"><span id="dot"></span><b>목표</b><span id="qtext"></span></div>
+    <div id="talk" hidden><span id="who"></span><p id="line"></p><i>▼</i></div>
+  </div>
+  <div id="pad">
+    <div class="dpad">
+      <button data-d="up" aria-label="위">▲</button>
+      <button data-d="left" aria-label="왼쪽">◀</button>
+      <button data-d="right" aria-label="오른쪽">▶</button>
+      <button data-d="down" aria-label="아래">▼</button>
+    </div>
+    <button id="btnA" aria-label="대화하기·조사하기">A</button>
+  </div>
+  <p class="help">이동: 방향키·WASD (폰은 아래 패드) · 대화·조사: Space·Enter·A · 그래픽과 수치는 프로토타입용 임시 값</p>
+</main>
+<div id="modal" hidden><div id="panel" tabindex="-1"></div></div>
+
+<script>
+{
+const TS=32,VW=15,VH=10,MW=30,MH=20,SC=2;
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=i=>document.getElementById(i);
+const hash=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* ---------- 상태 ---------- */
+const S={step:1,intro:false,modal:false,talk:null};
+const P={x:7,y:17,px:7*TS,py:17*TS,dir:'up',mv:null,body:'#3f9b5f',hair:'#2b2420',me:true};
+const fixed=()=>S.step>=5;
+const Q=['','석공 오르텐과 이야기하기','무너지는 아치 조사하기','관제실의 세라 찾아가기','중화 시설의 바론에게 가기','오르텐에게 돌아가 보고하기','프로토타입 완료 · 자유롭게 둘러보기'];
+
+/* ---------- 맵 ---------- */
+const map=[];
+for(let y=0;y<MH;y++){const r=[];for(let x=0;x<MW;x++){
+  let t='g';
+  if(x===0||y===0||x===MW-1||y===MH-1||(x<3&&y<4)||(x>MW-4&&y<3)||(x<2&&y>MH-4)||(x>MW-3&&y>MH-5))t='M';
+  if(y===9&&x>1&&x<MW-2)t='.';
+  if(y===15&&x>=7&&x<=23)t='.';
+  if((x===7||x===23)&&y>=5&&y<=17)t='.';
+  if(y>=4&&y<=6&&x>=8&&x<=21)t='.';
+  if(x===14||x===15)t=(y===9||y===15)?'=':'~';
+  r.push(t)}map.push(r)}
+
+const objs=[
+  {id:'arch',x:11,y:1,w:8,h:3},
+  {id:'house',x:2,y:10,w:3,h:2,roof:'#b5583c'},
+  {id:'house',x:9,y:11,w:3,h:2,roof:'#8a5a3c'},
+  {id:'house',x:3,y:16,w:3,h:2,roof:'#a5643a'},
+  {id:'ctrl',x:24,y:4,w:4,h:3},
+  {id:'tank',x:18,y:11,w:4,h:3},
+  {id:'pipe',x:16,y:12,w:2,h:1}
+];
+const npcs=[
+  {id:'orten',name:'석공 오르텐',x:10,y:5,dir:'down',body:'#8a6a48',hair:'#d8d2c4'},
+  {id:'mira',name:'주민 미라',x:6,y:12,dir:'down',body:'#7d5a9a',hair:'#3a2a24'},
+  {id:'sera',name:'관제사 세라',x:25,y:7,dir:'down',body:'#3f6fa8',hair:'#22222b'},
+  {id:'baron',name:'기관사 바론',x:20,y:14,dir:'left',body:'#c06a2c',hair:'#4a3020'}
+];
+const inObj=(x,y)=>objs.find(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h);
+const npcAt=(x,y)=>npcs.find(n=>n.x===x&&n.y===y);
+[[3,6],[5,5],[4,8],[10,7],[12,13],[11,17],[17,7],[19,8],[26,10],[27,13],[25,16],[17,17],[20,17],[4,14],[9,16],[21,3],[5,2],[27,8]]
+  .forEach(([x,y])=>{if(map[y][x]==='g'&&!inObj(x,y)&&!npcAt(x,y))map[y][x]='T'});
+const passable=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!'M~T'.includes(map[y][x])&&!inObj(x,y)&&!npcAt(x,y);
+
+/* ---------- 그리기 도구 ---------- */
+const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
+const oval=(x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()};
+const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()};
+const isW=t=>t==='~'||t==='=';
+
+function drawTile(t,x,y,tm){
+  const px=x*TS,py=y*TS,h=hash(x,y);
+  if(isW(t)){
+    const f=fixed();
+    ctx.fillStyle=f?'#4b9db0':'#b6bd45';ctx.fillRect(px,py,TS,TS);
+    ctx.fillStyle=f?'#3d8597':'#9fa73a';ctx.fillRect(x===14?px+14:px,py,18,TS);
+    ctx.fillStyle=f?'#b4e3ec':'#e6e78f';
+    ctx.fillRect(px+4+((x*13)%16),py+((tm*10+h*32)%30),8,2);
+    if(!isW(map[y][x-1])){ctx.fillStyle='#8f8166';ctx.fillRect(px,py,4,TS);ctx.fillStyle='#ddcfac';ctx.fillRect(px,py,2,TS)}
+    if(!isW(map[y][x+1])){ctx.fillStyle='#8f8166';ctx.fillRect(px+TS-4,py,4,TS);ctx.fillStyle='#ddcfac';ctx.fillRect(px+TS-2,py,2,TS)}
+    if(t==='='){
+      ctx.fillStyle='#9a7b50';ctx.fillRect(px,py+3,TS,26);
+      ctx.fillStyle='#7a5e3c';for(let i=6;i<TS;i+=8)ctx.fillRect(px+i,py+5,2,22);
+      ctx.fillStyle='#5e4630';ctx.fillRect(px,py+1,TS,4);ctx.fillRect(px,py+27,TS,4);
+    }
+    return;
+  }
+  if(t==='M'){
+    ctx.fillStyle='#5a5852';ctx.fillRect(px,py,TS,TS);
+    ctx.fillStyle='#46443f';ctx.fillRect(px,py+23,TS,9);
+    ctx.fillStyle='#7a766c';ctx.beginPath();ctx.moveTo(px+1+h*6,py+25);ctx.lineTo(px+13+h*5,py+4);ctx.lineTo(px+31,py+24);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#958f82';ctx.beginPath();ctx.moveTo(px+13+h*5,py+4);ctx.lineTo(px+19+h*4,py+12);ctx.lineTo(px+10+h*5,py+12);ctx.closePath();ctx.fill();
+    return;
+  }
+  if(t==='.'){
+    ctx.fillStyle='#e0d2b0';ctx.fillRect(px,py,TS,TS);
+    ctx.fillStyle='#c9b993';ctx.fillRect(px,py+15,TS,2);ctx.fillRect(px,py+31,TS,1);
+    ctx.fillRect(px+(y%2?8:24),py,2,15);ctx.fillRect(px+(y%2?24:8),py+17,2,14);
+    return;
+  }
+  ctx.fillStyle='#c2b089';ctx.fillRect(px,py,TS,TS);
+  ctx.fillStyle='#ad9b73';
+  ctx.fillRect(px+((h*97)|0)%28,py+((h*53)|0)%28,3,2);ctx.fillRect(px+((h*31)|0)%24+4,py+((h*71)|0)%24+4,2,2);
+  if(h>.72){ctx.fillStyle=fixed()?'#7f9a4a':'#9a8f52';const gx=px+((h*211)|0)%22+3;ctx.fillRect(gx,py+20,2,6);ctx.fillRect(gx+3,py+18,2,8)}
+  if(t==='T'){
+    const f=fixed();
+    ctx.fillStyle='rgba(0,0,0,.22)';oval(px+16,py+28,11,4);
+    ctx.fillStyle='#6a4e34';ctx.fillRect(px+13,py+16,6,12);
+    ctx.fillStyle=f?'#3f7a3a':'#7d7a3a';circle(px+16,py+12,11);
+    ctx.fillStyle=f?'#5c9a48':'#9a944a';circle(px+12,py+9,6);
+    if(!f){ctx.fillStyle='#655629';ctx.fillRect(px+20,py+14,3,3);ctx.fillRect(px+8,py+15,2,2)}
+  }
+}
+
+const DRAW={
+  house(o){
+    const px=o.x*TS,py=o.y*TS,w=o.w*TS,h=o.h*TS;
+    ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(px+6,py+h-2,w-4,6);
+    ctx.fillStyle='#ebdfc3';ctx.fillRect(px+2,py+27,w-4,h-27);
+    ctx.fillStyle='#d3c5a3';ctx.fillRect(px+w-12,py+27,10,h-27);
+    ctx.fillStyle=o.roof;ctx.beginPath();ctx.moveTo(px,py+30);ctx.lineTo(px+10,py+3);ctx.lineTo(px+w-10,py+3);ctx.lineTo(px+w,py+30);ctx.closePath();ctx.fill();
+    ctx.fillStyle='rgba(0,0,0,.14)';for(let i=px+16;i<px+w-12;i+=12)ctx.fillRect(i,py+5,2,23);
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(px+2,py+27,w-4,4);
+    ctx.fillStyle='#6b4a30';ctx.fillRect(px+w/2-7,py+h-22,14,22);
+    ctx.fillStyle='#e0b85a';ctx.fillRect(px+w/2+3,py+h-12,2,2);
+    ctx.fillStyle='#f7efdc';ctx.fillRect(px+8,py+38,16,12);ctx.fillRect(px+w-24,py+38,16,12);
+    ctx.fillStyle='#34444c';ctx.fillRect(px+10,py+40,12,8);ctx.fillRect(px+w-22,py+40,12,8);
+  },
+  ctrl(o,tm){
+    const px=o.x*TS,py=o.y*TS,w=o.w*TS,h=o.h*TS,f=fixed();
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(px+6,py+h-2,w-4,6);
+    ctx.fillStyle='#2d3437';ctx.fillRect(px+w-30,py+2,3,20);
+    ctx.fillStyle='#c9d2d4';oval(px+w-28,py+8,10,5);
+    ctx.fillStyle=(tm*2|0)%2?'#ff5a4a':'#7a2a22';circle(px+w-28,py+3,2.5);
+    ctx.fillStyle='#3f494d';ctx.fillRect(px,py+20,w,12);
+    ctx.fillStyle='#5c676b';ctx.fillRect(px+2,py+32,w-4,h-32);
+    ctx.fillStyle='#4b5559';ctx.fillRect(px+w-14,py+32,12,h-32);
+    ctx.fillStyle='#0f1a1d';ctx.fillRect(px+10,py+40,w-24,22);
+    ctx.fillStyle=f?'#8fe39c':'#7fd3e6';
+    for(let i=0;i<6;i++)ctx.fillRect(px+14+i*16,py+44+((i+(tm*3|0))%3)*5,11,3);
+    ctx.fillStyle='#2d3437';ctx.fillRect(px+w/2-10,py+h-26,20,26);
+    ctx.fillStyle='#8c8f8a';ctx.fillRect(px+w/2-14,py+h-4,28,4);
+  },
+  tank(o){
+    const px=o.x*TS,py=o.y*TS,w=o.w*TS,h=o.h*TS,f=fixed();
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(px+6,py+h-2,w-4,6);
+    ctx.fillStyle='#7d807b';ctx.fillRect(px+2,py+h-16,w-4,14);
+    ctx.fillStyle='#5d605b';ctx.fillRect(px+2,py+h-4,w-4,3);
+    const g=ctx.createLinearGradient(px+16,0,px+92,0);g.addColorStop(0,'#c9d0d2');g.addColorStop(1,'#66717a');
+    ctx.fillStyle=g;ctx.fillRect(px+16,py+18,76,h-36);oval(px+54,py+h-18,38,8);
+    ctx.fillStyle='#dfe5e6';oval(px+54,py+18,38,8);
+    ctx.fillStyle='#555f65';ctx.fillRect(px+16,py+36,76,4);ctx.fillRect(px+16,py+62,76,4);
+    ctx.fillStyle='#1d2427';ctx.fillRect(px+46,py+42,16,20);
+    ctx.fillStyle=f?'#3f9b5f':'#dcc12c';ctx.fillRect(px+48,py+50,12,10);
+    ctx.fillStyle='#ece6d6';ctx.fillRect(px+100,py+44,22,34);
+    ctx.fillStyle='#2f6fc4';ctx.fillRect(px+100,py+52,22,6);
+    ctx.fillStyle='#b8392b';circle(px+111,py+36,7);ctx.fillStyle='#7a2219';ctx.fillRect(px+104,py+35,14,2);ctx.fillRect(px+110,py+29,2,14);
+  },
+  pipe(o){
+    const px=o.x*TS,py=o.y*TS;
+    ctx.fillStyle='#7b8589';ctx.fillRect(px-4,py+12,o.w*TS+24,9);
+    ctx.fillStyle='#a3adb1';ctx.fillRect(px-4,py+12,o.w*TS+24,2);
+    ctx.fillStyle='#596367';for(let i=0;i<4;i++)ctx.fillRect(px+2+i*20,py+10,4,13);
+  },
+  arch(o,tm){
+    const px=o.x*TS,py=o.y*TS,f=fixed();
+    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(px+6,py+94,90,6);ctx.fillRect(px+166,py+94,90,6);
+    ctx.fillStyle='#e6d9b8';
+    ctx.beginPath();ctx.moveTo(px,py+96);ctx.lineTo(px,py+8);ctx.lineTo(px+256,py+8);ctx.lineTo(px+256,py+96);ctx.lineTo(px+160,py+96);ctx.lineTo(px+160,py+58);
+    ctx.arc(px+128,py+58,32,0,Math.PI,true);ctx.lineTo(px+96,py+96);ctx.closePath();ctx.fill();
+    ctx.fillStyle='#d2c29c';ctx.fillRect(px,py+8,256,8);ctx.fillRect(px+78,py+16,18,80);ctx.fillRect(px+238,py+16,18,80);
+    ctx.fillStyle='#c8b892';
+    for(let r=0;r<5;r++){const yy=py+30+r*14;
+      for(let s=0;s<2;s++){const bx=s?px+160:px;ctx.fillRect(bx,yy,96,2);for(let j=(r%2?12:26);j<96;j+=28)ctx.fillRect(bx+j,yy-12,2,12)}}
+    ctx.fillStyle='#f3ead3';ctx.fillRect(px,py+8,256,2);
+    if(!f){
+      ctx.fillStyle='rgba(150,142,40,.5)';ctx.fillRect(px+84,py+58,10,38);ctx.fillRect(px+162,py+64,10,32);ctx.fillRect(px+88,py+44,4,14);
+      ctx.fillStyle='#b9a982';circle(px+70,py+80,3);circle(px+186,py+74,2.5);circle(px+60,py+62,2);circle(px+200,py+86,3);
+      ctx.strokeStyle='#7d6f52';ctx.lineWidth=1.5;ctx.beginPath();
+      ctx.moveTo(px+92,py+20);ctx.lineTo(px+86,py+32);ctx.lineTo(px+92,py+40);ctx.lineTo(px+84,py+54);
+      ctx.moveTo(px+170,py+28);ctx.lineTo(px+178,py+38);ctx.lineTo(px+172,py+50);
+      ctx.moveTo(px+30,py+70);ctx.lineTo(px+40,py+78);ctx.lineTo(px+36,py+90);ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.2;
+      for(let i=0;i<5;i++){const yy=py+94-((tm*16+i*7)%30);ctx.beginPath();ctx.arc(px+100+(i%2)*4+(i>2?50:0),yy,1.8,0,7);ctx.stroke()}
+    }
+  }
+};
+
+function drawChar(c,tm){
+  const cx=c.px+16,top=c.py,b=c.moving?Math.abs(Math.sin(tm*16))*2:0,s=c.moving?Math.sin(tm*16)*1.5:0;
+  ctx.fillStyle='rgba(0,0,0,.25)';oval(cx,top+29,9,3.5);
+  ctx.fillStyle='#2f2a28';ctx.fillRect(cx-6,top+23+s,4,6);ctx.fillRect(cx+2,top+23-s,4,6);
+  ctx.fillStyle=c.body;rr(cx-8,top+13-b,16,13,4);
+  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(cx-8,top+21-b,16,2);
+  if(c.me){ctx.fillStyle='#efe4c8';ctx.fillRect(cx-8,top+13-b,16,3)}
+  ctx.fillStyle='#f1c9a0';circle(cx,top+9-b,7);
+  ctx.fillStyle=c.hair;ctx.beginPath();ctx.arc(cx,top+8-b,7.5,Math.PI,0);ctx.fill();
+  if(c.dir==='up')circle(cx,top+9-b,7);
+  ctx.fillStyle='#1e2320';
+  if(c.dir==='down'){ctx.fillRect(cx-4,top+9-b,2,2);ctx.fillRect(cx+2,top+9-b,2,2)}
+  else if(c.dir==='left')ctx.fillRect(cx-5,top+9-b,2,2);
+  else if(c.dir==='right')ctx.fillRect(cx+3,top+9-b,2,2);
+}
+function marker(x,y,tm){
+  const b=Math.sin(tm*5)*2;
+  ctx.fillStyle='#ffe14d';ctx.strokeStyle='#1e2320';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(x-6,y-16+b,12,14,3):ctx.rect(x-6,y-16+b,12,14);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#1e2320';ctx.fillRect(x-1,y-13+b,2,6);ctx.fillRect(x-1,y-5+b,2,2);
+}
+function label(txt,x,y){
+  ctx.font='11px Galmuri11, sans-serif';const w=ctx.measureText(txt).width+8;
+  ctx.fillStyle='rgba(20,24,22,.86)';ctx.fillRect(x-w/2,y-13,w,14);
+  ctx.fillStyle='#f1e9d6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y-6);
+}
+
+function draw(tm){
+  ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
+  const camX=Math.round(clamp(P.px+16-VW*TS/2,0,MW*TS-VW*TS)),camY=Math.round(clamp(P.py+16-VH*TS/2,0,MH*TS-VH*TS));
+  ctx.save();ctx.translate(-camX,-camY);
+  const x0=Math.floor(camX/TS),y0=Math.floor(camY/TS);
+  for(let y=y0;y<=y0+VH&&y<MH;y++)for(let x=x0;x<=x0+VW&&x<MW;x++)drawTile(map[y][x],x,y,tm);
+  objs.forEach(o=>DRAW[o.id](o,tm));
+  const list=npcs.map(n=>({...n,px:n.x*TS,py:n.y*TS,moving:false}));
+  list.push({...P,moving:!!P.mv});
+  list.sort((a,b)=>a.py-b.py).forEach(c=>drawChar(c,tm));
+  const goal={1:'orten',3:'sera',4:'baron',5:'orten'}[S.step];
+  npcs.forEach(n=>{
+    if(n.id===goal)marker(n.x*TS+16,n.y*TS-2,tm);
+    else if(Math.abs(n.x-P.x)+Math.abs(n.y-P.y)<=2)label(n.name,n.x*TS+16,n.y*TS-1);
+  });
+  if(S.step===2)marker(11*TS+128,1*TS+28,tm);
+  ctx.restore();
+}
+
+/* ---------- 이동·입력 ---------- */
+const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const held=[];
+const busy=()=>S.modal||!!S.talk;
+function update(dt){
+  if(P.mv){
+    P.mv.t+=dt*7;const k=Math.min(1,P.mv.t);
+    P.px=(P.mv.fx+(P.x-P.mv.fx)*k)*TS;P.py=(P.mv.fy+(P.y-P.mv.fy)*k)*TS;
+    if(k>=1)P.mv=null;
+  }
+  if(!P.mv&&!busy()&&held.length){
+    const d=held[held.length-1],[dx,dy]=DIRS[d];P.dir=d;
+    if(passable(P.x+dx,P.y+dy)){P.mv={fx:P.x,fy:P.y,t:0};P.x+=dx;P.y+=dy}
+  }
+}
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);requestAnimationFrame(frame)}
+
+function action(){
+  if(S.modal)return;
+  if(S.talk){nextLine();return}
+  if(P.mv)return;
+  const [dx,dy]=DIRS[P.dir];
+  if(interactAt(P.x+dx,P.y+dy))return;
+  for(const d in DIRS){const [ax,ay]=DIRS[d];if(interactAt(P.x+ax,P.y+ay)){P.dir=d;return}}
+}
+function interactAt(x,y){
+  const n=npcAt(x,y);
+  if(n){n.dir=P.x<n.x?'left':P.x>n.x?'right':P.y<n.y?'up':'down';TALK[n.id]();return true}
+  const o=inObj(x,y);
+  if(o&&USE[o.id]){USE[o.id]();return true}
+  return false;
+}
+
+const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+addEventListener('keydown',e=>{
+  if(S.modal)return;
+  const d=KEY[e.code];
+  if(d){e.preventDefault();if(!held.includes(d))held.push(d);return}
+  if(['Space','Enter','KeyE','KeyZ'].includes(e.code)){e.preventDefault();if(!e.repeat)action()}
+});
+addEventListener('keyup',e=>{const d=KEY[e.code];if(d){const i=held.indexOf(d);if(i>=0)held.splice(i,1)}});
+addEventListener('blur',()=>{held.length=0});
+document.querySelectorAll('[data-d]').forEach(b=>{
+  const d=b.dataset.d,up=()=>{const i=held.indexOf(d);if(i>=0)held.splice(i,1)};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);if(!held.includes(d))held.push(d)});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
+});
+$('btnA').addEventListener('pointerdown',e=>{e.preventDefault();action()});
+$('talk').addEventListener('click',()=>{if(S.talk)nextLine()});
+
+/* ---------- 대화 ---------- */
+function say(lines,cb){S.talk={lines,i:0,cb};showLine()}
+function showLine(){const [w,t]=S.talk.lines[S.talk.i];$('who').textContent=w;$('who').hidden=!w;$('line').textContent=t;$('talk').hidden=false}
+function nextLine(){
+  S.talk.i++;
+  if(S.talk.i>=S.talk.lines.length){const cb=S.talk.cb;S.talk=null;$('talk').hidden=true;cb&&cb()}
+  else showLine();
+}
+function setStep(n){S.step=n;$('qtext').textContent=Q[n];$('dot').style.background=n>=5?'#3f9b5f':'#dcc12c'}
+
+const TALK={
+  orten(){
+    const s=S.step;
+    if(s<=1)say([['석공 오르텐','균형 설계자님, 와 주셨군요. 균형의 탑이 멈춘 뒤로 도시의 상징인 아치가 하루가 다르게 깎여 나가고 있어요.'],['석공 오르텐','석회암으로 지은 아치인데… 수로와 닿은 쪽부터 녹아내리는 것 같아요. 직접 조사해 주시겠어요?']],()=>setStep(2));
+    else if(s===2)say([['석공 오르텐','아치는 바로 위쪽이에요. 가까이 가서 조사해 보세요.']]);
+    else if(s===3)say([['석공 오르텐','수로 물이 원인이라니… 관제실의 세라라면 수로 상태를 알 거예요. 동쪽 건물이에요.']]);
+    else if(s===4)say([['석공 오르텐','중화 시설은 남동쪽, 커다란 탱크가 있는 곳이에요.']]);
+    else if(s===5)say([['석공 오르텐','보세요! 아치에서 더 이상 거품이 올라오지 않아요.'],['석공 오르텐','그런데… 도시 전체를 전부 중성으로 만드는 게 정말 정답일까요? 탑이 왜 멈췄는지도 아직 모르고요.']],()=>{setStep(6);ending()});
+    else say([['석공 오르텐','다음 지역은 아직 공사 중이에요. (프로토타입 끝)']]);
+  },
+  mira(){say(S.step<5?[['주민 미라','요즘 수로 물에서 시큼한 냄새가 나요. 탑이 멈춘 뒤로 계속 이래요.']]:[['주민 미라','물 냄새가 사라졌어요! 정말 고마워요.']])},
+  sera(){
+    const s=S.step;
+    if(s<3)say([['관제사 세라','관제실은 지금 정신이 없어요. 센서 절반이 고장 났거든요.']]);
+    else if(s===3)say([['관제사 세라','아치 쪽 수로가 산성이라고요? 마침 살아 있는 센서 하나가 그 수로를 보고 있어요.'],['관제사 세라','모니터의 입자 모형을 같이 읽어 봐요.']],p2);
+    else if(s===4)say([['관제사 세라','필요한 양은 계산했으니, 이제 바론의 중화 시설에서 실제로 넣어야 해요.']]);
+    else say([['관제사 세라','센서 정상! 아치 수로는 이제 초록색, 중성 신호예요.']]);
+  },
+  baron(){
+    const s=S.step;
+    if(s<4)say([['기관사 바론','중화 탱크는 준비됐는데, 얼마나 넣어야 할지 모르면 못 돌려.']]);
+    else if(s===4)say([['기관사 바론','세라한테 들었어. H⁺ 6개를 전부 없애야 한다며?'],['기관사 바론','문제는 수산화 나트륨이 거의 바닥났다는 거야. 수산화 칼슘은 좀 남았는데, 한 단위에 OH⁻가 2개씩 나와. 잘 계산해서 넣어 봐.']],p3);
+    else say([['기관사 바론','탱크 온도가 딱 최고점에서 멈췄지. 완벽한 중화였어.']]);
+  }
+};
+const USE={
+  arch(){
+    const s=S.step;
+    if(s<2)say([['','거대한 석회암 아치다. 수로와 닿은 부분이 군데군데 패여 있다.']]);
+    else if(s===2)p1();
+    else if(s<5)say([['','표면에서 작은 거품이 계속 올라오고 있다.']]);
+    else say([['','거품이 멈췄다. 아치가 더 이상 깎이지 않는다.']]);
+  },
+  ctrl(){say([['','관제실. 화면마다 수로 센서 값이 깜박이고 있다.']])},
+  tank(){say([['','중화 탱크. 옆에 수산화 칼슘과 수산화 나트륨 공급 밸브가 달려 있다.']])},
+  house(){say([['','문이 굳게 닫혀 있다.']])}
+};
+
+/* ---------- 모달·퍼즐 ---------- */
+const LBL={h:'H⁺',oh:'OH⁻',cl:'Cl⁻',na:'Na⁺',ca:'Ca²⁺',w:'H₂O'};
+const ions=a=>a.map(k=>`<span class="ion ${k}">${LBL[k]}</span>`).join('');
+function openModal(html,exit=true){
+  S.modal=true;held.length=0;
+  $('panel').innerHTML=(exit?'<button class="x" id="x">나가기</button>':'')+html;
+  $('modal').hidden=false;$('panel').focus({preventScroll:true});
+  if(exit)$('x').onclick=closeModal;
+}
+function closeModal(){S.modal=false;$('modal').hidden=true;$('panel').innerHTML=''}
+
+function quiz(o){
+  openModal(`<h2>${o.title}</h2>${o.art||''}<p class="cap">${o.cap||''}</p><p class="q">${o.q}</p>
+  <div class="opts">${o.opts.map((t,i)=>`<button class="opt" data-i="${i}">${t}</button>`).join('')}</div><div id="fb" class="fb" hidden></div>`);
+  const all=[...$('panel').querySelectorAll('.opt')];
+  all.forEach(b=>b.onclick=()=>{
+    const fb=$('fb');
+    if(+b.dataset.i===o.ok){
+      b.classList.add('good');all.forEach(x=>x.disabled=true);
+      fb.className='fb good';fb.innerHTML=`<b>정답!</b> ${o.explain}<button id="go" class="main">다음 ▶</button>`;
+      fb.hidden=false;$('go').onclick=o.next;$('go').focus({preventScroll:true});
+    }else{
+      b.classList.add('bad');b.disabled=true;
+      fb.className='fb bad';fb.innerHTML=`<b>다시 생각해 봐.</b> ${o.hint}`;fb.hidden=false;
+    }
+  });
+}
+const tubeSVG=c=>`<svg class="art" viewBox="0 0 200 170" role="img" aria-label="BTB 용액을 떨어뜨린 시험관">
+<path d="M94 2 h12 v22 l-6 9 l-6 -9z" fill="#8a8f8c" stroke="#2b2f2c" stroke-width="3"/><circle cx="100" cy="40" r="4" fill="${c}"/>
+<rect x="72" y="48" width="56" height="10" rx="3" fill="#2b2f2c"/>
+<path d="M80 56 h40 v80 a20 20 0 0 1 -40 0z" fill="#ffffff" fill-opacity=".6" stroke="#2b2f2c" stroke-width="4"/>
+<path d="M84 86 h32 v50 a16 16 0 0 1 -32 0z" fill="${c}"/></svg>`;
+const stoneSVG=()=>`<svg class="art wide" viewBox="0 0 300 160" role="img" aria-label="기포가 생기는 석회암과 변화 없는 화강암">
+<path d="M20 124 q10 -54 55 -58 q45 0 55 58z" fill="#e8dcbc" stroke="#2b2f2c" stroke-width="4"/>
+<path d="M44 96 q22 -7 44 0" fill="none" stroke="#c4ad74" stroke-width="6" stroke-linecap="round"/>
+${[48,64,78,92,104,58].map((x,i)=>`<circle class="bub" cx="${x}" cy="${86-(i%3)*4}" r="${2.5+i%3}" fill="none" stroke="#3f7f9a" stroke-width="2" style="animation-delay:${i*.27}s"/>`).join('')}
+<path d="M170 124 q8 -52 55 -56 q48 2 55 56z" fill="#9b9a97" stroke="#2b2f2c" stroke-width="4"/>
+${[[196,100],[214,88],[236,104],[252,92],[224,112],[206,114]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="${i%2?2:3}" fill="${i%2?'#efefe9':'#3e3e3c'}"/>`).join('')}
+<path d="M194 96 q22 -7 44 0" fill="none" stroke="#6f6e6b" stroke-width="6" stroke-linecap="round"/>
+<text x="75" y="152" text-anchor="middle" font-size="15" fill="currentColor">아치의 석회암</text>
+<text x="225" y="152" text-anchor="middle" font-size="15" fill="currentColor">화강암</text></svg>`;
+
+function p1(){quiz({
+  title:'현장 조사 1/2 · 수로 물 시료',art:tubeSVG('#dcc12c'),
+  cap:'아치 아래 수로 물에 BTB 용액을 몇 방울 떨어뜨렸더니 노란색으로 변했다.',
+  q:'이 수로 물의 액성은?',opts:['산성','중성','염기성'],ok:0,
+  hint:'BTB 용액이 어떤 액성에서 노란색을 띠는지 떠올려 봐.',
+  explain:'BTB 용액은 산성에서 노란색, 중성에서 초록색, 염기성에서 파란색을 띤다.',next:p1b})}
+function p1b(){quiz({
+  title:'현장 조사 2/2 · 석재 비교',art:stoneSVG(),
+  cap:'같은 수로 물을 떨어뜨리자 아치의 석회암에서만 기포가 생겼다.',
+  q:'아치가 빠르게 깎이는 이유로 가장 알맞은 것은?',
+  opts:['석회암 속 탄산 칼슘이 산과 반응해 이산화 탄소가 발생하기 때문','수로 물이 염기성이라 석재를 녹이기 때문','석회암이 화강암보다 물을 더 많이 흡수하기 때문'],ok:0,
+  hint:'석회암의 주성분은 탄산 칼슘(CaCO₃)이야. 산의 성질 중에 기체가 생기는 반응이 있었지?',
+  explain:'산은 탄산 칼슘과 반응해 이산화 탄소 기체를 만든다. 이건 중화 반응이 아니라 <b>산의 성질</b>이야. 아치를 지키려면 수로 물의 H⁺를 줄여야 해. 바로 <b>중화</b>!',
+  next:()=>{closeModal();setStep(3);say([['','조사 결과: 산성 수로 물이 아치의 탄산 칼슘을 녹이고 있다.'],['','수로 물을 얼마나 중화해야 할지 알려면 동쪽 관제실로 가 보자.']])}})}
+
+const monitor=`<div class="screen">${ions(['h','cl','h','cl','h','cl','h','cl','h','cl','h','cl'])}</div>`;
+function p2(){quiz({
+  title:'관제실 · 수로 센서 1/2',art:monitor,
+  cap:'센서 모니터: 아치로 흐르는 수로 물의 입자 모형 (단위 부피당)',
+  q:'이 물을 완전히 중화하려면 OH⁻가 몇 개 필요할까?',opts:['3개','6개','12개'],ok:1,
+  hint:'H⁺와 OH⁻는 몇 대 몇으로 반응해 물이 될까?',
+  explain:'H⁺ + OH⁻ → H₂O. 수소 이온과 수산화 이온은 1 : 1로 반응한다. H⁺가 6개니까 OH⁻도 6개 필요해.',next:p2b})}
+function p2b(){quiz({
+  title:'관제실 · 수로 센서 2/2',art:monitor,
+  cap:'세라: "중화가 끝난 뒤 센서에는 뭐가 잡힐까요?"',
+  q:'완전히 중화된 뒤에도 물속에 남아 있는 이온은?',
+  opts:['H⁺와 OH⁻','Cl⁻처럼 반응에 참여하지 않은 이온','아무 이온도 남지 않는다'],ok:1,
+  hint:'H⁺와 OH⁻는 물이 되어 사라지지만, 모든 이온이 반응하는 건 아니야.',
+  explain:'반응에 참여하지 않는 이온을 <b>구경꾼 이온</b>이라고 한다. 중화가 끝나도 Cl⁻와 염기에서 온 양이온은 물속에 그대로 남는다.',
+  next:()=>{closeModal();setStep(4);say([['관제사 세라','계산 끝! OH⁻ 6개예요. 이제 남동쪽 중화 시설의 바론에게 가 보세요.']])}})}
+
+let T;
+const T0=()=>({H:6,Cl:6,OH:0,Na:0,Ca:0,W:0,ca:3,na:2,temp:20,log:'탱크에 아치 수로의 물을 채웠다. (H⁺ 6개, Cl⁻ 6개)'});
+function p3(){
+  T=T0();
+  openModal(`<h2>중화 시설 · 탱크 제어</h2>
+  <div class="tankwrap">
+    <div id="tank" class="tank"><div id="chips" class="chips"></div><span id="btb" class="btb"></span></div>
+    <div class="side">
+      <div class="therm"><div class="thermo"><div id="tfill"></div></div><b id="tval"></b></div>
+      <div id="bars" class="bars"></div>
+    </div>
+  </div>
+  <p id="tlog" class="cap"></p>
+  <div class="ctrl"><button id="addCa" class="main"></button><button id="addNa"></button></div>
+  <div class="ctrl"><button id="drain">배수하고 처음부터</button><button id="open">수문 열기</button></div>
+  <div id="fb" class="fb" hidden></div>`);
+  $('addCa').onclick=()=>add('ca');$('addNa').onclick=()=>add('na');
+  $('drain').onclick=()=>{T=T0();T.log='탱크를 비우고 수로 물을 다시 채웠다.';$('fb').hidden=true;renderTank()};
+  $('open').onclick=openGate;
+  renderTank();
+}
+function add(k){
+  if(T[k]<=0)return;
+  const n=k==='ca'?2:1;T[k]--;if(k==='ca')T.Ca++;else T.Na++;
+  T.OH+=n;const r=Math.min(T.H,T.OH);T.H-=r;T.OH-=r;T.W+=r;T.temp+=1.6*r-.4*(n-r);
+  T.log=`${k==='ca'?'Ca(OH)₂':'NaOH'} 1단위 → OH⁻ ${n}개 투입, 물 ${r}개 생성.`+(T.H?` 남은 H⁺ ${T.H}개.`:T.OH?` OH⁻ ${T.OH}개가 남았다!`:' H⁺와 OH⁻가 모두 사라졌다.');
+  $('fb').hidden=true;renderTank();
+}
+function renderTank(){
+  const st=T.H>0?0:T.OH>0?2:1;
+  $('tank').style.setProperty('--liq',['#dcc12c','#3f9b5f','#2f6fc4'][st]);
+  $('btb').textContent='BTB: '+['노란색 · 산성','초록색 · 중성','파란색 · 염기성'][st];
+  const parts=[];[['h',T.H],['oh',T.OH],['cl',T.Cl],['na',T.Na],['ca',T.Ca],['w',T.W]].forEach(([k,n])=>{for(let i=0;i<n;i++)parts.push(k)});
+  $('chips').innerHTML=ions(parts);
+  $('tfill').style.height=clamp((T.temp-15)/20*100,0,100)+'%';
+  $('tval').textContent=T.temp.toFixed(1)+'°C';
+  $('bars').innerHTML=[['h',T.H,'#e2574c'],['oh',T.OH,'#3b6fd1'],['cl',T.Cl,'#5f8a5a'],['na',T.Na,'#9a6fc4'],['ca',T.Ca,'#d8cfb8']]
+    .map(([k,n,c])=>`<div class="bar"><span>${LBL[k]}</span><i style="--c:${c};width:${Math.max(n/8*100,0)}%"></i><span>${n}</span></div>`).join('');
+  $('addCa').textContent=`Ca(OH)₂ 넣기 · OH⁻ 2개 (남은 ${T.ca})`;$('addCa').disabled=!T.ca;
+  $('addNa').textContent=`NaOH 넣기 · OH⁻ 1개 (남은 ${T.na})`;$('addNa').disabled=!T.na;
+  $('tlog').textContent=T.log;
+}
+function openGate(){
+  const fb=$('fb');fb.hidden=false;
+  if(T.H>0){fb.className='fb bad';fb.innerHTML=`<b>아직 산성이야.</b> H⁺가 ${T.H}개 남아 있어. BTB가 노란색이면 산성이라는 뜻이야.`;return}
+  if(T.OH>0){fb.className='fb bad';fb.innerHTML=`<b>너무 많이 넣었어!</b> OH⁻가 ${T.OH}개 남아서 염기성이 됐어(BTB 파란색). 지나친 중화도 수로 생태계를 망가뜨려. 배수하고 다시 해 보자.`;return}
+  const left=[`Cl⁻ ${T.Cl}개`];if(T.Ca)left.push(`Ca²⁺ ${T.Ca}개`);if(T.Na)left.push(`Na⁺ ${T.Na}개`);
+  const salt=[T.Ca?'염화 칼슘':'',T.Na?'염화 나트륨':''].filter(Boolean).join(', ');
+  fb.className='fb good';
+  fb.innerHTML=`<b>완전 중화!</b> 물 ${T.W}개가 생기는 동안 온도가 계속 올라 지금이 최고점이야(중화열). 남은 ${left.join(', ')}는 구경꾼 이온이고, 물을 증발시키면 ${salt} 같은 염으로 얻을 수 있어.<button id="go" class="main">수로로 내보내기 ▶</button>`;
+  ['addCa','addNa','drain','open'].forEach(i=>$(i).disabled=true);
+  $('go').focus({preventScroll:true});
+  $('go').onclick=()=>{closeModal();setStep(5);say([['','중화된 물이 수로로 흘러가자 물빛이 맑아졌다.'],['기관사 바론','온도가 딱 최고점에서 멈췄어. 완벽한 중화야!'],['','오르텐에게 돌아가 결과를 알려 주자.']])};
+}
+
+function intro(){
+  openModal(`<h2>EQUILIBRIA · 무너진 균형</h2>
+  <p>산성 문명과 염기성 문명이 중화 반응으로 균형을 지켜 온 대륙, 이퀼리브리아.</p>
+  <p>어느 날 대륙 중앙의 <b>균형의 탑</b>이 멈추고, 산악 국가 아시디아의 석회암 도시가 무너지기 시작했다.</p>
+  <p>당신은 고대 화학 기술을 되살릴 수 있는 <b>균형 설계자</b>다.</p>
+  <p class="cap">이동: 방향키·WASD (폰은 화면 아래 패드) · 대화·조사: Space·Enter·A</p>
+  <div class="ctrl"><button id="start" class="main">시작하기</button></div>`,false);
+  $('start').onclick=()=>{S.intro=true;closeModal()};
+  $('start').focus({preventScroll:true});
+}
+function ending(){
+  openModal(`<h2>프로토타입 끝</h2>
+  <p>아시디아의 아치를 지켜 냈다. 하지만 오르텐의 말처럼, 모든 땅을 pH 7로 만드는 것이 정말 균형일까?</p>
+  <p class="cap">이번 퀘스트에서 쓴 개념</p>
+  <ul class="learn"><li>지시약 (BTB)</li><li>산의 성질 (탄산 칼슘)</li><li>H⁺ + OH⁻ → H₂O, 1 : 1</li><li>구경꾼 이온과 염</li><li>중화열</li></ul>
+  <p class="cap">다음 지역: 크로마 숲 · 테르미온 (개발 예정)</p>
+  <div class="ctrl"><button id="stay" class="main">계속 둘러보기</button><button id="again">처음부터 다시</button></div>`,false);
+  $('stay').onclick=closeModal;
+  $('again').onclick=()=>{closeModal();setStep(1);Object.assign(P,{x:7,y:17,px:7*TS,py:17*TS,dir:'up',mv:null})};
+  $('stay').focus({preventScroll:true});
+}
+
+/* ---------- 시작 ---------- */
+window.claude?.hot?.snapshot?.(()=>({step:S.step,intro:S.intro,x:P.x,y:P.y,dir:P.dir}));
+function boot(d){
+  d=d||{};
+  if(d.step>=1&&d.step<=6){
+    S.step=d.step;S.intro=!!d.intro;
+    if(Number.isInteger(d.x)&&Number.isInteger(d.y)&&passable(d.x,d.y)){P.x=d.x;P.y=d.y}
+    if(DIRS[d.dir])P.dir=d.dir;
+  }
+  P.px=P.x*TS;P.py=P.y*TS;setStep(S.step);
+  if(!S.intro)intro();
+  requestAnimationFrame(t=>{last=t;frame(t)});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
