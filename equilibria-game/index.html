@@ -4,27 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Equilibria 프로토타입</title>
-<meta name="claude:search" content="다섯 왕국으로 나뉜 대륙을 돌아다니며 산·염기 퀘스트를 푸는 탑다운 2D RPG 프로토타입이다. 기술공, 견습공, 증기기관사 중 한 명을 골라 지시약으로 물질의 액성을 확인해 도감에 기록하고, 이온 입자 모형으로 중화 반응 퍼즐을 풀어 대륙의 H⁺와 OH⁻ 균형을 되찾는다. 낮과 밤이 바뀌고 밤에만 나타나는 상인이 있는 픽셀 스타일 교육용 화학 게임으로, 퍼즐 RPG나 어드벤처 게임과 비슷하다.">
+<meta name="claude:search" content="다섯 왕국으로 나뉜 대륙을 돌아다니며 산·염기 퀘스트를 푸는 탑다운 픽셀 RPG 프로토타입이다. 석영 궁전의 사막 왕국 아시디아, 원형 성곽 도시 뉴트랄리스, 대리석 탑과 유리 돔의 알칼리아, 지시약 강이 흐르는 숲 크로마, 증기 기차가 도는 테르미온을 탐험한다. 기술공, 견습공, 증기기관사 중 한 명을 골라 지시약으로 물질의 액성을 확인하고, 정보 쪽지를 밤의 상인에게 팔고, 이온 입자 모형으로 중화 반응 퍼즐을 풀어 균형의 파편 다섯 개를 모은다. 교육용 화학 게임으로 퍼즐 RPG, 어드벤처 게임과 비슷하다.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ebe1cb,#161a19);--ink:light-dark(#1e2320,#ece3cf);--panel:light-dark(#f6efdf,#222826);--line:light-dark(#2b2f2c,#070908);--soft:light-dark(#5f584a,#b2a892);--btn:light-dark(#fffaf0,#2c3330);--acc:#3f9b5f;--acid:#e2c52c;--base:#2f6fc4}
+:root{color-scheme:light dark;--bg:light-dark(#ebe1cb,#141817);--ink:light-dark(#1e2320,#ece3cf);--panel:light-dark(#f6efdf,#222826);--line:light-dark(#2b2f2c,#070908);--soft:light-dark(#5f584a,#b2a892);--btn:light-dark(#fffaf0,#2c3330);--acc:#2a9d8f;--acc2:light-dark(#1f7a6f,#5cc6b8);--acid:#e2c52c;--base:#2f6fc4}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Galmuri11,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;overflow-x:clip}
-.band{padding-inline:max(16px,4vw)}
+.band{padding-inline:max(12px,4vw)}
 header{max-width:960px;margin:0 auto;padding-block:20px 12px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px}
-h1{font:400 clamp(32px,6vw,46px)/1.05 Galmuri14,Galmuri11,monospace;margin:0}
+h1{font:400 clamp(32px,6vw,46px)/1.05 Galmuri14,Galmuri11,monospace;margin:0;letter-spacing:.02em}
 header p{margin:0;color:var(--soft)}
-#frame{position:relative;max-width:960px;margin:0 auto;aspect-ratio:3/2;border:4px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden;background:#5a5852}
-canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-#where{position:absolute;left:8px;top:8px;max-width:80%;background:rgba(20,24,22,.86);color:#f1e9d6;border:2px solid #070908;border-radius:5px;padding:4px 10px;font-size:13px;line-height:1.4}
-#toast{position:absolute;left:50%;top:18%;transform:translateX(-50%);background:#f6efdf;color:#1e2320;border:3px solid #1e2320;border-radius:6px;padding:6px 14px;font-size:clamp(13px,2vw,16px);text-align:center;max-width:86%;box-shadow:0 4px 0 rgba(0,0,0,.35);pointer-events:none}
-#talk{position:absolute;left:8px;right:8px;bottom:8px;background:#f6efdf;color:#1e2320;border:3px solid #1e2320;border-radius:6px;padding:8px 14px 12px;font-size:clamp(14px,2.1vw,17px);line-height:1.45;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+#frame{position:relative;max-width:960px;margin:0 auto;aspect-ratio:3/2;border:4px solid var(--line);border-radius:10px 10px 0 0;overflow:hidden;background:#1b1d22}
+canvas{display:block;image-rendering:pixelated}
+#cv{width:100%;height:100%}
+#where{position:absolute;left:8px;top:8px;max-width:80%;background:rgba(18,22,26,.86);color:#f1e9d6;border:2px solid #070908;border-radius:5px;padding:3px 10px;font-size:13px;line-height:1.4;pointer-events:none}
+#toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:#f6efdf;color:#1e2320;border:3px solid #1e2320;border-radius:6px;padding:6px 14px;font-size:clamp(13px,2vw,16px);text-align:center;width:max-content;max-width:86%;box-shadow:0 4px 0 rgba(0,0,0,.35);pointer-events:none}
+#talk{position:absolute;left:8px;right:8px;bottom:8px;background:#f6efdf;color:#1e2320;border:3px solid #1e2320;border-radius:6px;padding:10px 14px 12px;font-size:clamp(14px,2.1vw,17px);line-height:1.45;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.35);display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:start;max-height:calc(100% - 16px);overflow:auto}
+#talk.nf{grid-template-columns:minmax(0,1fr)}#talk.nf #face{display:none}
+#face{width:64px;height:64px;background:#d9ccb0;border:2px solid #1e2320;border-radius:4px}
 #who{display:inline-block;background:#1e2320;color:#f6efdf;padding:0 8px;border-radius:3px;font-size:13px;margin-bottom:2px}
 #line{margin:0}
-#talk i{position:absolute;right:12px;bottom:4px;font-style:normal;animation:blink 1s steps(2) infinite}
+#choices{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#choices button{min-height:40px;font-size:14px;padding:6px 12px;background:#fffaf0;color:#1e2320;border-color:#1e2320;box-shadow:0 3px 0 #1e2320}
+#choices button.sel{background:#2a9d8f;color:#fff}
+#more{position:absolute;right:12px;bottom:4px;font-style:normal;animation:blink 1s steps(2) infinite}
 #bar{max-width:960px;margin:0 auto;border:4px solid var(--line);border-top:0;border-radius:0 0 10px 10px;background:var(--panel);padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;box-shadow:0 8px 0 rgba(0,0,0,.22)}
 .gauge{display:grid;grid-template-columns:auto minmax(150px,230px);align-items:center;gap:2px 8px;font-size:13px}
 .gw{display:flex;align-items:center;gap:5px}.gw .g{flex:1}.gw small{font-size:13px}
@@ -32,16 +38,19 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
 .g{position:relative;height:14px;border:2px solid var(--line);border-radius:7px;background:light-dark(#fff,#111);overflow:hidden}
 .g i{position:absolute;top:0;bottom:0;transition:all .4s}
 .g b{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:var(--line)}
-#inv{display:flex;flex-wrap:wrap;gap:6px;font-size:13px}
-#inv span{border:2px solid var(--line);border-radius:12px;padding:1px 9px;background:var(--btn)}
-#inv span.off{opacity:.45}
+#inv{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;flex:1 1 260px}
+#inv span{border:2px solid var(--line);border-radius:12px;padding:1px 9px;background:var(--btn);display:inline-flex;align-items:center;gap:5px}
+#inv span.off{opacity:.42}
+#inv span i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(0,0,0,.5);display:inline-block}
+#inv span.sh{border-color:#a8811c;background:light-dark(#fff4cf,#3a3220)}
 #book{margin-left:auto}
 .hint{max-width:960px;margin:12px auto 0;font-size:15px}
-.hint b{font-weight:400;color:var(--acc)}
+.hint b{font-weight:400;color:var(--acc2)}
 #modal{position:fixed;inset:0;background:rgba(8,10,9,.72);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
-#panel{width:min(640px,100%);background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.35);position:relative;outline:none}
+#panel{width:min(680px,100%);background:var(--panel);color:var(--ink);border:3px solid var(--line);border-radius:10px;padding:20px;box-shadow:0 8px 0 rgba(0,0,0,.35);position:relative;outline:none}
+#panel.letter{background:#f3e6c4;color:#3a2a18;border-color:#6b4a2b}
 #panel h2{font:400 21px/1.25 Galmuri14,Galmuri11,monospace;margin:0 0 10px;padding-right:84px}
-#panel h3{font-weight:400;font-size:16px;margin:16px 0 6px;color:var(--acc)}
+#panel h3{font-weight:400;font-size:16px;margin:16px 0 6px;color:var(--acc2)}
 #panel p{margin:8px 0}
 .x{position:absolute;right:12px;top:12px;min-height:36px;padding:4px 10px;font-size:13px}
 button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink);cursor:pointer;box-shadow:0 3px 0 var(--line)}
@@ -54,9 +63,10 @@ button.main{background:var(--acc);color:#fff}
 .fb.bad{background:light-dark(#f7e0d8,#3a221c)}
 .fb button{display:block;margin-top:10px}
 .cap{color:var(--soft);font-size:14px}
+.note{font-size:13px;color:var(--soft);border-left:3px solid var(--acc);padding-left:8px}
 .q{font-size:17px;margin:14px 0 8px!important}
-.ph{display:inline-block;border-radius:10px;padding:0 8px;font-size:13px;border:2px solid rgba(0,0,0,.4);color:#fff;background:#888}
-.ph.acid{background:var(--acid);color:#2a2400}.ph.neutral{background:var(--acc)}.ph.base{background:var(--base)}
+.ph{display:inline-block;border-radius:10px;padding:0 8px;font-size:13px;border:2px solid rgba(0,0,0,.4);color:#fff;background:#888;white-space:nowrap}
+.ph.acid{background:var(--acid);color:#2a2400}.ph.neutral{background:#3f9b5f}.ph.base{background:var(--base)}
 .ion{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 7px;border-radius:15px;font-size:13px;border:2px solid rgba(0,0,0,.4);line-height:1}
 .ion.h{background:#e2574c;color:#fff}.ion.oh{background:#3b6fd1;color:#fff}.ion.cl{background:#5f8a5a;color:#fff}.ion.na{background:#9a6fc4;color:#fff}.ion.ca{background:#f2ecdf;color:#222}.ion.w{background:#a9d8ee;color:#123}
 .tankwrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px}
@@ -72,18 +82,27 @@ button.main{background:var(--acc);color:#fff}
 .bar i{display:block;height:10px;border-radius:5px;background:var(--c);border:1px solid rgba(0,0,0,.35)}
 .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .ctrl button{flex:1 1 180px}
+.ctrl.sm button{flex:1 1 120px}
 .res{display:grid;gap:6px;margin-top:8px}
 .res div{display:flex;align-items:center;gap:8px;font-size:15px}
-.sw{width:26px;height:26px;border-radius:5px;border:2px solid var(--line);flex:none}
+.sw{width:26px;height:26px;border-radius:5px;border:2px solid var(--line);flex:none;display:inline-block;vertical-align:middle}
 .sw.e{background:repeating-linear-gradient(45deg,#fff 0 4px,#e8e2d4 4px 8px)}
 .roles{display:grid;gap:10px}
-.role{text-align:left;display:grid;gap:2px;padding:12px 14px}
+.role{text-align:left;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;padding:10px 14px;align-items:center}
+.role canvas{grid-row:1/4;width:48px;height:72px}
 .role b{font-weight:400;font-size:17px}
 .role span{font-size:14px;color:var(--soft)}
-.role.main span{color:#e9f6ec}
+.role.main span{color:#e3f4f1}
 .list{list-style:none;padding:0;margin:0;display:grid;gap:4px}
-.list li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--soft);padding:3px 0;font-size:15px}
+.list li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px dashed var(--soft);padding:3px 0;font-size:15px}
 .list li.done{color:var(--soft)}
+.list li button{min-height:36px;padding:2px 10px;font-size:13px;flex:none}
+.grid3{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:14px}
+.grid3 button{min-height:40px;padding:4px 6px;font-size:13px}
+.grid3 .h{text-align:center;color:var(--soft)}
+.tube{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border:2px dashed var(--soft);border-radius:6px;font-size:13px}
+select{font:inherit;font-size:15px;min-height:44px;border:2px solid var(--line);border-radius:6px;background:var(--btn);color:var(--ink);padding:4px 8px}
+#mapc{width:100%;height:auto;border:2px solid var(--line);border-radius:6px;background:#1b1d22}
 #pad{display:none;max-width:960px;margin:14px auto 0;justify-content:space-between;align-items:center;user-select:none;-webkit-user-select:none}
 #pad button{touch-action:none;padding:0;font-size:18px}
 .dpad{display:grid;grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,56px);gap:4px}
@@ -91,7 +110,7 @@ button.main{background:var(--acc);color:#fff}
 #btnA{width:80px;height:80px;border-radius:50%;background:var(--acc);color:#fff;font-size:22px}
 .help{max-width:960px;margin:12px auto 28px;color:var(--soft);font-size:14px}
 @media(pointer:coarse){#pad{display:flex}}
-@media(max-width:540px){.tankwrap{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:auto minmax(0,1fr);align-items:center}#panel{padding:16px}#book{margin-left:0}}
+@media(max-width:540px){.tankwrap{grid-template-columns:minmax(0,1fr)}.side{grid-template-columns:auto minmax(0,1fr);align-items:center}#panel{padding:16px}#book{margin-left:0}#face{width:32px;height:32px}#talk{gap:8px;padding:6px 9px 8px;font-size:13px;line-height:1.4;max-height:62%;left:4px;right:4px;bottom:4px}#choices button{font-size:13px}.grid3{grid-template-columns:auto repeat(3,minmax(0,1fr))}}
 @keyframes blink{50%{opacity:0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -99,14 +118,14 @@ button.main{background:var(--acc);color:#fff}
 <body>
 <header class="band">
   <h1>EQUILIBRIA</h1>
-  <p>무너진 균형 · 프로토타입 2 — 다섯 왕국</p>
+  <p>무너진 균형 · 프로토타입 3 — 컨셉아트 반영</p>
 </header>
 <main class="band">
   <div id="frame">
     <canvas id="cv" width="960" height="640" aria-label="게임 화면: 이퀼리브리아 대륙"></canvas>
     <div id="where"></div>
     <div id="toast" hidden></div>
-    <div id="talk" hidden><span id="who"></span><p id="line"></p><i>▼</i></div>
+    <div id="talk" hidden><canvas id="face" width="16" height="16"></canvas><div><span id="who"></span><p id="line"></p><div id="choices"></div></div><i id="more">▼</i></div>
   </div>
   <div id="bar">
     <div class="gauge"><span>대륙 균형</span><div class="gw"><small>H⁺</small><div class="g"><i id="gfill"></i><b></b></div><small>OH⁻</small></div><em id="gtext"></em></div>
@@ -117,284 +136,1180 @@ button.main{background:var(--acc);color:#fff}
   <div id="pad">
     <div class="dpad">
       <button data-d="up" aria-label="위">▲</button>
-      <button data-d="left" aria-label="왼쪽">◀</button>
-      <button data-d="right" aria-label="오른쪽">▶</button>
+      <button data-d="left" aria-label="왼쪽">◀︎</button>
+      <button data-d="right" aria-label="오른쪽">▶︎</button>
       <button data-d="down" aria-label="아래">▼</button>
     </div>
     <button id="btnA" aria-label="대화하기·조사하기">A</button>
   </div>
-  <p class="help">이동: 방향키·WASD (폰은 아래 패드) · 대화·조사: Space·Enter·A · 도감: Q · 그래픽, 대사, 수치는 프로토타입용 임시 값</p>
+  <p class="help">이동: 방향키·WASD (폰은 아래 패드) · 대화·조사: Space·Enter·A · 선택지: 방향키로 고르고 Space · 도감·지도: Q · 그래픽, 대사, 수치는 프로토타입용 임시 값</p>
 </main>
 <div id="modal" hidden><div id="panel" tabindex="-1"></div></div>
 
 <script>
 {
-const TS=32,VW=15,VH=10,MW=46,MH=34,SC=2;
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+/* =========================================================
+   EQUILIBRIA 프로토타입 3 — 컨셉아트 반영
+   타일 16px · 화면 15×10 타일(240×160)을 4배로 키워 그린다
+   ========================================================= */
+const T=16,VW=15,VH=10,MW=76,MH=60,SCALE=4;
 const $=i=>document.getElementById(i);
-const hash=(x,y)=>{let h=(x*374761393+y*668265263)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967295};
+const hash=(x,y,s=0)=>{let h=(x*374761393+y*668265263+s*974634541)|0;h=Math.imul(h^(h>>>13),1274126177);h=Math.imul(h^(h>>>15),2246822519);return((h^(h>>>16))>>>0)/4294967296};
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
 
-/* ---------- 설정 데이터 ---------- */
+/* ---------- 지역 ---------- */
 const ZONES={
-  n:{name:'뉴트랄리스',sub:'균형의 탑이 선 연합 도시',r:[16,13,29,21]},
-  c:{name:'크로마',sub:'지시약의 숲',r:[14,2,31,9]},
-  a:{name:'아시디아',sub:'산성 호수의 산악 국가',r:[2,12,12,22]},
-  k:{name:'알칼리아',sub:'광물 사막의 기술 국가',r:[33,12,43,22]},
-  t:{name:'테르미온',sub:'중화열로 움직이는 지하 도시',r:[14,25,31,31]}
+  n:{name:'뉴트랄리스',sub:'균형의 탑이 선 원형 연합 도시',r:[25,18,51,40]},
+  c:{name:'크로마',sub:'지시약이 흐르는 요정의 숲',r:[18,1,57,14]},
+  a:{name:'아시디아',sub:'석영 궁전과 산성 호수의 사막 왕국',r:[1,17,21,45]},
+  k:{name:'알칼리아',sub:'대리석 탑과 유리 돔의 기술 도시',r:[55,17,74,45]},
+  t:{name:'테르미온',sub:'중화열로 움직이던 증기 도시',r:[18,44,57,58]}
 };
+const ZORDER=['n','a','k','c','t'];
+
+/* ---------- 인물(플레이어) ---------- */
 const ROLES={
-  tech:{name:'뉴트랄리스의 기술공',home:'n',x:22,y:16,inv:{btb:1,phe:0,lit:0},key:true,garden:false,
-    ab:'중화시키는 방법을 미리 안다: 중화 퍼즐에서 계산 도우미가 보인다. 균형의 탑 중화 구역 카드키를 가지고 있다.',
-    hello:[['','균형의 탑 기술공으로 일한 지 3년. 탑의 대륙 균형 장치가 멈춰 버렸다.'],['','장치를 다시 돌리려면 네 왕국의 문제부터 해결해야 한다.']]},
-  app:{name:'크로마의 견습공',home:'c',x:22,y:6,inv:{btb:3,phe:3,lit:3},key:false,garden:true,
-    ab:'지시약 3종을 가지고 시작하고, 매일 아침 다른 사람보다 많은 지시약을 받는다. 지시약 정원에 처음부터 들어갈 수 있다.',
-    hello:[['','지시약 마스터 이리스의 집에서 견습공으로 일하고 있다.'],['','요즘 마스터가 하천 색이 이상하다며 걱정이 많으셨지. 마스터께 가 보자.']]},
-  eng:{name:'테르미온의 증기기관사',home:'t',x:22,y:29,inv:{btb:0,phe:0,lit:0},key:false,garden:false,
-    ab:'물질의 액성을 한눈에 알아본다: 지시약 없이 조사만 해도 도감에 기록된다. 대신 화학 지식은 부족하다.',
-    hello:[['','중화열이 나오지 않아 발전소가 멈췄고, 나는 일자리를 잃었다.'],['','지식은 많지 않지만, 물질의 액성만큼은 한눈에 알아본다. 헤론 소장님을 찾아가 보자.']]}
+  tech:{name:'뉴트랄리스의 기술공',home:'n',x:36,y:31,inv:{btb:1,phe:0,mo:0,lit:0,cab:0},key:true,garden:false,handle:false,
+    ab:'중화시키는 방법을 미리 안다: 중화 퍼즐에서 계산 도우미가 보인다. 균형의 탑 중화 구역 카드키를 목에 걸고 있다.',
+    hello:[['me','균형의 탑 기술공으로 일한 지 3년. 탑의 대륙 균형 장치가 멈춰 버렸다.'],['me','장치를 다시 돌리려면 다섯 왕국에서 균형의 파편을 모아야 한다. 광장의 노바에게 소식부터 들어 보자.']]},
+  app:{name:'크로마의 견습공',home:'c',x:31,y:8,inv:{btb:3,phe:3,mo:2,lit:2,cab:0},key:false,garden:true,handle:false,
+    ab:'지시약을 넉넉히 가지고 시작하고, 매일 아침 다른 사람보다 많은 양과 종류의 지시약을 받는다. 지시약 정원에 처음부터 들어갈 수 있다.',
+    hello:[['me','지시약 마스터 이리스의 집에서 견습공으로 일하고 있다.'],['me','요즘 숲의 강물 색이 제멋대로 변한다며 마스터가 걱정이 많으셨지. 마스터께 가 보자.']]},
+  eng:{name:'테르미온의 증기기관사',home:'t',x:35,y:45,inv:{btb:0,phe:0,mo:0,lit:0,cab:0},key:false,garden:false,handle:true,
+    ab:'물질의 액성을 한눈에 알아본다: 지시약 없이 조사만 해도 도감에 기록된다. 발전소 밸브 핸들을 가지고 있다. 대신 화학 지식은 부족하다.',
+    hello:[['me','중화열이 나오지 않아 발전소가 멈췄고, 나는 일자리를 잃었다.'],['me','지식은 많지 않지만 물질의 액성만큼은 한눈에 알아본다. 반응로 앞의 헤론 소장님을 찾아가 보자.']]}
 };
+
+/* ---------- 물질 (위치는 지도에서 정함) ---------- */
 const SUBS={
-  lemon:{n:'레몬 열매즙',z:'a',ph:'acid',x:3,y:20,look:'lemon',d:'시큼한 냄새가 나는 노란 열매의 즙.'},
-  vinegar:{n:'식초 통',z:'a',ph:'acid',x:6,y:20,look:'barrel',col:'#8a6a48',d:'아시디아 사람들이 음식을 절일 때 쓰는 식초.'},
-  soda:{n:'탄산수 샘',z:'a',ph:'acid',x:11,y:14,look:'spring',d:'바위 틈에서 기포가 올라오는 샘물.'},
-  soap:{n:'비눗물 통',z:'k',ph:'base',x:34,y:20,look:'barrel',col:'#7b8ea0',d:'손에 닿으면 미끈거리는 비눗물.'},
-  lime:{n:'석회수 우물',z:'k',ph:'base',x:39,y:19,look:'well',d:'수산화 칼슘이 녹아 있는 맑은 물.'},
-  ammonia:{n:'암모니아수 병',z:'k',ph:'base',x:42,y:21,look:'jar',col:'#bfe3ec',d:'코를 찌르는 냄새가 나는 병.'},
-  sugar:{n:'설탕물 항아리',z:'c',ph:'neutral',x:20,y:8,look:'jar',col:'#d9c7a3',d:'숲의 꿀벌들을 위해 놓아 둔 설탕물.'},
-  streamA:{n:'붉은 시냇물',z:'c',ph:'acid',stream:16,d:'원래 보랏빛이던 시냇물이 붉게 변했다.'},
-  streamB:{n:'보랏빛 시냇물',z:'c',ph:'neutral',stream:27,d:'크로마 본래의 보랏빛을 띤 시냇물.'},
-  streamC:{n:'청록 시냇물',z:'c',ph:'base',stream:30,d:'원래 보랏빛이던 시냇물이 청록색으로 변했다.'},
-  hcl:{n:'염산 저장 탱크',z:'t',ph:'acid',x:16,y:27,look:'tank',col:'#c0563c',d:'발전소에 공급하던 염산.'},
-  naoh:{n:'수산화 나트륨 탱크',z:'t',ph:'base',x:18,y:27,look:'tank',col:'#3b6fd1',d:'발전소에 공급하던 수산화 나트륨 수용액.'},
-  brine:{n:'냉각용 소금물',z:'t',ph:'neutral',x:29,y:30,look:'barrel',col:'#6f7a80',d:'기계를 식히던 소금물.'},
-  fountain:{n:'광장 분수 (증류수)',z:'n',ph:'neutral',x:22,y:18,look:'fountain',d:'탑에서 정제한 증류수가 솟는 분수.'}
+  lemon:{n:'레몬 나무 열매즙',z:'a',ph:'acid',look:'lemon',d:'오아시스 옆에서 자라는 레몬. 시큼한 냄새가 난다.'},
+  vinegar:{n:'시장의 식초 통',z:'a',ph:'acid',look:'barrel',col:'#8a5a34',d:'아시디아 사람들이 음식을 절일 때 쓰는 식초.'},
+  soda:{n:'탄산수 샘',z:'a',ph:'acid',look:'spring',d:'화강암 틈에서 기포가 올라오는 샘물. 이산화 탄소가 녹아 있다.'},
+  soap:{n:'비눗물 통',z:'k',ph:'base',look:'barrel',col:'#7b9ab0',d:'손에 닿으면 미끈거리는 비눗물.'},
+  lime:{n:'석회수 우물',z:'k',ph:'base',look:'well',strong:true,d:'수산화 칼슘이 녹아 있는 맑은 물.'},
+  ammonia:{n:'암모니아수 병',z:'k',ph:'base',look:'jar',col:'#bfe3ec',d:'코를 찌르는 냄새가 나는 병.'},
+  antacid:{n:'약국의 제산제',z:'k',ph:'base',look:'jar',col:'#f2f0ea',d:'위산이 많을 때 먹는 약. 물에 탄 흰 현탁액이다.'},
+  sugar:{n:'꿀벌의 설탕물 항아리',z:'c',ph:'neutral',look:'jar',col:'#d9c7a3',d:'숲의 꿀벌들을 위해 놓아 둔 설탕물.'},
+  bsoda:{n:'요리사의 베이킹 소다 물',z:'c',ph:'base',look:'jar',col:'#eef2f4',d:'빵을 부풀릴 때 쓰는 베이킹 소다(탄산수소 나트륨)를 녹인 물.'},
+  hcl:{n:'염산 저장 탱크',z:'t',ph:'acid',look:'tank',col:'#c0563c',d:'반응로에 공급하던 염산.'},
+  naoh:{n:'수산화 나트륨 탱크',z:'t',ph:'base',look:'tank',col:'#3b6fd1',strong:true,d:'반응로에 공급하던 수산화 나트륨 수용액.'},
+  brine:{n:'냉각용 소금물 통',z:'t',ph:'neutral',look:'barrel',col:'#6f7a80',d:'기계를 식히던 소금물.'},
+  fountain:{n:'광장 분수 (증류수)',z:'n',ph:'neutral',look:'fountain',d:'탑에서 정제한 증류수가 솟는 분수.'},
+  nriver:{n:'뉴트랄리스 강물',z:'n',ph:'neutral',water:'nW',d:'산성 수로와 염기성 수로가 만나 중화되어 생긴 강. 소금이 녹아 있는 물이다.'},
+  cola:{n:'시장의 탄산음료 상자',z:'n',ph:'acid',look:'crate',d:'아시디아에서 들여온 톡 쏘는 탄산음료.'}
 };
 const NSUB=Object.keys(SUBS).length;
-const STREAM={16:'streamA',27:'streamB',30:'streamC'};
 const PH={acid:'산성',neutral:'중성',base:'염기성'};
 const PHC={acid:'#e2c52c',neutral:'#3f9b5f',base:'#2f6fc4'};
-const IND={btb:'BTB 용액',phe:'페놀프탈레인 용액',lit:'리트머스 종이'};
-const QS=['chroma','acidia','alkaria','thermion'];
-const QN={chroma:'크로마 · 지시약 마스터의 부탁',acidia:'아시디아 · 호수의 원래 액성',alkaria:'알칼리아 · 온천의 원래 액성',thermion:'테르미온 · 멈춘 발전소',tower:'뉴트랄리스 · 대륙 균형 장치'};
-const QZ={chroma:'c',acidia:'a',alkaria:'k',thermion:'t'};
+
+/* ---------- 지시약 ---------- */
+const IND={btb:'BTB 용액',phe:'페놀프탈레인 용액',mo:'메틸 오렌지 용액',lit:'리트머스 종이',cab:'붉은 양배추즙'};
+const INDS=Object.keys(IND);
+const ISH={btb:'BTB',phe:'페놀프탈레인',mo:'메틸 오렌지',lit:'리트머스',cab:'양배추즙'};
+const INDC={btb:'#3fa34d',phe:'#f4f1ea',mo:'#f0a23a',lit:'#c8453a',cab:'#7b4fa0'};
+const ALLPH=['acid','neutral','base'];
+// 결과: 색 견본, 설명, 이 결과로 가능한 액성들
+function indResult(k,ph,strong){
+  if(k==='btb'){const c={acid:['#e8c824','노란색'],neutral:['#3fa34d','초록색'],base:['#2f6fc4','파란색']}[ph];return {sw:[c[0]],t:`BTB 용액 → ${c[1]}`,set:[ph]}}
+  if(k==='phe')return ph==='base'?{sw:['#e0407a'],t:'페놀프탈레인 용액 → 붉은색',set:['base']}:{sw:[''],t:'페놀프탈레인 용액 → 무색 (변화 없음)',set:['acid','neutral']};
+  if(k==='mo')return ph==='acid'?{sw:['#d8402c'],t:'메틸 오렌지 용액 → 붉은색',set:['acid']}:{sw:['#f0c93a'],t:'메틸 오렌지 용액 → 노란색',set:['neutral','base']};
+  if(k==='lit')return {sw:[ph==='acid'?'#c8453a':'#3f6fc4',ph==='base'?'#3f6fc4':'#c8453a'],
+    t:`푸른 리트머스 종이 → ${ph==='acid'?'붉은색':'변화 없음'} · 붉은 리트머스 종이 → ${ph==='base'?'푸른색':'변화 없음'}`,set:[ph]};
+  const c=ph==='acid'?['#d6336c','붉은색']:ph==='neutral'?['#7b4fa0','보라색']:strong?['#e8d23a','노란색']:['#3fa34d','초록색'];
+  return {sw:[c[0]],t:`붉은 양배추즙 → ${c[1]}`,set:[ph]};
+}
+const swatch=c=>c?`<span class="sw" style="background:${c}"></span>`:'<span class="sw e"></span>';
+
+/* ---------- 정보 쪽지 (밤의 상인에게 파는 정보) ---------- */
+// [내용, 참(1)/거짓(0), 값, 출처, 거짓일 때 상인의 설명]
+const NOTES={
+  o_lake:['아시디아 호수에 지시약을 넣어 보니 산성이 아니었다. 원래는 산성인 호수다.',1,2,'관찰'],
+  o_pipe:['아시디아 동쪽 절벽 뒤에 염기성 폐수 유입관이 숨겨져 있었다.',1,2,'관찰'],
+  o_salt:['뉴트랄리스의 마른 강바닥에 흰 소금이 남아 있다. 강물은 중화 반응으로 생긴 소금물이었다.',1,2,'관찰'],
+  o_gas:['알칼리아 운하에 산이 흘러들어 노란 기체가 생겼다. 락스에 산을 섞으면 위험하다.',1,2,'관찰'],
+  o_mo:['크로마 폭포의 메틸 오렌지가 붉게 변했다. 산이 섞여 들었다는 뜻이다.',1,1,'관찰'],
+  o_btb:['크로마 BTB 시냇물이 노란색과 파란색으로 얼룩졌다. 산과 염기가 따로따로 들어왔다.',1,1,'관찰'],
+  o_phe:['크로마 페놀프탈레인 강의 하류가 붉게 물들었다. 염기가 섞여 들었다.',1,1,'관찰'],
+  o_plant:['테르미온 반응로 탱크에는 염산이 들어 있다 (H⁺ 6개).',1,1,'관찰'],
+  o_king:['아시디아 성벽은 산에 잘 녹지 않는 석영과 화강암으로 지었다. 대리석(탄산 칼슘)은 산에 녹는다.',1,2,'관찰'],
+  o_bottle:['메틸 오렌지와 페놀프탈레인은 둘 다 한 가지 색으로만 변한다. 하나만으로는 세 액성을 다 구분할 수 없다.',1,2,'관찰'],
+  r_phe:['페놀프탈레인 용액이 무색이면 무조건 산성이래.',0,1,'소문','틀렸어. 페놀프탈레인은 산성과 중성에서 모두 무색이야. 무색이라고 산성이라 단정할 수 없지.'],
+  r_vol:['산과 염기를 같은 부피만큼 섞으면 언제나 중성이 된대.',0,1,'소문','틀렸어. 중성이 되려면 H⁺와 OH⁻의 개수가 같아야 해. 부피가 같아도 들어 있는 이온 수가 다르면 중성이 아니야.'],
+  r_heat:['중화 반응이 일어나면 열이 나온대. 테르미온 발전소가 그 열로 돌아간다지.',1,1,'소문'],
+  r_mo:['메틸 오렌지는 염기성에서만 노란색이래.',0,1,'소문','틀렸어. 메틸 오렌지는 중성에서도 노란색이야. 붉은색은 산성일 때뿐이지.'],
+  r_ion:['중화 반응이 끝나도 Na⁺나 Cl⁻ 같은 이온은 물속에 그대로 남는대.',1,1,'소문'],
+  r_btb:['BTB 용액은 산성에서 파란색이 된대.',0,1,'소문','틀렸어. BTB 용액은 산성에서 노란색, 염기성에서 파란색이야.']
+};
+const noteText=id=>id.startsWith('d_')?`${SUBS[id.slice(2)].n}은(는) ${PH[SUBS[id.slice(2)].ph]}이다.`:NOTES[id][0];
+const noteInfo=id=>id.startsWith('d_')?{truth:1,val:1,src:'도감'}:{truth:NOTES[id][1],val:NOTES[id][2],src:NOTES[id][3],why:NOTES[id][4]};
 
 /* ---------- 상태 ---------- */
-const S={role:null,day:1,min:8*60,nextDrift:12*60,I:4,inv:{btb:0,phe:0,lit:0},key:false,dex:{},
-  q:{chroma:0,acidia:0,alkaria:0,thermion:0,tower:0},garden:false,gday:0,mday:0,modal:false,talk:null,zone:''};
-const P={x:22,y:16,px:0,py:0,dir:'down',mv:null,body:'#3f9b5f',hair:'#2b2420',me:true};
+const S0=()=>({role:null,day:1,min:8*60,nextDrift:12*60,I:4,inv:{btb:0,phe:0,mo:0,lit:0,cab:0},key:false,handle:false,gear:false,
+  antacid:false,stones:false,garden:false,gday:0,dex:{},notes:[],sold:[],trust:0,mday:0,
+  q:{a1:0,a2:0,n:0,k:0,c:0,t:0,m:0,tower:0,s1:0,s2:0,s3:0,co:0},
+  aState:'base',rosa:false,ceru:false,rv:{mo:0,btb:0,phe:0},banUntil:0,keeperDay:0,bottles:null,
+  shards:[],zone:'',miles:0,met:{},toolTaken:false,bossOn:false,litDay:0,coGlyph:null,letterPending:false});
+const S=Object.assign(S0(),{modal:false,talk:null});
+const P={x:38,y:31,px:0,py:0,dir:'down',mv:null,step:0};
 const absMin=()=>(S.day-1)*1440+S.min;
 const isNight=()=>S.min>=20*60||S.min<5*60;
 const dexCount=()=>Object.keys(S.dex).length;
+const SHARDS={a:'아시디아',n:'뉴트랄리스',k:'알칼리아',c:'크로마',t:'테르미온'};
 
-/* ---------- 맵 ---------- */
-const map=[],zg=[];
-for(let y=0;y<MH;y++){map.push(Array(MW).fill('M'));zg.push(Array(MW).fill(''))}
-const carve=(x0,y0,x1,y1,t,z)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){map[y][x]=t;if(z)zg[y][x]=z}};
-for(const z in ZONES){const [a,b,c,d]=ZONES[z].r;carve(a,b,c,d,z,z)}
-carve(22,10,23,12,'p');carve(13,16,15,17,'p');carve(30,16,32,17,'p');carve(22,22,23,24,'p');
-carve(4,14,8,17,'l');carve(37,14,41,16,'o');
-for(let y=2;y<=9;y++)for(const x of [16,27,30])map[y][x]=y===6?'b':'s';
+/* =========================================================
+   지도: 문자 타일 + 지역(zg) + 수역(wb) + 성 안쪽(inner)
+   M 산·절벽  g 땅  p 길  W 뉴트랄리스 성벽  Q 아시디아 석영 성벽
+   w 물(수역별 색)  b 다리  r 철로  f 밭  F 폭포
+   ========================================================= */
+const map=[],zg=[],wb=[],inner=[];
+for(let y=0;y<MH;y++){map.push(Array(MW).fill('M'));zg.push(Array(MW).fill(''));wb.push(Array(MW).fill(''));inner.push(Array(MW).fill(0))}
+const inB=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH;
+const set=(x,y,t,z)=>{if(!inB(x,y))return;map[y][x]=t;if(z!==undefined)zg[y][x]=z};
+const fillR=(x0,y0,x1,y1,t,z)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)set(x,y,t,z)};
+const wat=(x,y,b)=>{if(!inB(x,y))return;map[y][x]='w';wb[y][x]=b};
+const watR=(x0,y0,x1,y1,b)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)wat(x,y,b)};
+for(const z in ZONES){const [a,b,c,d]=ZONES[z].r;fillR(a,b,c,d,'g',z)}
+fillR(37,15,39,17,'p','');fillR(22,28,24,30,'p','');fillR(52,28,54,30,'p','');fillR(37,41,39,43,'p','');
 
-const objs=[
-  {id:'tower',name:'균형의 탑',x:25,y:13,w:4,h:3},
-  {id:'inn',name:'여관',x:17,y:13,w:3,h:2,roof:'#8a5a3c'},
-  {id:'mhouse',name:'지시약 마스터의 집',x:18,y:3,w:3,h:2,roof:'#7f5aa8'},
-  {id:'garden',name:'지시약 정원',x:23,y:2,w:3,h:2},
-  {id:'plant',name:'테르미온 발전소',x:26,y:25,w:5,h:3}
-];
-for(const id in SUBS){const s=SUBS[id];if(!s.stream)objs.push({id:'sub',sid:id,name:s.n,x:s.x,y:s.y,w:1,h:1})}
+/* ---- 뉴트랄리스: 팔각 성곽, 고리 길, 방사형 길, 중앙 광장 ---- */
+const NC={x:38,y:29};
+const oct=(dx,dy)=>Math.max(Math.abs(dx),Math.abs(dy))<=10&&Math.abs(dx)+Math.abs(dy)<=15;
+for(let y=18;y<=40;y++)for(let x=25;x<=51;x++){
+  const dx=x-NC.x,dy=y-NC.y,ax=Math.abs(dx),ay=Math.abs(dy);
+  if(!oct(dx,dy))continue;
+  inner[y][x]=1;
+  const edge=!oct(dx-1,dy)||!oct(dx+1,dy)||!oct(dx,dy-1)||!oct(dx,dy+1);
+  if(edge){map[y][x]=(ax<=1||ay<=1)?'p':'W';continue}
+  const m=Math.max(ax,ay),s=ax+ay;
+  if(ax<=1||ay<=1||(m<=6&&s<=9&&(m===6||s===9))||Math.hypot(dx,dy)<=3.3)map[y][x]='p';
+}
+fillR(25,28,27,30,'p');fillR(48,28,51,30,'p');fillR(37,18,39,18,'p');fillR(37,40,39,40,'p');
+for(let x=22;x<=51;x++)for(const y of [36,37]){if(x===25||x===26)continue;wat(x,y,x<=24?'ariver':x<=39?'nW':'nE')}
+fillR(37,36,39,37,'b');
+fillR(25,38,27,39,'f');
+
+/* ---- 아시디아: 산성 호수, 청록 강, 석영 성곽 도시, 화강암 절벽 ---- */
+for(let y=17;y<=26;y++)for(let x=1;x<=14;x++){if(((x-7)/4.8)**2+((y-21.5)/2.7)**2<=1)wat(x,y,'alake')}
+watR(11,22,19,23,'ariver');watR(18,22,19,37,'ariver');watR(18,36,24,37,'ariver');
+watR(11,20,20,20,'amurk');
+fillR(20,17,21,19,'M','a');
+for(let y=26;y<=39;y++)for(let x=3;x<=17;x++){const b=x===3||x===17||y===26||y===39;map[y][x]=b?'Q':'g';if(!b)inner[y][x]=1}
+fillR(4,26,5,26,'p');fillR(17,28,17,30,'p');fillR(10,39,11,39,'p');
+fillR(4,25,5,25,'p');fillR(4,27,5,30,'p');fillR(15,28,16,30,'p');fillR(4,31,16,32,'p');fillR(10,33,11,38,'p');fillR(10,40,11,41,'p');
+fillR(18,28,19,30,'b');fillR(20,28,21,30,'p');
+fillR(1,42,12,43,'M','a');fillR(1,40,1,41,'M','a');fillR(13,43,13,43,'M','a');
+
+/* ---- 알칼리아: 바둑판 도시, 락스 운하, 염소 기체 구역 ---- */
+for(let y=17;y<=45;y++)for(let x=55;x<=74;x++)inner[y][x]=1;
+fillR(55,28,74,30,'p');fillR(55,22,74,22,'p');fillR(55,36,74,36,'p');fillR(58,17,58,45,'p');fillR(70,17,70,45,'p');
+watR(63,17,64,45,'kcanal');fillR(63,22,64,22,'b');fillR(63,28,64,30,'b');fillR(63,36,64,36,'b');
+const GAS=[59,37,69,45];
+const inGas=(x,y)=>x>=GAS[0]&&x<=GAS[2]&&y>=GAS[1]&&y<=GAS[3];
+
+/* ---- 크로마: 숲, BTB 시냇물, 페놀프탈레인 강, 숨은 메틸 오렌지 폭포 ---- */
+fillR(19,9,56,10,'p');fillR(37,11,39,14,'p');
+watR(25,1,26,14,'cbtb');fillR(25,9,26,10,'b');
+watR(50,1,51,14,'cphe');fillR(50,9,51,10,'b');
+fillR(33,1,42,2,'M','c');for(const x of [37,38])for(const y of [1,2]){map[y][x]='F';wb[y][x]='cmo'}
+watR(36,3,39,4,'cmo');
+fillR(30,7,31,8,'p');fillR(21,6,21,8,'p');fillR(45,3,45,8,'p');
+
+/* ---- 테르미온: 자갈 도시, 운하, 순환 철로 ---- */
+watR(25,44,26,58,'tcanal');
+fillR(37,44,39,48,'p');fillR(18,53,50,54,'p');fillR(25,53,26,54,'b');fillR(25,47,26,48,'b');fillR(18,47,29,48,'p');
+const LOOP=[];
+for(let x=30;x<=46;x++)LOOP.push([x,46]);for(let y=47;y<=56;y++)LOOP.push([46,y]);
+for(let x=45;x>=30;x--)LOOP.push([x,56]);for(let y=55;y>=47;y--)LOOP.push([30,y]);
+LOOP.forEach(([x,y])=>{if(map[y][x]!=='b')map[y][x]='r'});
+
+/* ---- 지역 스타일(경계 산의 모양을 정할 가장 가까운 지역) ---- */
+const sz=[];for(let y=0;y<MH;y++)sz.push(zg[y].slice());
+{const q=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(sz[y][x])q.push([x,y]);
+  for(let i=0;i<q.length;i++){const [x,y]=q[i];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(inB(nx,ny)&&!sz[ny][nx]){sz[ny][nx]=sz[y][x];q.push([nx,ny])}}}}
+
+/* =========================================================
+   건물·사물
+   ========================================================= */
+const objs=[];
+const O=o=>{o.w=o.w||1;o.h=o.h||1;objs.push(o);return o};
+// 뉴트랄리스
+O({k:'ntower',name:'균형의 탑',use:'tower',x:37,y:27,w:3,h:3});
+O({k:'ninn',name:'여관 «저울과 잔»',use:'inn',x:33,y:20,w:3,h:2});
+O({k:'nhouse',v:0,name:'민가',use:'house',x:41,y:20,w:3,h:2});
+O({k:'nhouse',v:1,name:'민가',use:'house',x:29,y:24,w:3,h:2});
+O({k:'nhouse',v:2,name:'동쪽 구역 민가',use:'house',x:45,y:24,w:3,h:2,east:1});
+O({k:'nhouse',v:3,name:'동쪽 구역 민가',use:'house',x:45,y:32,w:3,h:2,east:1});
+O({k:'nstall',v:0,name:'과일 노점',use:'stall',x:30,y:31,w:2,h:1});
+O({k:'nstall',v:1,name:'잡화 노점',use:'stall',x:30,y:35,w:2,h:1});
+O({k:'nseal',name:'봉인된 지하 수로 문',use:'seal',x:40,y:24,w:2,h:1});
+O({k:'nsluice',name:'합류 수문',use:'sluice',x:25,y:36,w:2,h:2});
+O({k:'barr',v:0,x:37,y:36,hide:()=>S.q.n>=3});O({k:'barr',v:0,x:37,y:37,hide:()=>S.q.n>=3});
+O({k:'barr',v:1,x:39,y:36,hide:()=>S.q.n>=3});O({k:'barr',v:1,x:39,y:37,hide:()=>S.q.n>=3});
+for(const [x,y,e] of [[35,26],[41,26,1],[35,32],[41,32,1],[32,22],[44,22,1],[44,35,1],[33,34]])O({k:'nlamp',x,y,east:e,deco:1});
+// 아시디아
+O({k:'apalace',name:'아시디아 석영 궁전',use:'palace',x:7,y:27,w:8,h:4});
+O({k:'aquartz',v:0,name:'석영 집',use:'house',x:4,y:34,w:3,h:2});
+O({k:'aquartz',v:1,name:'석영 집',use:'house',x:13,y:34,w:3,h:2});
+O({k:'aquartz',v:2,name:'석영 집',use:'house',x:4,y:37,w:3,h:2});
+O({k:'aquartz',v:1,name:'석영 집',use:'house',x:13,y:37,w:3,h:2});
+O({k:'astall',v:0,name:'향신료 노점',use:'stall',x:8,y:34,w:2,h:1});
+O({k:'astall',v:1,name:'천막 노점',use:'stall',x:12,y:36,w:1,h:1});
+O({k:'amine',name:'화강암 광산 입구',use:'mine',x:4,y:42,w:3,h:2});
+O({k:'apipe',name:'숨겨진 유입관',use:'apipe',x:21,y:20});
+// 알칼리아
+O({k:'khub',name:'알칼리아 기술 허브',use:'hub',x:65,y:18,w:5,h:3});
+O({k:'ktower',v:0,name:'대리석 연구탑',use:'house',x:59,y:19,w:3,h:2});
+O({k:'ktower',v:1,name:'대리석 연구탑',use:'house',x:71,y:19,w:3,h:2});
+O({k:'ktower',v:2,name:'대리석 주거탑',use:'house',x:59,y:25,w:3,h:2});
+O({k:'ktower',v:1,name:'대리석 주거탑',use:'house',x:71,y:32,w:3,h:2});
+O({k:'kdome',v:0,name:'유리 돔 온실',use:'house',x:65,y:25,w:3,h:2});
+O({k:'kdome',v:1,name:'유리 돔 거주지',use:'house',x:66,y:32,w:3,h:2});
+O({k:'kpharm',name:'약국',use:'house',x:71,y:24,w:3,h:2});
+O({k:'kdepot',name:'방독면 보급소',use:'depot',x:55,y:32,w:3,h:2});
+O({k:'kpipe',name:'산성 폐수 유입관',use:'kpipe',x:62,y:44});
+// 크로마
+O({k:'cmaster',name:'지시약 마스터의 집',use:'mhouse',x:29,y:4,w:4,h:3});
+O({k:'cgarden',name:'지시약 정원',use:'garden',x:20,y:4,w:3,h:2});
+O({k:'cmush',v:0,name:'버섯 집',use:'house',x:43,y:3,w:2,h:2});
+O({k:'cmush',v:1,name:'버섯 집',use:'house',x:46,y:3,w:2,h:2});
+O({k:'cmush',v:2,name:'요리사의 버섯 부엌',use:'kitchen',x:43,y:6,w:2,h:2});
+O({k:'cmush',v:1,name:'버섯 집',use:'house',x:46,y:6,w:2,h:2});
+for(const [x,y] of [[28,12],[33,12],[35,7],[42,12],[47,12],[23,12],[28,6]])O({k:'clitmus',name:'리트머스 나무',use:'litmus',x,y});
+// 테르미온
+O({k:'tclock',name:'시계탑',use:'clock',x:37,y:49,w:2,h:2});
+O({k:'treactor',name:'지하 중화 반응로 입구',use:'reactor',x:51,y:53,w:4,h:3});
+O({k:'tfactory',v:0,name:'벽돌 공장',use:'factory',x:19,y:49,w:5,h:3});
+O({k:'tfactory',v:1,name:'증기 공장',use:'factory',x:49,y:46,w:5,h:3});
+for(const [x,y] of [[19,44],[28,44],[41,44],[19,57],[31,57],[41,57],[47,57]])O({k:'tterrace',name:'연립 주택',use:'house',x,y,w:4,h:2});
+O({k:'ttool',name:'공장 공구함',use:'tool',x:21,y:52});
+for(const [x,y] of [[36,47],[40,47],[33,52],[43,52],[28,52],[48,52],[22,46],[36,58]])O({k:'tlamp',x,y,deco:1});
+// 물질
+const SUBPOS={lemon:[15,24],vinegar:[8,37],soda:[16,42],soap:[59,33],lime:[65,34],ammonia:[74,26],antacid:[74,24],
+  sugar:[23,5],bsoda:[48,7],hcl:[48,51],naoh:[49,51],brine:[24,51],fountain:[35,25],cola:[32,34]};
+for(const id in SUBPOS){const [x,y]=SUBPOS[id];SUBS[id].x=x;SUBS[id].y=y;O({k:'sub',sid:id,name:SUBS[id].n,use:'sub',x,y})}
+
+/* =========================================================
+   인물(NPC)
+   ========================================================= */
 const npcs=[
-  {id:'nova',name:'시민 노바',x:19,y:17,dir:'down',body:'#b07a3a',hair:'#3a2a24'},
-  {id:'merchant',name:'밤의 상인',x:24,y:20,dir:'down',body:'#2e2c3f',hair:'#6a5a8a',night:true},
-  {id:'iris',name:'지시약 마스터 이리스',x:19,y:5,dir:'down',body:'#7f5aa8',hair:'#e8e2f0'},
-  {id:'serca',name:'호수지기 세르카',x:9,y:15,dir:'left',body:'#a89a3a',hair:'#4a3020'},
-  {id:'albe',name:'온천지기 알베',x:36,y:15,dir:'right',body:'#4a7fa8',hair:'#efefe9'},
-  {id:'heron',name:'발전소장 헤론',x:27,y:28,dir:'down',body:'#c06a2c',hair:'#d8d2c4'}
+  {id:'nova',name:'시민 노바',x:36,y:32,dir:'down',look:'nova'},
+  {id:'merchant',name:'밤의 상인',x:32,y:33,dir:'down',look:'merchant',night:true},
+  {id:'rosa',name:'붉은 연합 단장 로사',x:36,y:35,dir:'right',look:'rosa',hide:()=>S.q.n>=3},
+  {id:'ceru',name:'푸른 연합 단장 세룰',x:40,y:35,dir:'left',look:'ceru',hide:()=>S.q.n>=3},
+  {id:'orten',name:'수문지기 오르텐',x:27,y:35,dir:'down',look:'orten'},
+  {id:'marco',name:'과일 상인 마르코',x:29,y:32,dir:'right',look:'marco'},
+  {id:'terra',name:'농부 테라',x:28,y:39,dir:'left',look:'terra'},
+  {id:'gossipN',name:'수다쟁이 주민 벨라',x:40,y:22,dir:'down',look:'bella',wander:[36,21,44,23]},
+  {id:'elder',name:'호숫가 마을 이장 사브',x:13,y:24,dir:'up',look:'elder'},
+  {id:'king',name:'아시디아 왕 카르난',x:11,y:31,dir:'down',look:'king'},
+  {id:'keeper',name:'산 지킴이 그라니트',x:8,y:44,dir:'down',look:'keeper'},
+  {id:'guard',name:'아시디아 성문 경비',x:20,y:27,dir:'left',look:'guard'},
+  {id:'gossipA',name:'향신료 상인 자흐라',x:9,y:35,dir:'down',look:'zahra'},
+  {id:'albe',name:'운하 기술자 알베',x:62,y:35,dir:'down',look:'albe'},
+  {id:'mira',name:'보급소장 미라',x:56,y:34,dir:'down',look:'mira'},
+  {id:'pharm',name:'약사 소다',x:72,y:26,dir:'down',look:'pharm'},
+  {id:'gossipK',name:'연구원 루멘',x:67,y:28,dir:'down',look:'lumen',wander:[65,27,69,29]},
+  {id:'iris',name:'지시약 마스터 이리스',x:30,y:7,dir:'down',look:'iris'},
+  {id:'cook',name:'버섯 마을 요리사 포포',x:45,y:8,dir:'down',look:'cook'},
+  {id:'gossipC',name:'숲의 요정 피오',x:41,y:11,dir:'down',look:'fio',wander:[40,11,48,12]},
+  {id:'heron',name:'발전소장 헤론',x:52,y:56,dir:'up',look:'heron'},
+  {id:'gossipT',name:'정비공 볼트',x:34,y:53,dir:'down',look:'bolt',wander:[32,53,44,54]},
+  {id:'clockk',name:'시계탑지기 틱',x:36,y:51,dir:'down',look:'tick'},
+  {id:'boss',name:'백색의 수장',x:38,y:30,dir:'down',look:'boss',hide:()=>!S.bossOn}
 ];
-const inObj=(x,y)=>objs.find(o=>x>=o.x&&x<o.x+o.w&&y>=o.y&&y<o.y+o.h);
-const npcAt=(x,y)=>npcs.find(n=>n.x===x&&n.y===y&&(!n.night||isNight()));
-[[15,3],[15,8],[18,8],[25,8],[29,3],[29,8],[31,4],[14,5],[21,2],[3,13],[11,21],[2,18],[10,12],[12,18],[34,13],[43,13],[42,18],[35,22],[40,21],[33,17],[15,26],[19,30],[31,26],[15,31],[25,31],[16,21],[29,21],[16,19]]
-  .forEach(([x,y])=>{if(zg[y][x]&&map[y][x]===zg[y][x]&&!inObj(x,y)&&!npcs.some(n=>n.x===x&&n.y===y))map[y][x]='T'});
-const passable=(x,y)=>x>=0&&y>=0&&x<MW&&y<MH&&!'MTlos'.includes(map[y][x])&&!inObj(x,y)&&!npcAt(x,y);
 
-/* ---------- 그리기 ---------- */
-const circle=(x,y,r)=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()};
-const oval=(x,y,rx,ry)=>{ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()};
-const rr=(x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h);ctx.fill()};
-const isW=t=>'losb'.includes(t);
-const waterCol=(t,x)=>{
-  if(t==='l')return S.q.acidia===2?['#b6bd45','#9fa73a','#e6e78f']:['#6f8f9a','#5d7c86','#b9ccd2'];
-  if(t==='o')return S.q.alkaria===2?['#8fc8e0','#79b3cc','#e1f2f8']:['#c4b85a','#aa9f4a','#ece3a0'];
-  const c=S.q.chroma===2?'#8a62b4':{16:'#c9506a',27:'#8a62b4',30:'#3a9a9a'}[x];
-  return [c,c,'rgba(255,255,255,.55)'];
+/* ---- 장식(나무·바위·선인장 등): 길과 중요한 곳은 비워 둔다 ---- */
+const keep=[];for(let y=0;y<MH;y++)keep.push(Array(MW).fill(0));
+const keepR=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)if(inB(x,y))keep[y][x]=1};
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if('pbrF'.includes(map[y][x]))keepR(x-1,y-1,x+1,y+1)}
+objs.forEach(o=>keepR(o.x-1,o.y-1,o.x+o.w,o.y+o.h+1));
+npcs.forEach(n=>{keepR(n.x-1,n.y-1,n.x+1,n.y+1);if(n.wander)keepR(...n.wander)});
+for(const r in ROLES)keepR(ROLES[r].x-1,ROLES[r].y-1,ROLES[r].x+1,ROLES[r].y+1);
+keepR(40,3,40,8);keepR(41,8,41,8);keepR(35,3,40,5);   // 숨은 폭포로 가는 틈
+keepR(20,20,21,27);keepR(12,21,17,21);keepR(1,17,3,25);keepR(1,17,19,18);  // 아시디아 북쪽 길
+keepR(14,40,21,45);keepR(1,44,13,45);
+keepR(25,31,27,35);keepR(28,38,36,40);
+keepR(59,37,69,45);
+const DECO={c:[['ctree',.42],['cbush',.06],['cglow',.03]],a:[['apalm',.05],['acactus',.05],['acrystal',.04],['arock',.03]],
+  n:[['ncypress',.12]],k:[['kcrystal',.05],['kvent',.03]],t:[['tcrate',.05],['tpipe',.04]]};
+// 장식은 길을 끊지 않을 때만 놓는다 (연결성 검사)
+const occ=[];for(let y=0;y<MH;y++)occ.push(Array(MW).fill(0));
+objs.forEach(o=>{for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)occ[y][x]=1});
+const blk=(x,y)=>!inB(x,y)||'MWQwfF'.includes(map[y][x])||occ[y][x];
+function reachN(){const sx=ROLES.tech.x,sy=ROLES.tech.y,seen=new Uint8Array(MW*MH),q=[sx+sy*MW];seen[q[0]]=1;let n=0;
+  while(q.length){const i=q.pop(),x=i%MW,y=(i-x)/MW;n++;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(blk(nx,ny))continue;const j=nx+ny*MW;if(!seen[j]){seen[j]=1;q.push(j)}}}return {n,seen}}
+// 주변 8칸만 보고 길이 갈라질 수 있는지 빠르게 판단 (애매하면 전체 검사)
+function risky(x,y){const R=[[-1,-1],[0,-1],[1,-1],[1,0],[1,1],[0,1],[-1,1],[-1,0]].map(([dx,dy])=>!blk(x+dx,y+dy));
+  const par={1:1,3:3,5:5,7:7},f=a=>par[a]===a?a:(par[a]=f(par[a]));
+  for(const [a,c,b] of [[1,2,3],[3,4,5],[5,6,7],[7,0,1]])if(R[a]&&R[c]&&R[b])par[f(a)]=f(b);
+  return new Set([1,3,5,7].filter(i=>R[i]).map(f)).size>1}
+let RS=reachN();
+for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+  if(map[y][x]!=='g'||keep[y][x])continue;
+  const z=zg[y][x];if(!z||!DECO[z])continue;
+  if(z==='n'&&inner[y][x])continue;
+  if((z==='k'||z==='t')&&hash(x,y,5)>.5)continue;
+  const h=hash(x,y,9);let acc=0,k=null;
+  for(const [kk,p] of DECO[z]){acc+=p;if(h<acc){k=kk;break}}
+  if(!k)continue;
+  const was=RS.seen[x+y*MW];occ[y][x]=1;
+  if(risky(x,y)){const r=reachN();if(r.n<RS.n-was){occ[y][x]=0;continue}RS=r}else if(was)RS.n--;
+  O({k,x,y,deco:1,v:Math.floor(hash(x,y,3)*4)});
+}
+const og=[];for(let y=0;y<MH;y++)og.push(Array(MW).fill(null));
+objs.forEach(o=>{for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)og[y][x]=o});
+const objAt=(x,y)=>{const o=inB(x,y)?og[y][x]:null;return o&&!(o.hide&&o.hide())?o:null};
+
+/* =========================================================
+   픽셀 도구
+   ========================================================= */
+const hx=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+const toH=(r,g,b)=>'#'+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('');
+const dk=(h,a)=>{const [r,g,b]=hx(h);return toH(r*(1-a),g*(1-a),b*(1-a))};
+const lt=(h,a)=>{const [r,g,b]=hx(h);return toH(r+(255-r)*a,g+(255-g)*a,b+(255-b)*a)};
+const mixC=(h1,h2,a)=>{const A=hx(h1),B=hx(h2);return toH(A[0]+(B[0]-A[0])*a,A[1]+(B[1]-A[1])*a,A[2]+(B[2]-A[2])*a)};
+function mk(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function pen(c){const g=c.getContext('2d');return{g,
+  r(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)},
+  p(x,y,col){g.fillStyle=col;g.fillRect(x,y,1,1)}}}
+// 투명 픽셀 중 불투명 픽셀과 맞닿은 곳에 테두리를 그린다
+function outline(c,col=[28,24,34]){
+  const g=c.getContext('2d'),w=c.width,h=c.height,id=g.getImageData(0,0,w,h),d=id.data,src=new Uint8ClampedArray(d);
+  const op=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&src[(y*w+x)*4+3]>150;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=(y*w+x)*4;if(src[i+3]>0)continue;
+    if(op(x-1,y)||op(x+1,y)||op(x,y-1)||op(x,y+1)){d[i]=col[0];d[i+1]=col[1];d[i+2]=col[2];d[i+3]=255}}
+  g.putImageData(id,0,0);return c;
+}
+
+/* =========================================================
+   인물 스프라이트 (16×24, 4방향 × 3걸음)
+   ========================================================= */
+const RAIN=['#e03a3a','#f08a24','#f2d02e','#5cbf4a','#2f9fd0','#2f5fbf','#7b4fa0','#c05aa8'];
+const LOOKS={
+  tech:{hair:'#3b2a22',hs:'short',top:'#2a9d8f',top2:'#1f6f66',pants:'#2f3e46',shoe:'#3a2e28',hat:'goggles',x:['collar','keycard','belt']},
+  app:{skin:'#f6d0b0',hair:'#7b4fa0',hs:'bob',top:'#8e5bb5',top2:'#6a3f8e',pants:'#5a3a78',shoe:'#3a2a40',hat:'beret',hc:'#e86fa0',x:['apron']},
+  eng:{skin:'#eebf96',hair:'#8a4b2a',hs:'short',top:'#efe2c4',top2:'#cdbb96',pants:'#4a3b30',shoe:'#2e2620',hat:'cap',hc:'#6b4a2b',x:['vest','scarf','monocle','soot']},
+  merchant:{top:'#1f2a44',top2:'#141c30',shoe:'#0e1220',hat:'hood',hc:'#22304e',robe:1,x:['lantern']},
+  iris:{hair:'#f2f2f2',hs:'long',top:'#1f5f5a',top2:'#164744',shoe:'#2a2228',hat:'tall',hc:'#1d4a46',robe:1,x:['beard','rbelt']},
+  boss:{top:'#e9ecef',top2:'#adb5bd',pants:'#ced4da',shoe:'#868e96',hat:'helm',x:['cape','pauldron','cross']},
+  nova:{hair:'#5a3a2a',hs:'bob',top:'#efe6d2',top2:'#d6caae',pants:'#2a4d9b',shoe:'#3a2e28',x:['sashB']},
+  rosa:{hair:'#2a1a1a',hs:'long',top:'#7a1f3d',top2:'#5a1530',pants:'#3a1a24',shoe:'#2a1418',x:['sashG']},
+  ceru:{hair:'#d8c8a0',hs:'short',top:'#2a4d9b',top2:'#1f3a78',pants:'#1f2a44',shoe:'#1a1e2c',x:['sashG']},
+  orten:{hair:'#9a9a9a',hs:'short',top:'#4f7686',top2:'#3a5a68',pants:'#3a4048',shoe:'#2a2a2a',hat:'cap',hc:'#2f4a58',x:['belt']},
+  marco:{hair:'#3a2a1a',hs:'short',top:'#c8642a',top2:'#a04e20',pants:'#4a3b30',hat:'bandana',hc:'#e9c46a',x:['apronS']},
+  terra:{skin:'#e8b48a',hair:'#6a4a2a',hs:'bob',top:'#7a8a3a',top2:'#5e6c2c',pants:'#5a4630',hat:'straw',x:['apronS']},
+  bella:{hair:'#c87a3a',hs:'long',top:'#efe6d2',top2:'#d6caae',pants:'#7a1f3d',shoe:'#3a2028',robe:1,x:['sashB']},
+  elder:{skin:'#d8a77a',hair:'#e8e8e8',top:'#9a7444',top2:'#7a5a34',shoe:'#4a3420',robe:1,hat:'turban',hc:'#efe2c4',x:['beard','staff']},
+  king:{skin:'#d8a77a',hair:'#2a1a1a',hs:'short',top:'#1f7d77',top2:'#165c58',shoe:'#3a2418',robe:1,hat:'crown',x:['beardD','cloakG']},
+  keeper:{skin:'#c8946a',hair:'#5a5a5a',hs:'short',top:'#6f6c69',top2:'#4f4c49',pants:'#4a4038',shoe:'#2e2620',hat:'miner',x:['beardG','staff']},
+  guard:{skin:'#d8a77a',hair:'#2a1a1a',hs:'short',top:'#c58b3c',top2:'#9a6a2a',pants:'#6a4a2a',shoe:'#3a2418',hat:'turban',hc:'#2a9d8f',x:['spear']},
+  zahra:{skin:'#d8a77a',hair:'#2a1a1a',hs:'long',top:'#c0392b',top2:'#962a20',shoe:'#3a2418',robe:1,hat:'turban',hc:'#e9c46a'},
+  albe:{hair:'#efefe9',hs:'short',top:'#a9d6e5',top2:'#86b8ca',pants:'#4a5a68',shoe:'#2a2e34',hat:'goggles',x:['labcoat']},
+  mira:{hair:'#2a2a2a',hs:'bob',top:'#3a4a58',top2:'#2a3644',pants:'#2a3038',shoe:'#1e2228',x:['hazard','maskN']},
+  pharm:{hair:'#4a3a5a',hs:'bob',top:'#7fd3a0',top2:'#5fb080',pants:'#4a5a68',shoe:'#2a2e34',x:['labcoat']},
+  lumen:{hair:'#a0c8e0',hs:'short',top:'#a9d6e5',top2:'#86b8ca',pants:'#4a5a68',shoe:'#2a2e34',hat:'mask',x:['labcoat']},
+  cook:{hair:'#7a4a2a',hs:'short',top:'#f4f1ea',top2:'#d8d2c4',pants:'#5a3a78',shoe:'#3a2a40',hat:'chef',x:['apronW']},
+  fio:{skin:'#f6d8c0',hair:'#f0a0c8',hs:'long',top:'#7fd38a',top2:'#5fb06a',pants:'#5a8a4a',shoe:'#3a5a2a',hat:'mush',hc:'#d8406a',x:['wings']},
+  heron:{hair:'#d8d2c4',hs:'short',top:'#c06a2c',top2:'#984f1e',pants:'#3a3028',shoe:'#2a201a',hat:'goggles',x:['beardG','belt']},
+  bolt:{hair:'#4a3a2a',hs:'short',top:'#6a5a48',top2:'#4e4236',pants:'#3a3a48',shoe:'#26262e',hat:'cap',hc:'#3a3028',x:['soot','belt']},
+  tick:{hair:'#c8c8c8',hs:'short',top:'#3a3a48',top2:'#2a2a36',pants:'#2a2a36',shoe:'#1a1a22',hat:'top',hc:'#2a2a2a',x:['vest2']},
+  cit1:{hair:'#4a2a1a',hs:'short',top:'#2a4d9b',top2:'#1f3a78',pants:'#efe6d2'},
+  cit2:{hair:'#2a2a2a',hs:'long',top:'#7a1f3d',top2:'#5a1530',robe:1}
 };
-function ground(z,x,y,px,py,h){
-  if(z==='c'){ctx.fillStyle='#7aa356';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#618c42';ctx.fillRect(px+((h*97)|0)%26+2,py+((h*53)|0)%22+6,2,6);
-    if(h>.62){ctx.fillStyle=['#d6336c','#8a62b4','#e2c52c','#3a9a9a'][(h*40|0)%4];circle(px+((h*211)|0)%22+5,py+((h*131)|0)%22+5,2.5)}}
-  else if(z==='a'){ctx.fillStyle='#c2b089';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#ad9b73';ctx.fillRect(px+((h*97)|0)%28,py+((h*53)|0)%28,3,2);ctx.fillRect(px+((h*31)|0)%24+4,py+((h*71)|0)%24+4,2,2)}
-  else if(z==='n'){ctx.fillStyle='#e4dac6';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#cfc3a9';ctx.fillRect(px,py+15,TS,2);ctx.fillRect(px,py+31,TS,1);ctx.fillRect(px+(y%2?8:24),py,2,15);ctx.fillRect(px+(y%2?24:8),py+17,2,14)}
-  else if(z==='k'){ctx.fillStyle='#ebe7dc';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#d6d0c0';ctx.fillRect(px+((h*97)|0)%28,py+((h*53)|0)%28,3,2);
-    if(h>.75){ctx.fillStyle='#bfe3ec';const cx=px+((h*211)|0)%22+5,cy=py+((h*131)|0)%20+8;ctx.beginPath();ctx.moveTo(cx,cy-5);ctx.lineTo(cx+3,cy);ctx.lineTo(cx,cy+3);ctx.lineTo(cx-3,cy);ctx.fill()}}
-  else if(z==='t'){ctx.fillStyle='#57504a';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#463f3a';ctx.fillRect(px,py+31,TS,1);ctx.fillRect(px+31,py,1,TS);ctx.fillStyle='#776c62';ctx.fillRect(px+3,py+3,2,2);ctx.fillRect(px+27,py+27,2,2)}
-  else{ctx.fillStyle='#b9a47c';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#a8936b';ctx.fillRect(px+8,py,3,TS);ctx.fillRect(px+21,py,3,TS)}
-}
-function deco(z,px,py,h){
-  ctx.fillStyle='rgba(0,0,0,.22)';oval(px+16,py+28,11,4);
-  if(z==='k'){ctx.fillStyle='#bfe3ec';ctx.beginPath();ctx.moveTo(px+9,py+28);ctx.lineTo(px+13,py+8);ctx.lineTo(px+18,py+28);ctx.fill();
-    ctx.fillStyle='#e6f6fa';ctx.beginPath();ctx.moveTo(px+16,py+28);ctx.lineTo(px+21,py+12);ctx.lineTo(px+25,py+28);ctx.fill();return}
-  if(z==='t'){ctx.fillStyle='#6b625a';ctx.fillRect(px+10,py+4,12,24);ctx.fillStyle='#857a6f';ctx.fillRect(px+10,py+4,4,24);ctx.fillStyle='#a8643a';ctx.fillRect(px+8,py+10,16,3);return}
-  ctx.fillStyle='#6a4e34';ctx.fillRect(px+13,py+16,6,12);
-  const lush=z==='c'||z==='n';
-  ctx.fillStyle=z==='c'?(h>.5?'#4f7f3a':'#6a5a9a'):lush?'#4f7f3a':'#7d7a3a';circle(px+16,py+12,11);
-  ctx.fillStyle=z==='c'?(h>.5?'#6fa050':'#8a7ab8'):lush?'#6fa050':'#9a944a';circle(px+12,py+9,6);
-}
-function drawTile(x,y,tm){
-  const t=map[y][x],px=x*TS,py=y*TS,h=hash(x,y);
-  if(t==='M'){
-    ctx.fillStyle='#5a5852';ctx.fillRect(px,py,TS,TS);ctx.fillStyle='#46443f';ctx.fillRect(px,py+23,TS,9);
-    ctx.fillStyle='#7a766c';ctx.beginPath();ctx.moveTo(px+1+h*6,py+25);ctx.lineTo(px+13+h*5,py+4);ctx.lineTo(px+31,py+24);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#958f82';ctx.beginPath();ctx.moveTo(px+13+h*5,py+4);ctx.lineTo(px+19+h*4,py+12);ctx.lineTo(px+10+h*5,py+12);ctx.closePath();ctx.fill();return;
+const HEAD=[[4,11],[3,12],[2,13],[2,13],[2,13],[2,13],[2,13],[2,13],[2,13],[3,12],[4,11]];
+function drawFig(o,d,s,P,R){
+  const sk=o.skin||'#f2c9a0',sk2=dk(sk,.13),hair=o.hair||'#3b2a22',h2=dk(hair,.2),hl=lt(hair,.25);
+  const top=o.top||'#888',t2=o.top2||dk(top,.2),pants=o.pants||'#3a3a48',shoe=o.shoe||'#2a2228';
+  const X=o.x||[],has=k=>X.includes(k),E='#1d1a26',gold='#d4a73a';
+  const sL=s===1,sR=s===2;
+  // ---- 다리 ----
+  if(!o.robe){
+    if(d<2){const lh=sR?2:3,rh=sL?2:3;R(5,19,2,lh,pants);R(9,19,2,rh,pants);R(4,19+lh,3,1,shoe);R(9,19+rh,3,1,shoe);P(6,19,dk(pants,.2));P(10,19,dk(pants,.2))}
+    else if(s===0){R(6,19,4,3,pants);R(5,22,5,1,shoe);P(8,19,dk(pants,.25));P(8,20,dk(pants,.25))}
+    else if(s===1){R(5,19,2,3,pants);R(9,19,2,2,pants);R(4,22,3,1,shoe);R(9,21,2,1,shoe)}
+    else{R(8,19,2,3,pants);R(5,19,2,2,pants);R(7,22,3,1,shoe);R(5,21,2,1,shoe)}
+  }else{
+    if(d<2){R(4,18,8,3,top);R(3,20,10,1,top);R(11,18,1,3,t2);R(12,20,1,1,t2);R(3,21,10,1,t2);R(sL?4:5,22,2,1,shoe);R(sR?10:9,22,2,1,shoe)}
+    else{R(5,18,6,3,top);R(4,20,8,1,top);R(4,21,8,1,t2);R(s===1?4:s===2?7:5,22,3,1,shoe)}
   }
-  if(isW(t)){
-    const [a,b,c]=waterCol(t,x);
-    ctx.fillStyle=a;ctx.fillRect(px,py,TS,TS);ctx.fillStyle=b;ctx.fillRect(px+8,py,16,TS);
-    ctx.fillStyle=c;ctx.fillRect(px+4+((x*13)%16),py+((tm*10+h*32)%30),8,2);
-    const edge=(nx,ny,ex,ey,ew,eh)=>{if(!isW(map[ny]?.[nx]??'M')){ctx.fillStyle='#8f8166';ctx.fillRect(px+ex,py+ey,ew,eh)}};
-    edge(x-1,y,0,0,3,TS);edge(x+1,y,TS-3,0,3,TS);edge(x,y-1,0,0,TS,3);edge(x,y+1,0,TS-3,TS,3);
-    if(t==='b'){ctx.fillStyle='#9a7b50';ctx.fillRect(px,py+3,TS,26);ctx.fillStyle='#7a5e3c';for(let i=6;i<TS;i+=8)ctx.fillRect(px+i,py+5,2,22);ctx.fillStyle='#5e4630';ctx.fillRect(px,py+1,TS,4);ctx.fillRect(px,py+27,TS,4)}
-    return;
+  // ---- 몸통·팔 ----
+  const sleeve=has('labcoat')?'#f4f6f7':has('vest')?top:top;
+  if(d<2){
+    R(4,12,8,7,top);R(11,12,1,7,t2);R(4,18,8,1,t2);
+    const aL=sR?1:0,aR=sL?1:0;
+    R(3,12,1,5-aL,sleeve);P(3,17-aL,sk);R(12,12,1,5-aR,dk(sleeve,.1));P(12,17-aR,sk);
+  }else{
+    R(5,12,6,7,top);R(10,12,1,7,t2);R(5,18,6,1,t2);
+    const ax=s===1?6:s===2?8:7;R(ax,12,2,5,dk(sleeve,.08));P(ax,17,sk);P(ax+1,17,sk2);
   }
-  const z=t==='T'?zg[y][x]:t;
-  ground(z,x,y,px,py,h);
-  if(t==='T')deco(z,px,py,h);
-}
-function house(o,win){
-  const px=o.x*TS,py=o.y*TS,w=o.w*TS,h=o.h*TS;
-  ctx.fillStyle='rgba(0,0,0,.2)';ctx.fillRect(px+6,py+h-2,w-4,6);
-  ctx.fillStyle='#ebdfc3';ctx.fillRect(px+2,py+27,w-4,h-27);ctx.fillStyle='#d3c5a3';ctx.fillRect(px+w-12,py+27,10,h-27);
-  ctx.fillStyle=o.roof;ctx.beginPath();ctx.moveTo(px,py+30);ctx.lineTo(px+10,py+3);ctx.lineTo(px+w-10,py+3);ctx.lineTo(px+w,py+30);ctx.closePath();ctx.fill();
-  ctx.fillStyle='rgba(0,0,0,.14)';for(let i=px+16;i<px+w-12;i+=12)ctx.fillRect(i,py+5,2,23);
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(px+2,py+27,w-4,4);
-  ctx.fillStyle='#6b4a30';ctx.fillRect(px+w/2-7,py+h-22,14,22);
-  ctx.fillStyle='#f7efdc';ctx.fillRect(px+8,py+38,16,12);ctx.fillRect(px+w-24,py+38,16,12);
-  ctx.fillStyle=isNight()?'#ffd36b':'#34444c';ctx.fillRect(px+10,py+40,12,8);ctx.fillRect(px+w-22,py+40,12,8);
-  if(win){ctx.fillStyle='#d6336c';ctx.fillRect(px+11,py+44,3,4);ctx.fillStyle='#3a9a9a';ctx.fillRect(px+16,py+43,3,5);ctx.fillStyle='#e2c52c';ctx.fillRect(px+w-20,py+44,3,4)}
-}
-const balCol=()=>S.I>0?'#e2c52c':S.I<0?'#2f6fc4':'#3f9b5f';
-const DRAW={
-  inn(o){house(o);const px=o.x*TS,py=o.y*TS;ctx.fillStyle='#6b4a30';ctx.fillRect(px+o.w*TS-6,py+30,4,16);ctx.fillStyle='#e8d6a8';ctx.fillRect(px+o.w*TS-16,py+34,14,9)},
-  mhouse(o){house(o,true)},
-  tower(o,tm){
-    const px=o.x*TS,py=o.y*TS;
-    ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(px+6,py+94,124,6);
-    ctx.fillStyle='#cfc5b0';ctx.fillRect(px,py+58,128,38);ctx.fillStyle='#b3a88f';ctx.fillRect(px,py+88,128,8);
-    const g=ctx.createLinearGradient(px+24,0,px+104,0);g.addColorStop(0,'#f1ebde');g.addColorStop(1,'#b9ae99');
-    ctx.fillStyle=g;ctx.fillRect(px+24,py-74,80,134);
-    ctx.fillStyle='#a99d84';for(const yy of [-44,-6,32])ctx.fillRect(px+24,py+yy,80,5);
-    ctx.fillStyle='#3a3430';for(const yy of [-30,8])ctx.fillRect(px+60,py+yy,8,16);
-    ctx.fillStyle='#8f8470';ctx.beginPath();ctx.moveTo(px+18,py-74);ctx.lineTo(px+110,py-74);ctx.lineTo(px+92,py-90);ctx.lineTo(px+36,py-90);ctx.closePath();ctx.fill();
-    ctx.fillStyle='#1e2320';circle(px+64,py-98,11);ctx.fillStyle=balCol();circle(px+64,py-98,8);
-    ctx.fillStyle='#3a3430';ctx.fillRect(px+50,py+62,28,34);ctx.beginPath();ctx.arc(px+64,py+62,14,Math.PI,0);ctx.fill();
-    ctx.fillStyle=S.key?'#7fd3e6':'#7a2a22';ctx.fillRect(px+82,py+72,5,8);
-  },
-  garden(o){
-    const px=o.x*TS,py=o.y*TS,w=o.w*TS,h=o.h*TS;
-    ctx.fillStyle='#6b4f35';ctx.fillRect(px+4,py+6,w-8,h-12);
-    const full=S.garden&&S.gday!==S.day;
-    for(let i=0;i<14;i++){const hx=hash(i,7);if(!full&&i%3)continue;
-      ctx.fillStyle='#4f7f3a';ctx.fillRect(px+10+((hx*300)|0)%(w-20),py+14+((hx*97)|0)%(h-28),2,7);
-      ctx.fillStyle=['#d6336c','#8a62b4','#e2c52c','#3a9a9a'][i%4];circle(px+11+((hx*300)|0)%(w-20),py+13+((hx*97)|0)%(h-28),3.5)}
-    ctx.fillStyle='#8a6a48';for(let x=px+2;x<px+w;x+=12){ctx.fillRect(x,py+2,4,12);ctx.fillRect(x,py+h-14,4,12)}
-    ctx.fillRect(px+2,py+6,w-4,3);ctx.fillRect(px+2,py+h-10,w-4,3);
-    if(!S.garden){ctx.fillStyle='#e2c52c';ctx.fillRect(px+w/2-5,py+h-14,10,9);ctx.fillStyle='#1e2320';ctx.fillRect(px+w/2-1,py+h-11,2,4)}
-  },
-  plant(o,tm){
-    const px=o.x*TS,py=o.y*TS,w=o.w*TS,h=o.h*TS,f=S.q.thermion===2;
-    ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(px+6,py+h-2,w-4,6);
-    ctx.fillStyle='#2d3134';ctx.fillRect(px+w-40,py-26,18,40);ctx.fillStyle='#a8643a';ctx.fillRect(px+w-40,py-26,18,5);
-    ctx.fillStyle='#3d4246';ctx.fillRect(px+2,py+14,w-4,h-14);ctx.fillStyle='#2f3437';ctx.fillRect(px,py+10,w,8);
-    for(let i=0;i<5;i++){ctx.fillStyle=f?'#ffd36b':'#1d2124';ctx.fillRect(px+14+i*28,py+30,16,14)}
-    ctx.fillStyle='#a8643a';ctx.fillRect(px+2,py+56,w-4,5);
-    ctx.fillStyle='#1d2124';ctx.fillRect(px+w/2-12,py+h-26,24,26);
-    if(f){ctx.fillStyle='rgba(235,235,235,.7)';for(let i=0;i<3;i++){const k=((tm*.6+i/3)%1);circle(px+w-31+Math.sin(k*6)*3,py-30-k*40,5+k*7)}}
-    else{ctx.fillStyle=(tm*2|0)%2?'#ff5a4a':'#5a1a14';circle(px+12,py+20,3)}
-  },
-  sub(o,tm){
-    const s=SUBS[o.sid],px=o.x*TS,py=o.y*TS;
-    ctx.fillStyle='rgba(0,0,0,.22)';oval(px+16,py+28,11,4);
-    if(s.look==='barrel'){ctx.fillStyle=s.col;rr(px+7,py+8,18,21,5);ctx.fillStyle='rgba(0,0,0,.3)';ctx.fillRect(px+7,py+13,18,2);ctx.fillRect(px+7,py+23,18,2);ctx.fillStyle='rgba(255,255,255,.25)';oval(px+16,py+9,9,3)}
-    else if(s.look==='jar'){ctx.fillStyle=s.col;oval(px+16,py+21,9,9);ctx.fillRect(px+12,py+6,8,8);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(px+11,py+5,10,3)}
-    else if(s.look==='tank'){ctx.fillStyle='#8c969b';ctx.fillRect(px+6,py+6,20,22);ctx.fillStyle='#b3bcc0';oval(px+16,py+6,10,3);ctx.fillStyle=s.col;ctx.fillRect(px+6,py+14,20,5)}
-    else if(s.look==='spring'||s.look==='fountain'||s.look==='well'){
-      ctx.fillStyle=s.look==='fountain'?'#cfc5b0':'#8f8a7e';oval(px+16,py+20,14,9);ctx.fillStyle='#9fd3e0';oval(px+16,py+19,10,6);
-      ctx.strokeStyle='#ffffff';ctx.lineWidth=1.2;for(let i=0;i<3;i++){const k=(tm*.8+i/3)%1;ctx.beginPath();ctx.arc(px+12+i*4,py+19-k*12,1.6,0,7);ctx.stroke()}
-      if(s.look==='well'){ctx.fillStyle='#6b4a30';ctx.fillRect(px+3,py+2,3,18);ctx.fillRect(px+26,py+2,3,18);ctx.fillStyle='#8a5a3c';ctx.fillRect(px+1,py,30,5)}
-      if(s.look==='fountain'){ctx.fillStyle='#cfe9f0';ctx.fillRect(px+15,py+4,2,14)}}
-    else if(s.look==='lemon'){ctx.fillStyle='#6a4e34';ctx.fillRect(px+13,py+16,6,12);ctx.fillStyle='#5f8a40';circle(px+16,py+11,11);ctx.fillStyle='#f2d33a';circle(px+10,py+10,3);circle(px+20,py+7,3);circle(px+19,py+15,3)}
-    if(S.dex[o.sid]){ctx.fillStyle='#1e2320';circle(px+27,py+5,5);ctx.fillStyle=PHC[s.ph];circle(px+27,py+5,3.5)}
+  // 옷 장식
+  if(has('labcoat')){if(d===0){R(4,12,3,9,'#f4f6f7');R(9,12,3,9,'#f4f6f7');R(11,12,1,9,'#d5dde0');R(7,12,2,6,top)}else if(d===1){R(4,12,8,9,'#f4f6f7');R(11,12,1,9,'#d5dde0')}else{R(5,12,6,9,'#f4f6f7');R(10,12,1,9,'#d5dde0')}}
+  if(has('vest')){if(d===0){R(4,12,2,7,'#7a4e2d');R(10,12,2,7,'#7a4e2d');P(5,15,gold);P(10,15,gold)}else if(d===1)R(4,12,8,7,'#7a4e2d');else R(6,12,5,7,'#7a4e2d')}
+  if(has('vest2')){if(d===0){R(5,13,6,5,'#7a1f3d');R(7,13,2,5,'#efe6d2')}else if(d===2)R(6,13,4,5,'#7a1f3d')}
+  if(has('hazard')){if(d<2){R(4,12,8,6,'#f2c230');R(4,14,8,1,'#eef2f4');R(4,16,8,1,'#eef2f4')}else{R(5,12,6,6,'#f2c230');R(5,14,6,1,'#eef2f4')}}
+  if(has('apron')){if(d===0){R(5,13,6,7,'#f1e4c8');R(10,13,1,7,'#d9c9a6');P(5,12,'#f1e4c8');P(10,12,'#f1e4c8');
+      R(5,15,1,2,'#e8c824');R(7,15,1,2,'#3fa34d');R(9,15,1,2,'#2f6fc4');P(5,14,'#8a5a34');P(7,14,'#8a5a34');P(9,14,'#8a5a34')}
+    else if(d===1){R(6,17,4,1,'#f1e4c8')}else{R(4,13,3,7,'#f1e4c8');R(4,15,1,2,'#3fa34d')}}
+  if(has('apronS')){if(d===0){R(5,15,6,5,'#efe2c4');R(10,15,1,5,'#d6c8a8')}else if(d===2)R(4,15,3,5,'#efe2c4')}
+  if(has('apronW')){if(d===0){R(5,13,6,7,'#ffffff');R(10,13,1,7,'#e2e2e2')}else if(d===2)R(4,13,3,7,'#ffffff')}
+  if(has('sashB')&&d!==1){d===0?R(4,16,8,1,'#2a4d9b'):R(5,16,6,1,'#2a4d9b')}
+  if(has('sashG')&&d===0){for(let i=0;i<6;i++)P(5+i,12+i,gold)}
+  if(has('belt')){d<2?R(4,17,8,1,'#6b4a2b'):R(5,17,6,1,'#6b4a2b');if(d===0){P(7,17,'#e9c46a');P(8,17,'#e9c46a');R(10,16,2,2,'#5a3d22')}}
+  if(has('rbelt')){for(let i=0;i<8;i++)if(d<2||i>=1&&i<7)P(4+i,17,RAIN[i])}
+  if(has('collar')&&d!==1){d===0?R(5,12,6,1,'#a8e6cf'):R(5,12,4,1,'#a8e6cf')}
+  if(has('keycard')&&d===0){P(6,12,'#c9a227');P(9,12,'#c9a227');P(6,13,'#c9a227');P(9,13,'#c9a227');R(7,14,2,2,'#e9c46a');P(8,15,'#fff6cc')}
+  if(has('keycard')&&d===2){R(5,14,1,2,'#e9c46a')}
+  if(has('scarf')){if(d===0){R(3,12,10,1,'#e07a2f');R(9,13,2,3,'#c8642a')}else if(d===1)R(3,12,10,1,'#e07a2f');else{R(4,12,7,1,'#e07a2f');R(9,13,2,2,'#c8642a')}}
+  if(has('cross')&&d===0){R(7,13,2,4,'#2fbf71');R(6,14,4,2,'#2fbf71');P(7,13,'#7ff0b0')}
+  if(has('pauldron')){if(d<2){R(2,12,3,2,'#f8f9fa');R(11,12,3,2,'#dee2e6')}else R(6,12,4,2,'#f8f9fa')}
+  if(has('cape')&&d===1){R(3,12,10,9,'#ced4da');R(11,12,1,9,'#adb5bd')}
+  if(has('cloakG')){if(d===1){R(3,12,10,10,'#165c58');R(3,12,10,1,gold)}else if(d===0){R(3,12,1,9,gold);R(12,12,1,9,gold)}}
+  if(has('wings')){const wc='#cdeffd';if(d===0){R(1,12,2,4,wc);R(13,12,2,4,wc)}else if(d===1){R(1,11,3,5,wc);R(12,11,3,5,wc);P(2,12,'#ffffff');P(13,12,'#ffffff')}else R(11,11,3,5,wc)}
+  // ---- 머리 ----
+  for(let i=0;i<11;i++){const [a,b]=HEAD[i];for(let x=a;x<=b;x++)P(x,1+i,d===1?hair:sk)}
+  if(d!==1)for(let y=6;y<=10;y++)P(HEAD[y-1][1],y,sk2);
+  const hairTop=()=>{for(let i=0;i<4;i++){const [a,b]=HEAD[i];R(a,1+i,b-a+1,1,hair)}};
+  // 머리카락
+  const hs=o.hs||'short';
+  if(d===0){
+    hairTop();
+    for(const x of [2,3,4,7,8,11,12,13])P(x,5,hair);
+    R(2,6,1,hs==='short'?2:4,hair);R(13,6,1,hs==='short'?2:4,hair);
+    if(hs==='bob'){R(3,9,1,2,hair);R(12,9,1,2,hair)}
+    if(hs==='long'){R(2,6,2,9,hair);R(12,6,2,9,hair);R(2,15,1,2,h2);R(13,15,1,2,h2)}
+    P(5,2,hl);P(6,2,hl);P(4,3,hl);
+    P(5,7,E);P(5,8,E);P(10,7,E);P(10,8,E);P(5,7,'#3a3448');P(10,7,'#3a3448');
+    P(4,9,'#f0a2a2');P(11,9,'#f0a2a2');P(7,10,sk2);P(8,10,sk2);
+  }else if(d===1){
+    for(let i=0;i<11;i++){const [a,b]=HEAD[i];P(b,1+i,h2)}R(4,11,8,1,h2);P(5,2,hl);P(6,2,hl);
+    if(hs==='long'){R(3,12,10,4,hair);R(3,15,10,1,h2)}
+    if(hs==='bob'){R(3,11,10,1,hair)}
+  }else{
+    hairTop();R(5,5,9,1,hair);R(9,6,5,hs==='short'?3:4,hair);P(2,5,hair);
+    if(hs==='bob')R(10,9,4,2,hair);
+    if(hs==='long')R(10,6,4,9,hair);
+    P(4,2,hl);P(5,2,hl);
+    P(4,7,E);P(4,8,E);P(5,9,'#f0a2a2');P(8,7,sk2);P(8,8,sk2);P(2,8,sk2);
   }
-};
-function drawChar(c,tm){
-  const cx=c.px+16,top=c.py,b=c.moving?Math.abs(Math.sin(tm*16))*2:0,s=c.moving?Math.sin(tm*16)*1.5:0;
-  ctx.fillStyle='rgba(0,0,0,.25)';oval(cx,top+29,9,3.5);
-  ctx.fillStyle='#2f2a28';ctx.fillRect(cx-6,top+23+s,4,6);ctx.fillRect(cx+2,top+23-s,4,6);
-  ctx.fillStyle=c.body;rr(cx-8,top+13-b,16,13,4);
-  ctx.fillStyle='rgba(0,0,0,.22)';ctx.fillRect(cx-8,top+21-b,16,2);
-  if(c.me){ctx.fillStyle='#efe4c8';ctx.fillRect(cx-8,top+13-b,16,3)}
-  ctx.fillStyle='#f1c9a0';circle(cx,top+9-b,7);
-  ctx.fillStyle=c.hair;ctx.beginPath();ctx.arc(cx,top+8-b,7.5,Math.PI,0);ctx.fill();
-  if(c.dir==='up')circle(cx,top+9-b,7);
-  ctx.fillStyle='#1e2320';
-  if(c.dir==='down'){ctx.fillRect(cx-4,top+9-b,2,2);ctx.fillRect(cx+2,top+9-b,2,2)}
-  else if(c.dir==='left')ctx.fillRect(cx-5,top+9-b,2,2);
-  else if(c.dir==='right')ctx.fillRect(cx+3,top+9-b,2,2);
-  if(c.id==='merchant'){ctx.fillStyle='#ffd36b';circle(cx+11,top+20,3.5);ctx.fillStyle='#6b4a30';ctx.fillRect(cx+10,top+12,2,5)}
+  // ---- 모자·머리 장식 ----
+  const hc=o.hc||'#555',hc2=dk(hc,.25),hat=o.hat;
+  if(hat==='goggles'){const band='#3b2f2a',lens='#7fd8c8';
+    R(2,4,12,1,band);
+    if(d===0){R(4,3,3,2,lens);R(9,3,3,2,lens);P(4,3,'#e8fff8');P(9,3,'#e8fff8');R(3,3,1,2,'#c9a227');R(7,3,1,2,'#c9a227');R(8,3,1,2,'#c9a227');R(12,3,1,2,'#c9a227')}
+    else if(d===2){R(3,3,3,2,lens);P(3,3,'#e8fff8');P(2,3,'#c9a227');P(6,3,'#c9a227');P(2,4,'#c9a227')}}
+  if(hat==='beret'){if(d<2){R(4,1,9,1,hc);R(3,2,11,1,hc);R(3,3,10,1,hc2);P(13,2,hc);P(5,1,lt(hc,.3))}else{R(4,1,8,1,hc);R(3,2,10,1,hc);R(4,3,8,1,hc2)}}
+  if(hat==='cap'){R(3,1,10,1,hc);R(2,2,12,2,hc);P(4,2,lt(hc,.2));if(d===0)R(3,4,10,1,hc2);else if(d===2){R(1,4,6,1,hc2)}else R(2,4,12,1,hc2)}
+  if(hat==='hood'){for(let i=0;i<11;i++){const [a,b]=HEAD[i];for(let x=a;x<=b;x++)P(x,1+i,hc)}
+    P(7,1,lt(hc,.15));P(8,1,lt(hc,.15));
+    if(d===0){R(4,5,8,7,'#0d1220');R(4,4,8,1,gold);for(let y=5;y<=11;y++){P(3,y,gold);P(12,y,gold)}P(5,8,'#ffd84a');P(10,8,'#ffd84a')}
+    else if(d===2){R(2,5,5,6,'#0d1220');for(let y=5;y<=11;y++)P(7,y,gold);R(2,4,5,1,gold);P(3,8,'#ffd84a')}
+    else{for(let i=0;i<11;i++){const [a,b]=HEAD[i];P(b,1+i,dk(hc,.25))}}}
+  if(hat==='tall'){R(1,4,14,1,hc2);R(4,1,8,3,hc);P(5,1,lt(hc,.25));for(let i=0;i<8;i++)P(4+i,3,RAIN[i])}
+  if(hat==='helm'){for(let i=0;i<11;i++){const [a,b]=HEAD[i];for(let x=a;x<=b;x++)P(x,1+i,'#e9ecef');P(b,1+i,'#adb5bd')}
+    R(4,1,6,1,'#ffffff');
+    if(d===0){R(3,6,10,1,'#adb5bd');R(3,8,10,1,'#adb5bd');R(4,7,8,1,'#5ef0ff');R(7,9,2,2,'#ced4da')}
+    else if(d===2){R(2,6,6,1,'#adb5bd');R(2,8,6,1,'#adb5bd');R(2,7,5,1,'#5ef0ff')}
+    else{R(7,2,2,9,'#ced4da')}}
+  if(hat==='turban'){R(2,1,12,4,hc);R(3,2,10,1,dk(hc,.12));R(2,4,12,1,hc2);P(5,1,lt(hc,.3));if(d===0){P(7,3,'#2a9d8f');P(8,3,'#2a9d8f')}if(d===2)R(12,5,2,4,hc)}
+  if(hat==='crown'){R(4,2,8,2,gold);P(4,1,gold);P(7,1,gold);P(8,1,gold);P(11,1,gold);if(d===0){P(6,3,'#2a9d8f');P(9,3,'#c0392b');P(7,2,'#fff1b0')}}
+  if(hat==='miner'){R(2,1,12,3,'#e9c46a');R(2,4,12,1,'#b8902f');P(4,1,'#fff1b0');if(d===0)R(7,2,2,2,'#fff7c2');if(d===2)R(2,2,2,2,'#fff7c2')}
+  if(hat==='mask'){if(d===0){R(3,6,10,6,'#4a4f55');R(4,7,3,2,'#9fe6ff');R(9,7,3,2,'#9fe6ff');R(6,10,4,2,'#2b2f33');P(7,11,'#e9c46a')}else if(d===2){R(2,6,6,6,'#4a4f55');R(2,7,3,2,'#9fe6ff');R(1,10,3,2,'#2b2f33')}}
+  if(has('maskN')&&d!==1){d===0?(R(4,9,8,3,'#4a4f55'),R(6,10,4,1,'#2b2f33')):R(2,9,5,3,'#4a4f55')}
+  if(hat==='chef'){R(4,1,8,3,'#ffffff');R(3,2,10,1,'#ffffff');R(3,4,10,1,'#e2e2e2');P(5,1,'#f0f0f0')}
+  if(hat==='mush'){R(1,2,14,3,hc);R(3,1,10,1,hc);R(1,4,14,1,hc2);P(3,2,'#ffffff');P(8,1,'#ffffff');P(11,3,'#ffffff');P(6,3,'#ffffff');P(13,2,'#ffffff')}
+  if(hat==='bandana'){R(2,1,12,3,hc);R(2,3,12,1,hc2);if(d===2)R(12,3,2,3,hc)}
+  if(hat==='straw'){R(1,3,14,2,'#e8c870');R(4,1,8,2,'#d8b860');R(4,3,8,1,'#a8502a')}
+  if(hat==='top'){R(2,4,12,1,hc);R(4,1,8,3,hc);R(4,3,8,1,'#7a1f3d')}
+  // 얼굴 장식
+  if(has('monocle')){if(d===0){for(const [x,y] of [[9,6],[10,6],[11,6],[9,9],[10,9],[11,9],[9,7],[9,8],[11,7],[11,8]])P(x,y,'#c9a227');P(10,7,'#bfe8f0');P(10,8,'#2c4f5e');P(12,10,'#c9a227')}
+    else if(d===2){for(const [x,y] of [[3,6],[4,6],[5,6],[3,9],[4,9],[5,9],[3,7],[3,8],[5,7],[5,8]])P(x,y,'#c9a227');P(4,7,'#bfe8f0');P(4,8,'#2c4f5e')}}
+  if(has('soot')&&d!==1){d===0?(P(4,10,'#6e6e6e'),P(5,9,'#8c8c8c'),P(3,9,'#7a7a7a')):(P(3,10,'#6e6e6e'),P(4,10,'#8c8c8c'))}
+  const beard=(c)=>{if(d===0){R(4,9,8,3,c);R(5,12,6,2,c);R(6,14,4,1,c);R(5,9,6,1,dk(c,.08));P(5,7,E);P(10,7,E)}else if(d===2){R(2,9,5,3,c);R(3,12,3,2,c)}};
+  if(has('beard'))beard('#f4f4f4');if(has('beardG'))beard('#b8b4ae');if(has('beardD')&&d!==1){d===0?(R(5,10,6,2,'#2a1a1a'),R(6,12,4,1,'#2a1a1a')):R(2,10,4,2,'#2a1a1a')}
+  // 손에 든 것
+  if(has('lantern')){if(d===0){P(13,16,'#c9a227');R(12,17,3,4,'#3a2e20');R(13,18,1,2,'#ffd36b')}else if(d===2){P(3,16,'#c9a227');R(2,17,3,4,'#3a2e20');R(3,18,1,2,'#ffd36b')}}
+  if(has('staff')){const sx=d===2?3:13;if(d!==1){R(sx,5,1,17,'#7a5a34');P(sx,4,'#5cc6bb');P(sx,3,'#bff0ea')}}
+  if(has('spear')&&d!==1){const sx=d===2?3:13;R(sx,4,1,18,'#6b4a2b');R(sx,1,1,3,'#d8d2c4');P(sx,1,'#ffffff')}
+}
+function charSheet(o){
+  const c=mk(48,96),g=c.getContext('2d');
+  for(let d=0;d<4;d++)for(let s=0;s<3;s++){
+    const px=[];for(let y=0;y<24;y++)px.push(Array(16).fill(null));
+    const P=(x,y,col)=>{if(x>=0&&x<16&&y>=0&&y<24&&col)px[y][x]=col};
+    const R=(x,y,w,h,col)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)P(x+i,y+j,col)};
+    drawFig(o,d===3?2:d,s,P,R);
+    for(let y=0;y<24;y++)for(let x=0;x<16;x++){const col=px[y][x];if(!col)continue;g.fillStyle=col;g.fillRect(s*16+(d===3?15-x:x),d*24+y,1,1)}
+  }
+  return outline(c);
+}
+const SHEETS={};
+const sheet=k=>SHEETS[k]||(SHEETS[k]=charSheet(LOOKS[k]));
+const DIRI={down:0,up:1,left:2,right:3};
+
+/* =========================================================
+   타일 그리기 (지도 전체를 한 장에 미리 굽는다)
+   ========================================================= */
+const wetT=t=>t==='w'||t==='b'||t==='F';
+const isWet=(x,y)=>inB(x,y)&&wetT(map[y][x]);
+const isLand=(x,y)=>inB(x,y)&&!wetT(map[y][x])&&map[y][x]!=='M';
+function speck(pn,X,Y,x,y,n,col,seed,w=1,h=1){for(let i=0;i<n;i++)pn.r(X+Math.floor(hash(x,y,seed+i)*(17-w)),Y+Math.floor(hash(x,y,seed+i+77)*(17-h)),w,h,col)}
+function waterPal(b,x,y){
+  switch(b){
+    case 'alake':case 'ariver':return S.q.a1>=3?['#2fa39a','#1f7d77','#7fd8cc']:['#9ba5a3','#7d8886','#d2d8d6',1];
+    case 'amurk':return S.q.a1>=3?null:['#b7bfbb','#959d99','#e4e8e5',1];
+    case 'nW':return ['#3f86c6','#2c6aa3','#9cccf0'];
+    case 'nE':return S.q.n>=3?['#3f86c6','#2c6aa3','#9cccf0']:null;
+    case 'kcanal':return S.q.k>=3?['#b9d79a','#98ba7a','#e6f2d2']:['#d8cd58','#b6aa3e','#f2ec9e'];
+    case 'cbtb':if(S.rv.btb)return ['#3fa34d','#2d863b','#93da93'];return hash(x>>1,y>>1,4)<.5?['#e2c52c','#c4a81c','#f6ea90']:['#2f6fc4','#2457a0','#86b6ec'];
+    case 'cphe':return (S.rv.phe||y<7)?['#cfe6ee','#b2d2de','#ffffff']:['#e0407a','#bf2d63','#f7a2c4'];
+    case 'cmo':return S.rv.mo?['#f0c93a','#d2aa1e','#fff2ae']:['#e0552c','#bd3e1c','#f8a47c'];
+    case 'tcanal':return ['#2f5d62','#22474b','#6a9aa0'];
+  }
+  return ['#3f86c6','#2c6aa3','#9cccf0'];
+}
+const BANK={a:'#c9a56b',c:'#4a8538',n:'#d2c6aa',k:'#c9d2d6',t:'#5f5750','':'#888'};
+function paintWater(pn,x,y){
+  const {r,p}=pn,X=x*16,Y=y*16,b=wb[y][x],pal=waterPal(b,x,y),z=sz[y][x];
+  if(!pal){
+    r(X,Y,16,16,'#b8a888');speck(pn,X,Y,x,y,8,'#a6967a',3);speck(pn,X,Y,x,y,6,'#cbbd9f',9);
+    for(let i=0;i<3;i++){const sx=X+Math.floor(hash(x,y,20+i)*12),sy=Y+Math.floor(hash(x,y,30+i)*14);r(sx,sy,3,1,'#8f8066');p(sx+3,sy+1,'#8f8066')}
+    if(b==='nE'){for(let i=0;i<4;i++){const sx=X+Math.floor(hash(x,y,40+i)*12),sy=Y+Math.floor(hash(x,y,50+i)*13);r(sx,sy,4,2,'#f4f1e8');p(sx+1,sy-1,'#f4f1e8');p(sx+4,sy+1,'#e2ddcf')}}
+  }else{
+    r(X,Y,16,16,pal[0]);
+    if(isWet(x-1,y)&&isWet(x+1,y)&&isWet(x,y-1)&&isWet(x,y+1))r(X+2,Y+2,12,12,mixC(pal[0],pal[1],.55));
+    for(let i=0;i<2;i++){const sx=X+2+Math.floor(hash(x,y,60+i)*10),sy=Y+2+Math.floor(hash(x,y,70+i)*12);r(sx,sy,3,1,pal[2])}
+    if(pal[3]){for(let i=0;i<6;i++)p(X+Math.floor(hash(x,y,80+i)*16),Y+Math.floor(hash(x,y,90+i)*16),i%2?'#f6f6f2':'#e2e6e4')}
+    if(b==='cbtb'&&!S.rv.btb){for(let i=0;i<5;i++){const c=hash(x,y,100+i)<.5?'#e2c52c':'#2f6fc4';r(X+Math.floor(hash(x,y,110+i)*13),Y+Math.floor(hash(x,y,120+i)*13),3,3,c)}}
+  }
+  // 물가
+  const bc=BANK[z]||'#888',ed=pal?dk(pal[0],.28):'#8a7a60';
+  if(!isWet(x,y-1)){r(X,Y,16,2,bc);r(X,Y+2,16,1,ed);r(X,Y,16,1,dk(bc,.15))}
+  if(!isWet(x,y+1)){r(X,Y+14,16,2,bc);r(X,Y+13,16,1,ed);r(X,Y+15,16,1,dk(bc,.2))}
+  if(!isWet(x-1,y)){r(X,Y,2,16,bc);r(X+2,Y,1,16,ed)}
+  if(!isWet(x+1,y)){r(X+14,Y,2,16,bc);r(X+13,Y,1,16,ed)}
+}
+function paintBridge(pn,x,y){
+  const {r,p}=pn,X=x*16,Y=y*16,z=sz[y][x];
+  const horiz=isLand(x-1,y)||isLand(x+1,y)||(map[y][x-1]==='b'&&isLand(x-2,y))||(map[y][x+1]==='b'&&isLand(x+2,y));
+  const st={c:['#a0703c','#6e4828','#c08a52'],a:['#e8e2f0','#c4b8d6','#ffffff'],n:['#eee5d0','#c8b994','#ffffff'],k:['#aab6be','#7c8990','#d4dce2'],t:['#6a4a32','#3e2a1c','#8a6a48']}[z]||['#a0703c','#6e4828','#c08a52'];
+  const rail=z==='n'?'#d4a73a':z==='a'?'#d4a73a':z==='k'?'#5a666e':z==='t'?'#2e2e36':'#7a4e2a';
+  r(X,Y,16,16,st[0]);
+  if(horiz){for(let i=0;i<16;i+=4){r(X+i,Y,1,16,st[1]);r(X+i+1,Y,1,16,st[2])}
+    if(isWet(x,y-1)){r(X,Y,16,2,rail);r(X,Y+2,16,1,dk(rail,.3))}if(isWet(x,y+1)){r(X,Y+13,16,2,rail);r(X,Y+15,16,1,dk(rail,.4))}}
+  else{for(let i=0;i<16;i+=4){r(X,Y+i,16,1,st[1]);r(X,Y+i+1,16,1,st[2])}
+    if(isWet(x-1,y)){r(X,Y,2,16,rail);r(X+2,Y,1,16,dk(rail,.3))}if(isWet(x+1,y)){r(X+14,Y,2,16,rail);r(X+13,Y,1,16,dk(rail,.3))}}
+  if(z==='k'){for(let i=2;i<16;i+=4)for(let j=2;j<16;j+=4)p(X+i,Y+j,'#5a666e')}
+}
+function paintGround(pn,x,y,z){
+  const {r,p}=pn,X=x*16,Y=y*16,inn=inner[y][x];
+  if(z==='c'){
+    r(X,Y,16,16,'#5e9e48');speck(pn,X,Y,x,y,9,'#4c8a3a',1);speck(pn,X,Y,x,y,6,'#7cbf5c',2);
+    for(let i=0;i<3;i++){const sx=X+2+Math.floor(hash(x,y,10+i)*12),sy=Y+3+Math.floor(hash(x,y,11+i)*11);p(sx,sy,'#3f7a30');p(sx+1,sy-1,'#3f7a30');p(sx+2,sy,'#3f7a30')}
+    if(hash(x,y,12)>.78){const c=['#e86fa0','#f2d02e','#a77bd6','#5cc6f0','#f2f2f2'][Math.floor(hash(x,y,13)*5)],sx=X+3+Math.floor(hash(x,y,14)*9),sy=Y+3+Math.floor(hash(x,y,15)*9);
+      p(sx,sy-1,c);p(sx-1,sy,c);p(sx+1,sy,c);p(sx,sy+1,c);p(sx,sy,'#fff2a8')}
+  }else if(z==='a'){
+    if(inn){r(X,Y,16,16,'#d9bf92');const o=y%2?8:0;r(X,Y+7,16,1,'#bfa274');r(X,Y+15,16,1,'#bfa274');r(X+(o?0:8),Y,1,7,'#bfa274');r(X+(o?8:0),Y+8,1,7,'#bfa274');
+      r(X+1,Y,6,1,'#e8d4ae');r(X+9,Y+8,6,1,'#e8d4ae');speck(pn,X,Y,x,y,3,'#cdb284',4)}
+    else{r(X,Y,16,16,'#dcbb82');speck(pn,X,Y,x,y,10,'#c9a56b',1);speck(pn,X,Y,x,y,7,'#ecd3a2',2);speck(pn,X,Y,x,y,2,'#b08a58',3);
+      if(hash(x,y,6)>.6){const sy=Y+4+Math.floor(hash(x,y,7)*8),sx=X+2+Math.floor(hash(x,y,8)*6);r(sx,sy,5,1,'#cdab72');p(sx+5,sy-1,'#cdab72');p(sx-1,sy+1,'#cdab72')}}
+  }else if(z==='n'){
+    if(inn){r(X,Y,16,16,'#efe6d2');r(X,Y+15,16,1,'#ddd1b7');r(X+15,Y,1,16,'#ddd1b7');r(X,Y+7,16,1,'#e6dcc5');r(X+7,Y,1,16,'#e6dcc5');speck(pn,X,Y,x,y,2,'#e0d4bb',4)}
+    else{r(X,Y,16,16,'#8cb35a');speck(pn,X,Y,x,y,9,'#76a04a',1);speck(pn,X,Y,x,y,6,'#a6c975',2);
+      if(hash(x,y,12)>.85){const sx=X+4+Math.floor(hash(x,y,14)*8),sy=Y+4+Math.floor(hash(x,y,15)*8);p(sx,sy,'#f2f2f2');p(sx+1,sy,'#f2d02e')}}
+  }else if(z==='k'){
+    r(X,Y,16,16,'#e6ebee');r(X,Y+15,16,1,'#cdd6db');r(X+15,Y,1,16,'#cdd6db');r(X,Y+7,15,1,'#dbe2e6');r(X+1,Y,14,1,'#f4f7f8');speck(pn,X,Y,x,y,2,'#d4dbdf',3);
+    if(!S.q||S.q.k<3){if(inGas(x,y))r(X,Y,16,16,'rgba(200,196,60,.22)');
+      if(y===GAS[1]&&x>=GAS[0]&&x<=GAS[2]){for(let i=0;i<16;i++)r(X+i,Y,1,3,((i+x*16)>>2)%2?'#d63a2a':'#f4f4f0')}
+      if((x===GAS[0]||x===GAS[2])&&y>=GAS[1]){for(let j=0;j<16;j++)r(x===GAS[0]?X:X+13,Y+j,3,1,((j+y*16)>>2)%2?'#d63a2a':'#f4f4f0')}}
+  }else if(z==='t'){
+    r(X,Y,16,16,'#544c46');
+    for(let j=0;j<4;j++)for(let i=0;i<4;i++){const ox=X+i*4+(j%2?2:0),oy=Y+j*4;if(ox+3>X+16)continue;r(ox,oy,3,3,hash(x*4+i,y*4+j,2)>.5?'#6e655d':'#655c55');p(ox,oy,'#80766c')}
+    if(hash(x,y,9)>.75)r(X+Math.floor(hash(x,y,10)*10),Y+Math.floor(hash(x,y,11)*10),4,3,'rgba(30,26,24,.35)');
+  }else{r(X,Y,16,16,'#6a6a6a')}
+}
+function paintRoad(pn,x,y,z){
+  const {r,p}=pn,X=x*16,Y=y*16,inn=inner[y][x];
+  if(z==='c'){r(X,Y,16,16,'#a57f55');speck(pn,X,Y,x,y,8,'#8e6a45',1);speck(pn,X,Y,x,y,6,'#bf9a6c',2);speck(pn,X,Y,x,y,2,'#7a5a3a',3,2,1);
+    const g='#5e9e48';if(map[y-1]?.[x]==='g')for(let i=0;i<16;i+=2)p(X+i,Y,g);if(map[y+1]?.[x]==='g')for(let i=1;i<16;i+=2)p(X+i,Y+15,g);
+    if(map[y]?.[x-1]==='g')for(let i=0;i<16;i+=2)p(X,Y+i,g);if(map[y]?.[x+1]==='g')for(let i=1;i<16;i+=2)p(X+15,Y+i,g);}
+  else if(z==='a'){if(inn){r(X,Y,16,16,'#e2c99c');r(X,Y,16,1,'#c8ad7e');r(X,Y,1,16,'#c8ad7e');r(X+8,Y+8,8,1,'#c8ad7e');r(X+8,Y,1,8,'#c8ad7e');r(X+1,Y+1,6,1,'#f0dcb6')}
+    else{r(X,Y,16,16,'#c9a670');speck(pn,X,Y,x,y,8,'#b38f5c',1);speck(pn,X,Y,x,y,5,'#d9bb88',2);r(X+4,Y,1,16,'rgba(150,110,70,.25)');r(X+11,Y,1,16,'rgba(150,110,70,.25)')}}
+  else if(z==='n'){const d=Math.hypot(x-NC.x,y-NC.y);
+    if(inn&&d<=3.4){r(X,Y,16,16,'#f3ecdc');const q=((x+y)%2);r(X+4,Y+4,8,8,q?'#e2d6bc':'#f8f3e8');r(X+6,Y+6,4,4,q?'#3a5fa8':'#d4a73a');r(X,Y,16,1,'#d6c9ab');r(X,Y,1,16,'#d6c9ab')}
+    else if(inn){r(X,Y,16,16,'#e3d6ba');const o=y%2?8:0;r(X,Y+7,16,1,'#c9b994');r(X,Y+15,16,1,'#c9b994');r(X+o,Y,1,7,'#c9b994');r(X+(o?0:8),Y+8,1,7,'#c9b994');r(X+1+o,Y+1,5,1,'#f0e6d0');speck(pn,X,Y,x,y,2,'#d6c8a8',3)}
+    else{r(X,Y,16,16,'#cdbf9e');speck(pn,X,Y,x,y,10,'#b8a982',1);speck(pn,X,Y,x,y,6,'#ddd1b5',2)}}
+  else if(z==='k'){r(X,Y,16,16,'#8f989d');speck(pn,X,Y,x,y,8,'#828b90',1);speck(pn,X,Y,x,y,5,'#a1aaaf',2);
+    const h=map[y][x-1]==='p'||map[y][x+1]==='p',v=map[y-1]?.[x]==='p'||map[y+1]?.[x]==='p';
+    if(h&&!v&&(y===29||y===22||y===36))for(let i=0;i<16;i+=8)r(X+i+2,Y+7,4,1,'#f2f2f2');
+    if(v&&!h)for(let j=0;j<16;j+=8)r(X+7,Y+j+2,1,4,'#f2f2f2');}
+  else if(z==='t'){r(X,Y,16,16,'#4a433e');for(let j=0;j<4;j++)for(let i=0;i<2;i++){const ox=X+i*8+(j%2?4:0),oy=Y+j*4;r(ox,oy,7,3,hash(x*2+i,y*4+j,4)>.5?'#5d554e':'#564f49');r(ox,oy,7,1,'#6a6159')}}
+  else{r(X,Y,16,16,'#9a8a70');speck(pn,X,Y,x,y,8,'#8a7a62',1)}
+}
+function paintRock(pn,x,y,z){
+  const {r,p}=pn,X=x*16,Y=y*16,face=inB(x,y+1)&&map[y+1][x]!=='M';
+  if(z==='c'){
+    r(X,Y,16,16,'#2c5a32');
+    for(let i=0;i<3;i++){const cx=X+Math.floor(hash(x,y,i)*14)+1,cy=Y+Math.floor(hash(x,y,i+9)*12)+2,rr=4+Math.floor(hash(x,y,i+5)*3);
+      for(let j=-rr;j<=rr;j++){const w=Math.round(Math.sqrt(rr*rr-j*j));r(cx-w,cy+j,w*2,1,j<-rr/3?'#5a9a4f':j<rr/3?'#3f7a40':'#326a36')}}
+    if(hash(x,y,30)>.8){p(X+6,Y+5,'#e86fa0');p(X+11,Y+9,'#a77bd6')}
+    if(face){r(X,Y+11,16,5,'#24482a');r(X+4,Y+12,2,4,'#5b4030');r(X+11,Y+13,2,3,'#5b4030')}
+  }else if(z==='a'){
+    r(X,Y,16,16,'#8d8a86');speck(pn,X,Y,x,y,6,'#a9a6a1',1,3,2);speck(pn,X,Y,x,y,6,'#6f6c69',2,2,2);speck(pn,X,Y,x,y,4,'#c8a878',3);
+    if(hash(x,y,8)>.7){r(X+5,Y+4,4,3,'#e8e2f0');p(X+6,Y+3,'#ffffff');p(X+8,Y+5,'#c4b8d6')}
+    if(face){r(X,Y+9,16,7,'#77736f');for(let i=1;i<16;i+=4)r(X+i,Y+9,1,7,'#5f5c59');r(X,Y+9,16,1,'#a9a6a1');r(X,Y+15,16,1,'#4f4c49')}
+  }else if(z==='n'){
+    r(X,Y,16,16,'#6a9a46');speck(pn,X,Y,x,y,7,'#7fb058',1,3,2);speck(pn,X,Y,x,y,6,'#557d38',2,2,2);
+    if(hash(x,y,8)>.75)r(X+6,Y+6,4,3,'#a8a49a');
+    if(face){r(X,Y+10,16,6,'#57803a');for(let i=0;i<16;i+=3)p(X+i,Y+10,'#86b45e');r(X,Y+15,16,1,'#3e5c28')}
+  }else if(z==='k'){
+    r(X,Y,16,16,'#d6d0c2');speck(pn,X,Y,x,y,6,'#ece8de',1,3,2);speck(pn,X,Y,x,y,6,'#b8b0a0',2,2,2);
+    if(hash(x,y,8)>.6){r(X+7,Y+4,2,5,'#bfe3ec');p(X+7,Y+3,'#e6f6fa');r(X+9,Y+6,2,3,'#9fd0de')}
+    if(face){r(X,Y+10,16,6,'#bdb5a4');for(let i=2;i<16;i+=5)r(X+i,Y+10,1,6,'#a39b8a');r(X,Y+10,16,1,'#ece8de')}
+  }else if(z==='t'){
+    r(X,Y,16,16,'#3f3a37');speck(pn,X,Y,x,y,6,'#4f4945',1,3,2);speck(pn,X,Y,x,y,4,'#2f2b29',2,2,2);
+    if(face){r(X,Y+6,16,10,'#6a3f30');for(let j=0;j<3;j++)for(let i=0;i<3;i++)r(X+i*6-(j%2?3:0),Y+7+j*3,5,2,'#8a5040');r(X,Y+6,16,1,'#5a5550')}
+  }else{r(X,Y,16,16,'#2a2a30');speck(pn,X,Y,x,y,4,'#34343c',1,2,2)}
+}
+function paintNWall(pn,x,y){
+  const {r,p}=pn,X=x*16,Y=y*16,face=!inB(x,y+1)||map[y+1][x]!=='W';
+  r(X,Y,16,16,'#f3ecdc');r(X,Y,16,2,'#fffaf0');
+  for(let i=0;i<16;i+=4)r(X+i,Y+2,2,2,'#e2d6bc');
+  if(face){r(X,Y+6,16,10,'#e0d4bb');for(let j=0;j<2;j++)for(let i=0;i<3;i++)r(X+i*6-(j%2?3:0),Y+7+j*4,5,3,'#e9dec7');r(X,Y+6,16,1,'#c9bb9c');r(X,Y+14,16,2,'#b5a684');r(X+7,Y+9,2,3,'#2a4d9b')}
+  const gate=['p','b'].includes(map[y][x-1])||['p','b'].includes(map[y][x+1])||['p','b'].includes(map[y-1]?.[x])||['p','b'].includes(map[y+1]?.[x]);
+  if(gate){r(X+3,Y+1,10,10,'#e6dcc4');r(X+4,Y,8,3,'#2a4d9b');r(X+5,Y-0,6,1,'#4a72c4');p(X+7,Y,'#d4a73a');p(X+8,Y,'#d4a73a');r(X+3,Y+10,10,1,'#d4a73a')}
+}
+function paintQWall(pn,x,y){
+  const {r,p}=pn,X=x*16,Y=y*16,face=!inB(x,y+1)||map[y+1][x]!=='Q',broken=S.q.a2<4;
+  r(X,Y,16,16,'#ece6f4');r(X,Y,16,2,'#fdfbff');
+  for(let i=1;i<16;i+=5){r(X+i,Y+2,2,3,'#d8cfe8');p(X+i,Y+2,'#ffffff')}
+  if(face){r(X,Y+7,16,9,'#d6cce6');for(let j=0;j<3;j++)for(let i=0;i<3;i++)r(X+i*6-(j%2?3:0),Y+8+j*3,5,2,'#e2daee');r(X,Y+7,16,1,'#b8acd0');r(X,Y+15,16,1,'#a296ba')}
+  if(broken&&hash(x,y,3)>.35){
+    const cx=X+2+Math.floor(hash(x,y,4)*9);
+    r(cx,Y,4,3,'#c9b08a');r(cx+1,Y+3,2,1,'#c9b08a');
+    for(let j=0;j<9;j++)p(cx+1+((j*7+x)%3)-1,Y+4+j,'#7d7296');
+    if(face){r(X+Math.floor(hash(x,y,5)*12),Y+13,3,2,'#c4b8d6');p(X+Math.floor(hash(x,y,6)*14),Y+12,'#b8acd0')}
+  }
+}
+function paintRail(pn,x,y){
+  const {r}=pn,X=x*16,Y=y*16;
+  const h=map[y][x-1]==='r'||map[y][x+1]==='r',v=map[y-1]?.[x]==='r'||map[y+1]?.[x]==='r';
+  if(h){for(let i=1;i<16;i+=4)r(X+i,Y+3,2,10,'#5a4030');r(X,Y+4,16,1,'#9aa0a6');r(X,Y+11,16,1,'#9aa0a6');r(X,Y+5,16,1,'#5e6268');r(X,Y+12,16,1,'#5e6268')}
+  if(v){for(let j=1;j<16;j+=4)r(X+3,Y+j,10,2,'#5a4030');r(X+4,Y,1,16,'#9aa0a6');r(X+11,Y,1,16,'#9aa0a6');r(X+5,Y,1,16,'#5e6268');r(X+12,Y,1,16,'#5e6268')}
+}
+function paintFarm(pn,x,y){
+  const {r,p}=pn,X=x*16,Y=y*16,ok=S.q.s2>=2;
+  r(X,Y,16,16,'#7a5a3a');for(let j=2;j<16;j+=5){r(X,Y+j,16,2,'#5e4228');for(let i=1;i<16;i+=4){r(X+i,Y+j-2,2,2,ok?'#6aa84f':'#9a9a5a');p(X+i,Y+j-3,ok?'#8fd06a':'#b8b07a')}}
+  if(ok&&hash(x,y,3)>.5){r(X+9,Y+8,3,3,'#e07a2f');p(X+10,Y+7,'#4a8538')}
+}
+function paintTile(pn,x,y){
+  const t=map[y][x],z=sz[y][x]||'n';
+  if(t==='M')return paintRock(pn,x,y,z);
+  if(t==='w'||t==='F')return paintWater(pn,x,y);
+  if(t==='b'){paintWater(pn,x,y);return paintBridge(pn,x,y)}
+  paintGround(pn,x,y,z);
+  if(t==='p')paintRoad(pn,x,y,z);
+  else if(t==='W')paintNWall(pn,x,y);
+  else if(t==='Q')paintQWall(pn,x,y);
+  else if(t==='r')paintRail(pn,x,y);
+  else if(t==='f')paintFarm(pn,x,y);
+}
+
+/* =========================================================
+   건물·사물 스프라이트
+   ========================================================= */
+function spr(W,H,fn,ol=true){const c=mk(W+2,H+2),pn=pen(c);pn.g.translate(1,1);fn(pn,W,H);pn.g.setTransform(1,0,0,1,0,0);if(ol)outline(c);return c}
+function box(pn,x,y,w,h,c){pn.r(x,y,w,h,c);pn.r(x,y,w,1,lt(c,.3));pn.r(x+w-1,y,1,h,dk(c,.14));pn.r(x,y+h-1,w,1,dk(c,.28))}
+function shadeAt(u,v,c){const l=-u*.65+(1-v)*.45;return l>.5?lt(c,.4):l>.12?lt(c,.12):l>-.3?c:l>-.6?dk(c,.22):dk(c,.42)}
+function dome(pn,cx,by,rad,c,hgt){hgt=hgt||rad;
+  for(let j=0;j<hgt;j++){const t=1-j/hgt,hw=Math.round(rad*Math.sqrt(Math.max(0,1-t*t)));
+    for(let dx=-hw;dx<hw;dx++)pn.p(cx+dx,by-hgt+j,shadeAt((dx+.5)/Math.max(1,hw),j/hgt,c))}
+  pn.p(cx-Math.round(rad*.45),by-Math.round(hgt*.62),lt(c,.75));pn.p(cx-Math.round(rad*.45)+1,by-Math.round(hgt*.62),lt(c,.55));
+}
+function onion(pn,cx,top,w,h,c){
+  for(let j=0;j<h;j++){const t=j/(h-1);let hw;
+    if(t<.22)hw=(t/.22)*w*.14;else if(t<.72)hw=w*.14+(w*.5-w*.14)*Math.sin((t-.22)/.5*Math.PI/2);else hw=w*.5*(1-(t-.72)/.28*.42);
+    hw=Math.max(.5,hw);const a=Math.round(hw);
+    for(let dx=-a;dx<a;dx++)pn.p(cx+dx,top+j,shadeAt((dx+.5)/a,t,c));}
+  pn.p(cx-Math.round(w*.18),top+Math.round(h*.5),lt(c,.8));
+}
+function cone(pn,cx,top,w,h,c){for(let j=0;j<h;j++){const hw=Math.max(1,Math.round((j+1)/h*w/2));for(let dx=-hw;dx<hw;dx++)pn.p(cx+dx,top+j,dx<-hw*.3?lt(c,.2):dx<hw*.35?c:dk(c,.25))}}
+function win(pn,x,y,w,h,glass,frame){pn.r(x-1,y-1,w+2,h+2,frame);pn.r(x,y,w,h,glass);pn.p(x,y,lt(glass,.45));if(w>3)pn.r(x+Math.floor(w/2),y,1,h,frame)}
+function archwin(pn,x,y,w,h,glass,frame){pn.r(x-1,y,w+2,h+1,frame);pn.r(x,y+1,w,h-1,glass);pn.p(x-1,y,'rgba(0,0,0,0)');pn.g.clearRect(x-1,y,1,1);pn.g.clearRect(x+w,y,1,1);pn.r(x,y,w,1,frame);pn.p(x+1,y+2,lt(glass,.45))}
+function bricks(pn,x,y,w,h,c,m){pn.r(x,y,w,h,m);for(let j=0;j*3<h;j++)for(let i=-1;i*6<w;i++){const bx=x+i*6+(j%2?3:0),by=y+j*3;const x0=Math.max(x,bx),x1=Math.min(x+w,bx+5);if(x1>x0)pn.r(x0,by,x1-x0,Math.min(2,y+h-by),hash(i+40,j+y,7)>.7?lt(c,.08):hash(i+40,j+y,8)>.8?dk(c,.1):c)}}
+function blocks(pn,x,y,w,h,c,m,bw=8,bh=4){pn.r(x,y,w,h,c);for(let j=0;j*bh<h;j++){pn.r(x,y+j*bh,w,1,m);for(let i=0;i*bw<w+bw;i++){const bx=x+i*bw+(j%2?bw/2:0);if(bx>x&&bx<x+w)pn.r(bx,y+j*bh,1,bh,m)}}}
+
+const B={};
+/* ---------------- 뉴트랄리스 ---------------- */
+B.ntower={oh:92,draw(pn,W,H){const {r,p}=pn,by=H;
+  r(0,by-14,48,14,'#e6dcc4');r(0,by-14,48,1,'#fffaf0');r(0,by-1,48,1,'#b5a684');for(let i=0;i<48;i+=8)r(i,by-13,1,12,'#d6caae');
+  r(3,by-20,42,7,'#efe6d2');r(3,by-20,42,1,'#ffffff');r(17,by-14,14,14,'#e9e0cb');for(let j=0;j<14;j+=3)r(17,by-14+j,14,1,'#d0c4a8');
+  for(let x=10;x<38;x++){const u=(x-10)/27;r(x,44,1,by-64,u<.18?'#fffaf0':u<.55?'#f3ecdc':u<.82?'#e0d4bb':'#c9bb9c')}
+  for(const y of [44,72,100])r(10,y,28,2,'#d4a73a');
+  for(let x=6;x<42;x++)r(x,68,1,4,x<10||x>37?'#d8ccb2':'#e6dcc4');r(6,68,36,1,'#fffaf0');for(let x=7;x<42;x+=4)r(x,64,1,4,'#d4a73a');r(6,64,36,1,'#d4a73a');
+  archwin(pn,21,50,6,12,'#1f3a78','#d4a73a');archwin(pn,21,80,6,12,'#1f3a78','#d4a73a');
+  r(13,48,2,18,'#2a4d9b');r(33,48,2,18,'#1f3a78');r(13,76,2,18,'#2a4d9b');r(33,76,2,18,'#1f3a78');
+  r(9,40,30,4,'#d4a73a');r(9,40,30,1,'#f2d27a');for(let x=10;x<38;x+=3)p(x,42,'#a8811c');
+  dome(pn,24,41,15,'#2a4d9b',18);
+  r(23,8,2,16,'#d4a73a');r(23,8,1,16,'#f2d27a');r(21,16,6,3,'#d4a73a');r(22,15,4,1,'#f2d27a');r(20,10,8,2,'#a8811c');
+  r(18,by-38,12,20,'#2a2430');r(19,by-40,10,2,'#2a2430');r(17,by-38,1,20,'#d4a73a');r(30,by-38,1,20,'#d4a73a');r(18,by-41,12,1,'#d4a73a');r(23,by-38,2,20,'#3a3440');
+  r(32,by-32,3,4,'#3a3f48');p(33,by-31,'#7fe0d0');
+  r(1,by-36,1,22,'#6b4a2b');r(2,by-36,6,4,'#7a1f3d');p(2,by-35,'#d4a73a');r(46,by-36,1,22,'#6b4a2b');r(40,by-36,6,4,'#2a4d9b');p(44,by-35,'#d4a73a');
+}};
+function nHouseBody(pn,W,H,v,banner){const {r,p}=pn,wall='#f6f1e6',bt=H;
+  r(3,bt-32,W-6,32,wall);r(W-8,bt-32,5,32,'#e4dccb');r(3,bt-3,W-6,3,'#d8d0bc');r(3,bt-32,W-6,1,'#ffffff');
+  const door=v%2?'#7a1f3d':'#2a4d9b';
+  r(19,bt-17,10,17,door);r(20,bt-19,8,2,door);r(18,bt-17,1,17,'#d4a73a');r(29,bt-17,1,17,'#d4a73a');p(27,bt-9,'#f2d27a');r(20,bt-15,1,13,lt(door,.15));
+  for(const wx of [7,35]){win(pn,wx,bt-25,6,7,'#34507a','#e8e2d4');r(wx-2,bt-25,1,8,door);r(wx+7,bt-25,1,8,door);r(wx-1,bt-17,8,2,'#8a5a34');p(wx,bt-18,'#e86fa0');p(wx+3,bt-18,'#f2d02e');p(wx+5,bt-18,'#e86fa0')}
+  if(banner){const c=v%2?'#7a1f3d':'#2a4d9b';r(W-14,bt-31,6,10,c);r(W-14,bt-21,3,2,c);r(W-11,bt-21,3,1,c);p(W-12,bt-28,'#d4a73a');p(W-11,bt-27,'#d4a73a')}
+}
+B.nhouse={oh:22,key:()=>S.q.n>=3,draw(pn,W,H,o){const {r,p}=pn,v=o.v,bt=H;
+  nHouseBody(pn,W,H,v,S.q.n<3);
+  if(v===0||v===2){r(3,bt-35,W-6,3,'#efe6d2');r(3,bt-35,W-6,1,'#ffffff');dome(pn,v?32:16,bt-34,12,'#2a4d9b',13);r(v?31:15,bt-50,2,4,'#d4a73a');p(v?31:15,bt-51,'#f2d27a')}
+  else{for(let j=0;j<18;j++){const inset=Math.max(0,8-j);r(inset,bt-50+j,W-inset*2,1,j%4===3?'#5a1530':j%4===0?'#8f2a4a':'#7a1f3d')}r(4,bt-52,W-8,2,'#8f2a4a');r(W-14,bt-54,5,5,'#f6f1e6');r(W-15,bt-54,7,1,'#7a1f3d')}
+}};
+B.ninn={oh:22,draw(pn,W,H){const {r,p}=pn,bt=H;
+  nHouseBody(pn,W,H,1,false);
+  for(let j=0;j<18;j++){const inset=Math.max(0,9-j);r(inset,bt-50+j,W-inset*2,1,j%4===3?'#5a1530':j%4===0?'#8f2a4a':'#7a1f3d')}
+  r(3,bt-52,W-6,2,'#8f2a4a');r(34,bt-54,5,4,'#f6f1e6');r(33,bt-54,7,1,'#5a1530');
+  r(W-2,bt-30,2,2,'#2b2b30');r(W-9,bt-28,9,1,'#2b2b30');r(W-9,bt-27,8,7,'#8a5a34');r(W-8,bt-26,6,5,'#a8743e');r(W-7,bt-25,3,3,'#f2d27a');p(W-4,bt-24,'#f2d27a');
+}};
+B.nstall={oh:16,draw(pn,W,H,o){const {r,p}=pn,a=o.v?'#2a4d9b':'#7a1f3d';
+  r(1,6,2,H-6,'#6b4a2b');r(W-3,6,2,H-6,'#6b4a2b');
+  r(0,H-11,W,11,'#8a5a34');r(0,H-11,W,1,'#b07a48');r(0,H-1,W,1,'#5a3a20');
+  const goods=['#e03a3a','#f08a24','#f2d02e','#5cbf4a','#8e5bb5'];for(let i=2;i<W-2;i+=3){r(i,H-14,2,3,goods[(i+o.x)%5]);p(i,H-14,'#ffffff')}
+  for(let i=0;i<W;i++){r(i,2,1,8,Math.floor(i/4)%2?'#f4efe2':a);if(i%4<2)p(i,10,Math.floor(i/4)%2?'#f4efe2':a)}r(0,1,W,1,dk(a,.3));
+}};
+B.nseal={oh:12,key:()=>S.q.co>=2,draw(pn,W,H){const {r,p}=pn;
+  blocks(pn,0,2,W,H-2,'#cfc5b0','#b3a88f',8,4);r(0,2,W,1,'#efe6d2');
+  const open=S.q.co>=2;r(6,8,20,H-8,open?'#14181c':'#3a3f48');
+  if(!open){for(let i=8;i<26;i+=4)r(i,8,1,H-8,'#2a2e34');for(const y of [11,H-6])for(let i=7;i<26;i+=3)p(i,y,'#8a8f96');
+    for(let k=0;k<18;k++){p(7+k,9+Math.round(k*(H-12)/18),'#9aa0a6');p(24-k,9+Math.round(k*(H-12)/18),'#9aa0a6')}r(14,14,4,4,'#c9a227')}
+  else{for(let j=0;j<4;j++)r(8+j*2,H-4-j*4,16-j*4,1,'#3a3f48')}
+  r(27,13,3,6,'#2b2f33');p(28,15,'#7fe0d0');r(14,3,4,3,'#3f86c6');p(15,2,'#3f86c6');
+}};
+B.nsluice={oh:20,key:()=>S.q.n>=3,draw(pn,W,H){const {r,p}=pn,ok=S.q.n>=3;
+  blocks(pn,0,18,W,H-18,'#d8ccb2','#bfb090',8,5);r(0,18,W,2,'#efe6d2');
+  r(4,H-10,8,10,'#7a868e');r(20,H-10,8,10,'#7a868e');r(4,H-10,8,1,'#a8b4bc');r(20,H-10,8,1,'#a8b4bc');
+  for(const [cx,c] of [[9,'#c0392b'],[23,'#2a5fbf']]){r(cx-1,16,2,6,'#5a5a62');for(let a=0;a<12;a++){const ang=a/12*Math.PI*2;p(cx+Math.round(Math.cos(ang)*5),10+Math.round(Math.sin(ang)*5),c)}
+    r(cx-5,10,10,1,dk(c,.2));r(cx,5,1,10,dk(c,.2));r(cx-1,9,2,2,'#d4a73a')}
+  r(13,24,6,8,'#f4f1ea');r(13,24,6,1,'#5a5a62');p(15,27,'#2a2a2a');p(16,26,ok?'#2fbf71':'#e0574c');
+}};
+B.barr={oh:10,draw(pn,W,H,o){const {r,p}=pn,c=o.v?'#2a4d9b':'#7a1f3d';
+  box(pn,0,H-12,9,12,'#8a5a34');r(0,H-7,9,1,'#6a4424');box(pn,7,H-9,9,9,'#9a6a3a');r(8,H-5,7,1,'#6a4424');
+  r(11,0,1,H-9,'#4a3420');r(12,1,4,6,c);p(13,3,'#d4a73a');p(14,4,'#d4a73a');
+}};
+B.nlamp={oh:22,key:o=>o.east?S.q.t>=2:1,draw(pn,W,H,o){const {r,p}=pn,on=o.east?S.q.t>=2:true;
+  r(5,H-4,6,4,'#2b2b30');r(7,10,2,H-12,'#2b2b30');r(7,10,1,H-12,'#4a4a52');
+  r(4,2,8,8,'#d4a73a');r(5,3,6,6,on?'#fff0b8':'#5a5a62');r(5,3,2,2,on?'#ffffff':'#7a7a82');r(3,1,10,2,'#2b2b30');p(7,0,'#d4a73a');p(8,0,'#d4a73a');
+}};
+B.ncypress={oh:20,draw(pn,W,H){const {r,p}=pn;r(7,H-6,2,6,'#5a3a24');
+  for(let j=0;j<H-6;j++){const t=j/(H-6),hw=Math.round(1+Math.sin(Math.min(1,t*1.2)*Math.PI*.9)*4.5);for(let dx=-hw;dx<hw;dx++)p(8+dx,j,dx<-hw/3?'#4a7a44':dx<hw/3?'#355f36':'#264a2a')}
+}};
+/* ---------------- 아시디아 ---------------- */
+B.apalace={oh:64,key:()=>S.q.a2>=4,draw(pn,W,H){const {r,p,g}=pn,ok=S.q.a2>=4,q='#ece6f4',qd='#d6cce6',gold='#e9c46a',bt=H;
+  blocks(pn,18,bt-66,92,66,q,'#d8cfe8',10,5);r(80,bt-66,30,66,'rgba(160,140,190,.14)');
+  for(let i=18;i<110;i+=6)r(i,bt-70,4,4,'#f6f2fb');r(18,bt-66,92,1,'#ffffff');
+  r(50,bt-40,28,40,gold);r(52,bt-38,24,38,'#2a2040');r(54,bt-42,20,2,gold);r(56,bt-44,16,2,gold);r(63,bt-38,2,38,'#3a2e54');r(52,bt-6,24,6,'#e6e0ee');r(52,bt-6,24,1,'#ffffff');
+  for(const wx of [26,38,86,98])archwin(pn,wx,bt-56,6,11,'#2a9d8f',gold);
+  for(let x=46;x<82;x++)r(x,bt-88,1,22,x<52?'#f0eaf8':x<74?'#e2daee':'#cfc5e0');for(let x=48;x<82;x+=6)r(x,bt-86,1,20,'#cfc5e0');r(46,bt-88,36,2,gold);
+  onion(pn,64,bt-126,40,40,gold);r(63,bt-128,2,4,gold);p(63,bt-129,'#fff1b0');
+  for(const [x0,cx] of [[0,9],[110,119]]){
+    for(let x=x0;x<x0+18;x++)r(x,bt-100,1,100,x<x0+5?'#f6f2fb':x<x0+13?q:qd);for(let y=bt-96;y<bt;y+=12)r(x0,y,18,1,'#d8cfe8');
+    for(const y of [bt-84,bt-60,bt-36])r(cx-1,y,3,8,'#2a9d8f');
+    cone(pn,cx,bt-128,20,28,'#2a9d6f');p(cx-1,bt-130,gold);p(cx,bt-130,gold);p(cx,bt-131,gold);r(x0,bt-100,18,2,gold);
+  }
+  for(const cx of [32,96]){r(cx-7,bt-72,14,8,'#e2daee');onion(pn,cx,bt-100,18,28,'#2a9d8f');p(cx,bt-102,gold);p(cx,bt-101,gold)}
+  if(!ok){
+    g.clearRect(110,bt-131,20,24);for(let k=0;k<18;k++){const yy=bt-108+Math.round(Math.abs(Math.sin(k*1.7))*5);r(110+k,yy,1,bt-100-yy,'#cfc5e0')}
+    for(const [x,y,n] of [[30,bt-60,10],[90,bt-48,12],[8,bt-70,14],[70,bt-80,6]]){for(let k=0;k<n;k++)p(x+((k*5)%3)-1+Math.floor(k/3),y+k,'#7d7296')}
+    for(let k=0;k<6;k++)r(56+k*3,bt-118+((k*7)%5),2,2,'#a89a6a');
+    for(const [x,n] of [[112,9],[2,6],[40,5]])for(let k=0;k<n;k++)r(x+((k*7)%14),bt-4-((k*3)%4),3,2,k%2?'#e2daee':'#c4b8d6');
+  }else{for(const cx of [9,119]){r(cx+2,bt-96,5,10,'#2a9d8f');r(cx+2,bt-86,5,1,gold);p(cx+4,bt-92,gold)}}
+}};
+B.aquartz={oh:16,key:()=>S.q.a2>=4,draw(pn,W,H,o){const {r,p,g}=pn,bt=H,tint=o.v===2?'#f2dce8':'#e8e2f0',ok=S.q.a2>=4;
+  r(2,bt-34,W-4,34,tint);for(let k=0;k<6;k++){const x=4+k*8;r(x,bt-34,1,34,lt(tint,.5));r(x+4,bt-34,1,34,dk(tint,.08))}r(W-9,bt-34,7,34,dk(tint,.1));r(2,bt-2,W-4,2,dk(tint,.25));
+  r(0,bt-38,W,4,lt(tint,.4));r(0,bt-38,W,1,'#ffffff');r(0,bt-35,W,1,dk(tint,.15));
+  for(const [x,hs] of [[6,[6,9,5]],[W-12,[5,8,6]]])hs.forEach((h,i)=>{r(x+i*2,bt-38-h,2,h,i===1?'#f8f4ff':i?'#c4b4e0':'#dccff0');p(x+i*2,bt-38-h,'#ffffff')});
+  r(16,bt-24,16,4,'#2a9d8f');for(let i=16;i<32;i+=4)r(i,bt-24,2,4,'#1f7d77');r(16,bt-20,16,1,'#165c58');
+  r(19,bt-19,10,19,'#8a5a34');r(20,bt-20,8,1,'#8a5a34');r(23,bt-19,2,19,'#6a4424');p(27,bt-10,'#e9c46a');
+  for(const wx of [6,W-12])win(pn,wx,bt-28,6,7,'#2a9d8f','#f6f3fa');
+  if(!ok){g.clearRect(W-7,bt-40,8,7);for(let k=0;k<12;k++)p(30+((k*3)%4),bt-34+k*2,'#8a7fa0');for(let k=0;k<8;k++)p(8+k,bt-14+((k*5)%3),'#9a8fb0')}
+}};
+B.astall={oh:14,draw(pn,W,H,o){const {r,p}=pn,a=o.v?'#7b4fa0':'#2a9d8f';
+  r(1,4,1,H-4,'#6b4a2b');r(W-2,4,1,H-4,'#6b4a2b');r(0,H-9,W,9,'#9a6a3a');r(0,H-9,W,1,'#c08a52');
+  for(let i=0;i<W;i++)r(i,1,1,7,Math.floor(i/3)%2?'#e9c46a':a);for(let i=0;i<W;i+=3)p(i+1,8,a);
+  const sp=['#e07a2f','#c0392b','#e9c46a','#7a4a2a'];for(let i=1;i+3<=W;i+=4){r(i,H-12,3,3,sp[(i>>2)%4]);r(i,H-10,3,1,'#5a3a20')}
+}};
+B.amine={oh:16,draw(pn,W,H){const {r,p}=pn;
+  r(0,0,W,H,'#8d8a86');for(let k=0;k<30;k++)r(Math.floor(hash(k,1,4)*44),Math.floor(hash(k,2,4)*44),4,3,k%2?'#a9a6a1':'#77736f');
+  r(14,18,20,H-18,'#1a1614');r(16,16,16,2,'#1a1614');r(11,14,3,H-14,'#7a5a34');r(34,14,3,H-14,'#7a5a34');r(10,12,28,3,'#8a6a40');r(10,12,28,1,'#a88454');
+  r(19,H-12,1,12,'#9aa0a6');r(28,H-12,1,12,'#9aa0a6');for(let j=H-11;j<H;j+=3)r(18,j,12,1,'#5a4030');
+  r(5,20,4,5,'#3a2e20');r(6,21,2,3,'#ffd36b');r(38,30,8,6,'#6a4a30');r(38,30,8,1,'#8a6a48');r(39,36,2,2,'#2b2b30');r(43,36,2,2,'#2b2b30');r(39,28,3,2,'#8d8a86');
+}};
+B.apipe={oh:6,key:()=>S.q.a1>=3,draw(pn,W,H){const {r,p}=pn,ok=S.q.a1>=3;
+  r(0,0,W,H,'#8d8a86');r(2,3,12,6,'#a9a6a1');r(8,10,6,6,'#77736f');
+  r(0,H-12,12,7,'#8a6a5a');r(0,H-12,12,1,'#a88878');r(0,H-6,12,1,'#5a4038');r(10,H-14,3,11,'#6a4a3a');
+  if(ok){r(1,H-13,5,9,'#c0392b');p(3,H-9,'#f2d27a')}else{r(0,H-10,1,4,'#2a2a2a');p(0,H-5,'#c8ccc8');p(1,H-3,'#c8ccc8')}
+}};
+B.apalm={oh:26,draw(pn,W,H){const {r,p}=pn;
+  for(let j=14;j<H;j++){const x=8+Math.round(Math.sin(j/9)*1.5);r(x-1,j,3,1,j%3?'#8a6a3a':'#a07a48')}
+  const fr=[[-7,6],[-5,2],[0,0],[5,2],[7,6]];for(const [dx,dy] of fr){for(let k=0;k<8;k++){const x=8+Math.round(dx*k/7),y=14+dy-Math.round(Math.sin(k/7*Math.PI)*5)+Math.round(k*dy/14);p(x,y,k>5?'#6fbe5a':'#3f8a4a');p(x,y+1,'#2f6a3a')}}
+  r(7,14,3,2,'#6a4a2a');
+}};
+B.acactus={oh:10,draw(pn,W,H){const {r,p}=pn;r(6,4,4,H-4,'#4f8a4a');r(6,4,1,H-4,'#6aa860');r(9,4,1,H-4,'#3a6a36');r(2,10,2,8,'#4f8a4a');r(2,16,4,2,'#4f8a4a');r(12,8,2,7,'#4f8a4a');r(10,13,3,2,'#4f8a4a');p(7,3,'#e86fa0');p(8,3,'#f2a0c0');for(let j=6;j<H;j+=4)p(8,j,'#e8f0d0')}};
+B.acrystal={oh:8,draw(pn,W,H){const {r,p}=pn;for(const [x,h,c] of [[3,10,'#dccff0'],[6,15,'#f4efff'],[10,9,'#c4b4e0']]){r(x,H-h,3,h,c);r(x+2,H-h,1,h,dk(c,.12));p(x+1,H-h-1,'#ffffff');p(x,H-h,'#ffffff')}r(1,H-2,14,2,'#b8a8d0')}};
+B.arock={oh:2,draw(pn,W,H){const {r,p}=pn;r(2,H-10,12,10,'#8d8a86');r(3,H-12,9,2,'#a9a6a1');r(2,H-10,4,3,'#a9a6a1');r(10,H-6,4,6,'#6f6c69');p(5,H-11,'#c8c4be')}};
+/* ---------------- 알칼리아 ---------------- */
+function glassDome(pn,cx,by,rad,hgt,inner){const {r,p,g}=pn;
+  g.fillStyle='rgba(191,227,236,.55)';for(let j=0;j<hgt;j++){const t=1-j/hgt,hw=Math.round(rad*Math.sqrt(Math.max(0,1-t*t)));g.fillRect(cx-hw,by-hgt+j,hw*2,1)}
+  if(inner)inner();
+  for(let j=0;j<hgt;j++){const t=1-j/hgt,hw=Math.round(rad*Math.sqrt(Math.max(0,1-t*t)));p(cx-hw,by-hgt+j,'#e6f6fa');p(cx+hw-1,by-hgt+j,'#9fc8d4');
+    for(const f of [-.55,0,.55]){const xx=cx+Math.round(hw*f);p(xx,by-hgt+j,'rgba(240,250,252,.9)')}}
+  for(const f of [.35,.7]){const yy=by-Math.round(hgt*f),t=f,hw=Math.round(rad*Math.sqrt(Math.max(0,1-t*t)));g.fillStyle='rgba(240,250,252,.9)';g.fillRect(cx-hw,yy,hw*2,1)}
+  for(let k=0;k<6;k++)p(cx-Math.round(rad*.5)+k,by-Math.round(hgt*.78)+Math.round(k*.4),'#ffffff');
+}
+B.khub={oh:40,draw(pn,W,H){const {r,p}=pn,bt=H;
+  r(0,bt-24,W,24,'#f2f2f0');r(0,bt-24,W,2,'#ffffff');for(let i=0;i<W;i+=10)r(i,bt-22,1,22,'#dcdcd4');r(0,bt-3,W,3,'#cfcfc8');
+  r(32,bt-16,16,16,'#6fa8c8');r(39,bt-16,2,16,'#e8eef0');p(33,bt-15,'#bfe3f2');
+  glassDome(pn,40,bt-23,36,44,()=>{r(34,bt-56,12,33,'#3a7ac4');r(34,bt-56,4,33,'#5a9ae0');r(36,bt-60,8,4,'#7fdcff');r(30,bt-30,20,4,'#2a5a90')});
+  r(39,bt-80,2,13,'#9aa0a6');r(38,bt-82,4,2,'#e63946');
+}};
+B.ktower={oh:76,key:()=>S.q.k>=3,draw(pn,W,H,o){const {r,p}=pn,bt=H,ok=S.q.k>=3;
+  r(4,12,40,bt-12,'#f4f3ef');r(36,12,8,bt-12,'#dedcd5');
+  for(let k=0;k<14;k++){const x=6+Math.floor(hash(k,o.v,3)*34),y=16+Math.floor(hash(k,o.v,5)*(bt-30));p(x,y,'#d8d6d0');p(x+1,y+1,'#d8d6d0');p(x+2,y+1,'#d8d6d0')}
+  for(const wx of [10,21,32]){r(wx,18,6,bt-34,'#6fa8c8');for(let y=18;y<bt-16;y+=8)r(wx,y,6,1,'#e8eef0');for(let y=20;y<bt-16;y+=8)p(wx+1,y,'#bfe3f2')}
+  r(2,8,44,5,'#ffffff');r(2,12,44,1,'#cfcfc8');r(10,4,28,5,'#f4f3ef');glassDome(pn,24,5,7,5);
+  r(18,bt-14,12,14,'#6fa8c8');r(23,bt-14,2,14,'#e8eef0');r(14,bt-2,20,2,'#e6e6e0');
+  if(!ok){for(let k=0;k<22;k++){const x=4+Math.floor(hash(k,o.v,9)*18),y=bt-60+Math.floor(hash(k,o.v,11)*56);r(x,y,2,2,k%3?'#c9c0a8':'#b5a888')}
+    for(let k=0;k<5;k++)r(5+k*3,bt-30+k,2,24-k*3,'rgba(180,150,80,.35)');r(10,bt-50,6,7,'#2a3a48');r(21,bt-42,6,5,'#2a3a48')}
+}};
+B.kdome={oh:24,draw(pn,W,H,o){const {r,p}=pn,bt=H;
+  r(2,bt-14,W-4,14,'#f2f2f0');r(2,bt-14,W-4,1,'#ffffff');r(2,bt-2,W-4,2,'#cfcfc8');r(20,bt-10,8,10,'#6fa8c8');
+  glassDome(pn,24,bt-13,22,26,()=>{if(o.v===0){for(let k=0;k<9;k++){const x=8+k*4,h=4+Math.floor(hash(k,2,3)*10);r(x,bt-13-h,3,h,'#4f8a4a');p(x+1,bt-14-h,'#6fbe5a');p(x,bt-12-h,'#e86fa0')}}
+    else{for(const y of [bt-22,bt-30])r(8,y,32,1,'rgba(200,170,110,.8)');r(14,bt-28,4,5,'#ffd36b');r(28,bt-20,4,5,'#ffd36b')}});
+}};
+B.kpharm={oh:18,draw(pn,W,H){const {r,p}=pn,bt=H;
+  r(2,bt-34,W-4,34,'#f6f8f8');r(W-8,bt-34,6,34,'#e2e8ea');r(2,bt-34,W-4,3,'#2a9d8f');r(2,bt-2,W-4,2,'#cfd6da');
+  for(const wx of [5,31]){win(pn,wx,bt-24,12,10,'#cfe8ee','#9aa8ae');for(let i=0;i<4;i++){p(wx+1+i*3,bt-17,['#e03a3a','#2f6fc4','#f2d02e','#2fbf71'][i]);p(wx+1+i*3,bt-18,'#ffffff')}}
+  r(20,bt-16,8,16,'#9fd0de');r(23,bt-16,2,16,'#e8eef0');
+  r(19,bt-50,10,12,'#ffffff');r(22,bt-49,4,10,'#2fbf71');r(20,bt-46,8,4,'#2fbf71');r(23,bt-38,2,4,'#9aa0a6');
+}};
+B.kdepot={oh:16,draw(pn,W,H){const {r,p}=pn,bt=H;
+  r(1,bt-34,W-2,34,'#5a6670');for(let i=3;i<W;i+=4)r(i,bt-34,1,34,'#4a555e');r(1,bt-34,W-2,1,'#7a868e');
+  for(let i=0;i<W-2;i++)r(1+i,bt-38,1,4,Math.floor(i/3)%2?'#1e2228':'#f2c230');
+  r(10,bt-20,24,20,'#8a949c');for(let j=bt-19;j<bt;j+=3)r(10,j,24,1,'#6f7a82');
+  r(36,bt-28,10,10,'#f4f4f0');r(38,bt-26,6,5,'#2b2f33');p(39,bt-25,'#9fe6ff');p(42,bt-25,'#9fe6ff');r(40,bt-21,2,2,'#2b2f33');
+  r(36,bt-8,9,8,'#2a9d8f');r(36,bt-8,9,1,'#5cc6b8');
+}};
+B.kpipe={oh:6,key:()=>S.q.k>=3,draw(pn,W,H){const {r,p}=pn,ok=S.q.k>=3;r(0,H-12,W,8,'#8a969e');r(0,H-12,W,1,'#b8c4cc');r(0,H-5,W,1,'#5a666e');r(2,H-14,3,12,'#6a767e');
+  if(ok){r(9,H-15,6,6,'#c0392b');p(11,H-13,'#f2d27a')}else{r(W-1,H-10,1,4,'#2a2a2a');p(W-1,H-4,'#d9d36a');p(W-2,H-2,'#d9d36a')}}};
+B.kcrystal={oh:6,draw(pn,W,H){const {r,p}=pn;for(const [x,h] of [[4,9],[7,13],[10,7]]){r(x,H-h,3,h,'#bfe3ec');r(x+2,H-h,1,h,'#8fc0d0');p(x,H-h-1,'#ffffff')}r(2,H-2,12,2,'#c8c0b0')}};
+B.kvent={oh:0,draw(pn,W,H){const {r}=pn;r(3,5,10,8,'#5a666e');for(let j=6;j<13;j+=2)r(4,j,8,1,'#2b2f33');r(3,5,10,1,'#8a969e')}};
+/* ---------------- 크로마 ---------------- */
+B.cmaster={oh:44,draw(pn,W,H){const {r,p}=pn,bt=H;
+  for(let x=12;x<52;x++)r(x,bt-40,1,40,x<18?'#fbf2dc':x<44?'#f1e4c8':'#d9c9a6');r(12,bt-2,40,2,'#c4b08a');
+  r(26,bt-20,12,20,'#7a4a2a');r(28,bt-22,8,2,'#7a4a2a');r(31,bt-20,2,20,'#5a3418');p(35,bt-10,'#e9c46a');
+  for(const wx of [16,42]){r(wx-1,bt-32,8,8,'#8a6a48');r(wx,bt-31,6,6,'#4a3a5a');p(wx+1,bt-30,'#b8a8d8')}
+  dome(pn,32,bt-34,33,'#7b4fa0',40);r(0,bt-37,64,4,'#5a3878');for(let i=2;i<62;i+=3)p(i,bt-34,'#4a2a68');
+  for(const [x,y,rr] of [[16,bt-60,4],[34,bt-66,5],[48,bt-52,3],[24,bt-48,3],[42,bt-44,3]])for(let j=-rr;j<=rr;j++){const w=Math.round(Math.sqrt(rr*rr-j*j));r(x-w,y+j,w*2,1,'#b48ad6')}
+  r(46,bt-80,5,12,'#8a5a34');r(45,bt-81,7,2,'#6a4424');
+  const bc=['#e8c824','#3fa34d','#2f6fc4','#e0407a','#d8402c','#7b4fa0'];
+  for(const [sx,ex] of [[0,11],[52,64]]){r(sx,bt-14,ex-sx,2,'#8a5a34');for(let i=sx+1;i<ex-1;i+=2){r(i,bt-19,1,5,bc[(i>>1)%6]);p(i,bt-20,'#f4f1ea')}r(sx+1,bt-12,1,12,'#6a4424');r(ex-2,bt-12,1,12,'#6a4424')}
+}};
+B.cgarden={oh:8,key:()=>`${S.garden}${S.gday===S.day}`,draw(pn,W,H){const {r,p}=pn,full=S.garden&&S.gday!==S.day;
+  r(2,10,W-4,H-12,'#6b4f35');for(let j=12;j<H-2;j+=5)r(3,j,W-6,1,'#5a4028');
+  const fc=['#e03a3a','#e86fa0','#f2d02e','#5cbf4a','#2f6fc4','#8e5bb5'];
+  for(let j=0;j<5;j++)for(let i=0;i<8;i++){const x=6+i*5,y=14+j*5;r(x,y,1,3,'#3f7a30');if(full||((i+j)%3===0)){const c=fc[(i+j*2)%6];p(x,y-1,c);p(x-1,y,c);p(x+1,y,c);p(x,y,'#fff2a8')}}
+  for(let x=0;x<W;x+=6){r(x,6,2,8,'#8a6a48');r(x,H-8,2,8,'#8a6a48')}r(0,8,W,2,'#a07e58');r(0,H-6,W,2,'#a07e58');r(0,6,2,H-6,'#8a6a48');r(W-2,6,2,H-6,'#8a6a48');
+  if(!S.garden){r(W/2-4,H-11,8,8,'#d4a73a');r(W/2-2,H-14,4,3,'#9a7a2a');r(W/2-1,H-8,2,3,'#3a2a10')}
+}};
+B.cmush={oh:26,draw(pn,W,H,o){const {r,p}=pn,bt=H,cap=['#d8406a','#f08ab8','#8e5bb5'][o.v]||'#d8406a';
+  for(let x=7;x<25;x++)r(x,bt-22,1,22,x<10?'#fbf2dc':x<21?'#f1e4c8':'#d9c9a6');
+  r(12,bt-12,8,12,'#7a4a2a');r(13,bt-13,6,1,'#7a4a2a');p(18,bt-6,'#e9c46a');r(9,bt-19,4,4,'#4a3a5a');p(10,bt-18,'#b8a8d8');r(21,bt-17,2,3,'#4a3a5a');
+  dome(pn,16,bt-20,17,cap,18);r(0,bt-23,32,3,dk(cap,.35));
+  for(const [x,y,rr] of [[9,bt-31,2],[17,bt-36,3],[24,bt-28,2],[13,bt-26,1],[22,bt-34,1]])for(let j=-rr;j<=rr;j++){const w=Math.max(1,Math.round(Math.sqrt(rr*rr-j*j)));r(x-w,y+j,w*2,1,'#fff6ee')}
+  if(o.v===2){r(22,bt-44,4,8,'#8a5a34');r(21,bt-45,6,2,'#6a4424')}
+}};
+B.clitmus={oh:24,key:()=>S.q.c>=2,draw(pn,W,H){const {r,p}=pn,ok=S.q.c>=2,bt=H;
+  r(7,bt-22,2,22,'#7a5a34');r(7,bt-22,1,22,'#9a7a4a');
+  for(const [x0,y0,dx] of [[7,bt-18,-5],[8,bt-20,5],[7,bt-26,-4],[8,bt-28,4]])for(let k=0;k<5;k++)p(x0+Math.round(dx*k/4),y0-k,'#7a5a34');
+  r(7,bt-34,2,12,'#7a5a34');
+  if(ok){for(let k=0;k<26;k++){const a=hash(k,3,2)*Math.PI*2,d=hash(k,4,2)*7;const x=8+Math.round(Math.cos(a)*d),y=bt-27+Math.round(Math.sin(a)*d*.8);r(x,y,2,3,k%2?'#d8453a':'#3f6fc4');p(x,y,k%2?'#f08070':'#7fa8e8')}}
+  else{for(let k=0;k<10;k++){const x=Math.floor(hash(k,7,2)*14),y=bt-4+Math.floor(hash(k,8,2)*4);r(x,y,2,1,k%2?'#d8453a':'#3f6fc4');p(x+1,y-1,k%2?'#b8352a':'#2f5fa8')}r(2,bt-1,12,1,'rgba(0,0,0,.15)')}
+}};
+B.ctree={oh:22,draw(pn,W,H,o){const {r,p}=pn,bt=H;const pal=[['#3f7a40','#5fa050','#2f5e34'],['#3a7244','#58985a','#2a5434'],['#2f7a5a','#4fa078','#235e44'],['#5a4a8a','#7a6ab0','#40346a']][o.v%4];
+  r(6,bt-12,4,12,'#6a4a30');r(6,bt-12,1,12,'#8a6a48');r(5,bt-2,6,2,'#5a3a24');
+  for(const [cx,cy,rr] of [[8,bt-22,8],[4,bt-18,4],[12,bt-17,4],[8,bt-29,5]])for(let j=-rr;j<=rr;j++){const w=Math.round(Math.sqrt(rr*rr-j*j));for(let dx=-w;dx<w;dx++){const l=-(dx/rr)*.6-(j/rr)*.6;p(cx+dx,cy+j,l>.35?pal[1]:l>-.35?pal[0]:pal[2])}}
+  if(o.v===3){p(6,bt-27,'#f2d02e');p(11,bt-20,'#e86fa0')}
+}};
+B.cbush={oh:2,draw(pn,W,H){const {r,p}=pn;for(let j=-6;j<=6;j++){const w=Math.round(Math.sqrt(42-j*j));r(8-w,H-7+j*.8|0,w*2,1,j<-2?'#5fa050':'#3f7a40')}p(5,H-8,'#e03a3a');p(10,H-6,'#e03a3a');p(8,H-10,'#2f6fc4')}};
+B.cglow={oh:0,draw(pn,W,H){const {r,p}=pn;for(const [x,c,h] of [[4,'#7fdcff',5],[9,'#c08af0',7],[12,'#7fdcff',4]]){r(x,H-h,1,h,'#f1e4c8');r(x-2,H-h-2,5,2,c);p(x-1,H-h-3,lt(c,.5))}}};
+/* ---------------- 테르미온 ---------------- */
+B.tterrace={oh:30,draw(pn,W,H,o){const {r,p}=pn,bt=H;
+  bricks(pn,0,bt-38,W,38,'#8a4a38','#5e3226');
+  for(let j=0;j<18;j++){const inset=Math.max(0,6-j);r(inset,bt-56+j,W-inset*2,1,j%3===2?'#3a4048':j%3===0?'#5e6670':'#4a5058')}
+  r(0,bt-38,W,2,'#d8d2c4');
+  for(const cx of [8,W-14]){bricks(pn,cx,bt-60,7,8,'#8a4a38','#5e3226');r(cx+1,bt-62,2,2,'#a0502a');r(cx+4,bt-62,2,2,'#a0502a')}
+  for(const wx of [4,20,36,52]){win(pn,wx,bt-32,7,8,'#2a3440','#e8e2d4');r(wx-1,bt-24,9,1,'#d8d2c4')}
+  const dc=['#2f6a4a','#6a1f2d','#2a4d7a','#6a5a1f'];
+  for(const [dx,i] of [[12,0],[44,1]]){r(dx,bt-15,7,15,dc[(i+o.x)%4]);r(dx-1,bt-16,9,1,'#d8d2c4');p(dx+5,bt-8,'#e9c46a');r(dx-1,bt-1,9,1,'#9a9288')}
+  for(const wx of [4,26,54])win(pn,wx,bt-14,6,7,'#2a3440','#e8e2d4');
+}};
+B.tfactory={oh:40,draw(pn,W,H,o){const {r,p}=pn,bt=H;
+  bricks(pn,0,bt-54,64,54,'#7a4030','#4e2a20');
+  for(let k=0;k<4;k++){const x0=k*16;for(let j=0;j<14;j++){const w=Math.round(j/13*15);r(x0,bt-68+j,w,1,'#4a5058');r(x0+w,bt-68+j,1,1,'#3a4048')}r(x0+15,bt-68,1,14,'#6fa0b8');r(x0+14,bt-66,1,12,'#9fc8d8')}
+  for(const wx of [6,44]){r(wx-1,bt-44,15,22,'#d8d2c4');r(wx,bt-43,13,20,'#3a4a58');for(let i=wx+3;i<wx+13;i+=4)r(i,bt-43,1,20,'#d8d2c4');r(wx,bt-34,13,1,'#d8d2c4');p(wx+1,bt-42,'#7a9ab0')}
+  r(24,bt-26,16,26,'#3a3028');for(let j=bt-25;j<bt;j+=4)r(24,j,16,1,'#2a2018');r(23,bt-28,18,2,'#d8d2c4');
+  for(let a=0;a<8;a++)p(32+Math.round(Math.cos(a/8*6.28)*4),bt-40+Math.round(Math.sin(a/8*6.28)*4),'#c9a227');p(32,bt-40,'#c9a227');
+  bricks(pn,66,0,12,bt,'#8a4a38','#5e3226');r(65,0,14,3,'#2b2b30');r(66,10,12,2,'#e8e2d4');r(66,26,12,2,'#e8e2d4');
+}};
+B.tclock={oh:68,draw(pn,W,H){const {r,p}=pn,bt=H;
+  r(15,0,2,7,'#2b2b30');r(12,2,8,1,'#2b2b30');p(19,1,'#2b2b30');
+  cone(pn,16,6,26,15,'#4a5058');
+  r(4,20,24,11,'#8a8278');for(const x of [7,15,23])archwin(pn,x,21,3,9,'#1a1614','#6e675e');r(2,29,28,2,'#6e675e');
+  blocks(pn,4,31,24,bt-31,'#8a8278','#6e675e',8,5);r(24,31,4,bt-31,'rgba(0,0,0,.15)');
+  r(11,bt-15,10,15,'#3a2e24');r(12,bt-17,8,2,'#3a2e24');p(19,bt-8,'#c9a227');
+  for(let j=-8;j<=8;j++){const w=Math.round(Math.sqrt(64-j*j));r(16-w,48+j,w*2,1,'#f4f1ea')}
+  for(let a=0;a<40;a++){const ang=a/40*Math.PI*2;p(16+Math.round(Math.cos(ang)*9),48+Math.round(Math.sin(ang)*9),'#c9a227')}
+  for(let k=0;k<12;k++){const ang=k/12*Math.PI*2;p(16+Math.round(Math.cos(ang)*7),48+Math.round(Math.sin(ang)*7),'#2a2a2a')}
+}};
+B.treactor={oh:26,key:()=>S.q.t>=2,draw(pn,W,H){const {r,p}=pn,bt=H,on=S.q.t>=2;
+  r(0,bt-48,W,48,'#5e5750');for(let k=0;k<40;k++)r(Math.floor(hash(k,5,1)*60),bt-48+Math.floor(hash(k,6,1)*44),5,3,k%2?'#6e675e':'#544d47');
+  for(let j=0;j<30;j++){const hw=Math.round(26*Math.sqrt(Math.max(0,1-((30-j)/30)**2)));r(32-hw-4,bt-60+j,4,1,'#8a8278');r(32+hw,bt-60+j,4,1,'#7a726a')}
+  r(6,bt-30,4,30,'#8a8278');r(54,bt-30,4,30,'#7a726a');
+  for(let j=0;j<30;j++){const hw=Math.round(26*Math.sqrt(Math.max(0,1-((30-j)/30)**2)));r(32-hw,bt-60+j,hw*2,1,'#1a1412')}
+  r(10,bt-30,44,30,'#1a1412');for(let j=0;j<6;j++)r(14+j*3,bt-6-j*4,36-j*6,1,'#3a302a');
+  for(let j=-7;j<=7;j++){const w=Math.round(Math.sqrt(49-j*j));r(32-w,bt-44+j,w*2,1,on?'#ff8a3a':'#5a2a1a')}
+  for(let j=-4;j<=4;j++){const w=Math.round(Math.sqrt(16-j*j));r(32-w,bt-44+j,w*2,1,on?'#ffd27a':'#7a3a22')}
+  r(0,bt-20,6,3,'#c9a227');r(58,bt-24,6,3,'#c9a227');r(2,bt-46,3,26,'#c9a227');r(59,bt-46,3,22,'#c9a227');
+  for(const [cx,cy] of [[3,bt-52],[60,bt-52]]){for(let a=0;a<12;a++){const ang=a/12*6.28;p(cx+Math.round(Math.cos(ang)*3),cy+Math.round(Math.sin(ang)*3),'#c9a227')}p(cx,cy,'#f4f1ea');p(cx+1,cy-1,'#2a2a2a')}
+  for(let j=0;j<7;j++)r(48-j,bt-8-j,2*j+1,1,'#f2c230');p(48,bt-6,'#2a2a2a');p(48,bt-4,'#2a2a2a');
+}};
+B.tlamp={oh:24,key:()=>S.q.t>=2,draw(pn,W,H){const {r,p}=pn,on=S.q.t>=2;
+  r(5,H-3,6,3,'#2b2b30');r(7,9,2,H-11,'#2b2b30');r(6,14,4,1,'#2b2b30');r(4,2,8,8,'#2b2b30');r(5,3,6,6,on?'#ffe0a0':'#5a5a62');r(5,3,2,2,on?'#fff8e0':'#7a7a82');r(3,1,10,1,'#2b2b30');p(7,0,'#2b2b30');p(8,0,'#2b2b30');
+}};
+B.ttool={oh:0,key:()=>!!S.toolTaken,draw(pn,W,H){const {r,p}=pn;r(2,H-9,12,9,'#c0392b');r(2,H-9,12,1,'#e05a4a');r(2,H-1,12,1,'#7a2018');r(6,H-12,4,3,'#2b2b30');r(7,H-11,2,2,'#c0392b');
+  if(S.toolTaken)r(3,H-8,10,3,'#2a2020');else{r(4,H-8,3,2,'#9aa0a6');r(9,H-8,3,2,'#c9a227')}}};
+B.tcrate={oh:4,draw(pn,W,H){box(pn,2,H-13,12,13,'#8a5a34');pn.r(2,H-7,12,1,'#6a4424');pn.r(7,H-13,1,13,'#6a4424')}};
+B.tpipe={oh:6,draw(pn,W,H){const {r,p}=pn;r(1,H-6,14,4,'#7a868e');r(1,H-6,14,1,'#a8b4bc');r(6,H-18,4,14,'#7a868e');r(6,H-18,1,14,'#a8b4bc');r(4,H-14,8,2,'#c0392b');p(8,H-15,'#2b2b30')}};
+/* ---------------- 물질 ---------------- */
+B.sub={oh:12,draw(pn,W,H,o){const {r,p}=pn,s=SUBS[o.sid],c=s.col||'#888',bt=H;
+  if(s.look==='barrel'){box(pn,3,bt-15,10,15,c);r(3,bt-12,10,1,'#3a2a1a');r(3,bt-5,10,1,'#3a2a1a');r(4,bt-16,8,2,lt(c,.25))}
+  else if(s.look==='jar'){r(4,bt-10,8,10,c);r(3,bt-8,10,6,c);r(6,bt-14,4,4,c);r(5,bt-15,6,1,'#8a5a34');r(4,bt-9,1,6,lt(c,.4));r(11,bt-8,1,6,dk(c,.2))}
+  else if(s.look==='tank'){r(2,bt-22,12,22,'#8c969b');r(2,bt-22,3,22,'#b3bcc0');r(12,bt-22,2,22,'#6a7478');r(2,bt-24,12,2,'#b3bcc0');r(2,bt-14,12,4,c);r(13,bt-8,3,2,'#6a7478')}
+  else if(s.look==='spring'){r(1,bt-11,14,10,'#8d8a86');r(3,bt-9,10,6,'#9fd3e0');r(3,bt-9,10,1,'#7ab0c0');r(1,bt-11,14,1,'#a9a6a1')}
+  else if(s.look==='well'){r(2,bt-10,12,10,'#a8a090');for(let i=2;i<14;i+=4)r(i,bt-10,1,10,'#8a8274');r(4,bt-9,8,3,'#9fd3e0');r(2,bt-26,1,16,'#6b4a30');r(13,bt-26,1,16,'#6b4a30');r(0,bt-28,16,3,'#8a5a3c');r(7,bt-25,2,6,'#3a2a1a')}
+  else if(s.look==='fountain'){r(0,bt-8,16,8,'#e6dcc4');r(0,bt-8,16,1,'#fffaf0');r(2,bt-7,12,4,'#7fc0e8');r(6,bt-16,4,8,'#efe6d2');r(4,bt-18,8,2,'#d4a73a');r(5,bt-17,6,1,'#7fc0e8')}
+  else if(s.look==='crate'){box(pn,2,bt-11,12,11,'#a07040');r(2,bt-6,12,1,'#7a5030');for(let i=4;i<13;i+=3){r(i,bt-15,2,4,'#5a3a1a');p(i,bt-16,'#c0392b')}}
+  else if(s.look==='lemon'){r(7,bt-9,2,9,'#6a4a30');for(let j=-6;j<=6;j++){const w=Math.round(Math.sqrt(36-j*j));r(8-w,bt-16+j,w*2,1,j<-2?'#6aa84f':'#4f8a3a')}for(const [x,y] of [[4,bt-18],[10,bt-20],[11,bt-14],[6,bt-13]]){r(x,y,2,2,'#f2d33a');p(x,y,'#fff2a0')}}
+}};
+const SPRC={};
+function sprOf(o){
+  const b=B[o.k];if(!b)return null;
+  const key=o.k+'|'+(o.v||0)+'|'+(o.sid||'')+'|'+o.w+'|'+(b.key?b.key(o):'');
+  if(SPRC[key])return SPRC[key];
+  const W=o.w*16,H=o.h*16+(b.oh||0);
+  return SPRC[key]=spr(W,H,(pn,w,h)=>b.draw(pn,w,h,o));
+}
+
+/* =========================================================
+   그리기
+   ========================================================= */
+const cv=$('cv'),ctx=cv.getContext('2d');
+const AW=VW*T,AH=VH*T;
+const art=mk(AW,AH),ac=art.getContext('2d');
+const dark=mk(AW,AH),dc=dark.getContext('2d');
+const base=mk(MW*T,MH*T);
+let bakedKey='';
+const stateKey=()=>[S.q.a1>=3,S.q.a2>=4,S.q.n>=3,S.q.k>=3,S.rv.mo,S.rv.btb,S.rv.phe,S.q.s2>=2].join('');
+function bake(){const pn=pen(base);pn.g.clearRect(0,0,base.width,base.height);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)paintTile(pn,x,y);bakedKey=stateKey()}
+const balCol=()=>S.I>0?'#e2c52c':S.I<0?'#2f6fc4':'#3fa34d';
+const nightA=()=>{const m=S.min;if(m>=20*60||m<5*60)return .62;if(m>=18*60)return (m-18*60)/120*.62;if(m<7*60)return (7*60-m)/120*.62;return 0};
+const ell=(g,x,y,rx,ry)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()};
+const sprTop=o=>{const s=sprOf(o);return (o.y+o.h)*T-(s.height-2)};
+
+/* ---- 기차 (테르미온 순환 철로) ---- */
+function trainPos(tm){
+  const L=LOOP.length,run=S.q.t>=2,base=run?(tm*2.2)%L:2;
+  return [0,1.9,3.6].map((off,i)=>{const f=(base-off+L)%L,i0=Math.floor(f),k=f-i0,a=LOOP[i0],b=LOOP[(i0+1)%L];
+    return {x:(a[0]+(b[0]-a[0])*k)*T,y:(a[1]+(b[1]-a[1])*k)*T,h:a[1]===b[1],eng:i===0,dir:a[1]===b[1]?Math.sign(b[0]-a[0]):Math.sign(b[1]-a[1])}});
+}
+function drawCar(g,c){
+  const x=Math.round(c.x),y=Math.round(c.y);
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x+1,y+12,15,3);
+  if(c.h){
+    if(c.eng){g.fillStyle='#1e2228';g.fillRect(x,y-2,16,14);g.fillStyle='#2f7d4a';g.fillRect(x+1,y-1,14,10);g.fillStyle='#4fa06a';g.fillRect(x+1,y-1,14,2);
+      g.fillStyle='#2b2b30';g.fillRect(c.dir>0?x+11:x+2,y-7,3,6);g.fillStyle='#c9a227';g.fillRect(x+1,y+6,14,1);g.fillStyle='#ffe08a';g.fillRect(c.dir>0?x+14:x+1,y+3,1,2)}
+    else{g.fillStyle='#1e2228';g.fillRect(x,y-1,16,13);g.fillStyle='#7a1f3d';g.fillRect(x+1,y,14,9);g.fillStyle='#9a3a5a';g.fillRect(x+1,y,14,2);g.fillStyle='#f2d27a';g.fillRect(x+3,y+3,3,3);g.fillRect(x+10,y+3,3,3)}
+    g.fillStyle='#c0392b';g.fillRect(x+2,y+10,3,2);g.fillRect(x+11,y+10,3,2);
+  }else{
+    if(c.eng){g.fillStyle='#1e2228';g.fillRect(x+2,y-3,12,18);g.fillStyle='#2f7d4a';g.fillRect(x+3,y-2,10,16);g.fillStyle='#4fa06a';g.fillRect(x+3,y-2,3,16);g.fillStyle='#2b2b30';g.fillRect(x+6,c.dir>0?y+9:y,4,4)}
+    else{g.fillStyle='#1e2228';g.fillRect(x+2,y-2,12,17);g.fillStyle='#7a1f3d';g.fillRect(x+3,y-1,10,15);g.fillStyle='#9a3a5a';g.fillRect(x+3,y-1,3,15);g.fillStyle='#f2d27a';g.fillRect(x+7,y+2,3,3);g.fillRect(x+7,y+8,3,3)}
+  }
+}
+/* ---- 인물 ---- */
+function drawFigure(g,c,tm){
+  const sh=sheet(c.look),d=DIRI[c.dir]??0,moving=!!c.mv;
+  const step=moving?1+(Math.floor(c.step||0)%2):0;
+  const x=Math.round(c.px),y=Math.round(c.py);
+  g.fillStyle='rgba(0,0,0,.28)';ell(g,x+8,y+15,6,2.2);
+  const bob=!moving&&!RM.matches&&c.idle?(Math.floor(tm*1.6+c.x*.7)%2):0;
+  g.drawImage(sh,step*16,d*24,16,24,x,y-9+bob*0,16,24);
+}
+/* ---- 물·입자 ---- */
+function animWater(g,tm,x0,y0,x1,y1){
+  const still=RM.matches;
+  for(let y=Math.max(0,y0);y<=Math.min(MH-1,y1);y++)for(let x=Math.max(0,x0);x<=Math.min(MW-1,x1);x++){
+    const t=map[y][x];if(t!=='w'&&t!=='F')continue;
+    const pal=waterPal(wb[y][x],x,y);if(!pal)continue;
+    const X=x*T,Y=y*T;
+    if(t==='F'){g.fillStyle=pal[1];g.fillRect(X+1,Y,14,16);for(let i=0;i<5;i++){const k=still?i*3:((tm*40+i*7+x*5)%16);g.fillStyle=i%2?pal[2]:pal[0];g.fillRect(X+2+i*3,Y+Math.floor(k),2,5)}continue}
+    if(still)continue;
+    const ph=hash(x,y,1)*6.28;
+    g.fillStyle=pal[2];
+    const a=(Math.sin(tm*2+ph)+1)/2;
+    if(a>.55){g.globalAlpha=(a-.55)*2;g.fillRect(X+3+Math.floor(hash(x,y,2)*8),Y+4+Math.floor(hash(x,y,3)*8),3,1);g.globalAlpha=1}
+    const b=(Math.sin(tm*1.4+ph*1.7)+1)/2;
+    if(b>.7){g.globalAlpha=(b-.7)*3;g.fillRect(X+2+Math.floor(hash(x,y,4)*10),Y+2+Math.floor(hash(x,y,5)*10),2,1);g.globalAlpha=1}
+  }
+}
+function puff(g,x,y,tm,n,col,rise=24,spread=4,size=3,speed=.35){
+  if(RM.matches){g.fillStyle=col;g.fillRect(x-1,y-6,size,size);return}
+  for(let i=0;i<n;i++){const k=(tm*speed+i/n)%1;g.globalAlpha=(1-k)*.8;g.fillStyle=col;const s=Math.round(size+k*3);g.fillRect(Math.round(x+Math.sin(k*5+i)*spread*k-s/2),Math.round(y-k*rise-s/2),s,s)}g.globalAlpha=1;
+}
+function particles(g,tm,camX,camY){
+  const vis=(x,y,m=40)=>x>camX-m&&x<camX+AW+m&&y>camY-m&&y<camY+AH+m;
+  for(const o of objs){
+    const ox=o.x*T,top=sprTop(o);
+    if(!vis(ox,top,80))continue;
+    if(o.k==='ntower'){const cx=ox+25,cy=top+5;g.fillStyle='#1e2320';g.fillRect(cx-3,cy-3,6,7);g.fillStyle=balCol();g.fillRect(cx-2,cy-2,4,5);g.fillRect(cx-1,cy-3,2,7);g.fillStyle='#ffffff';g.fillRect(cx-1,cy-1,1,2)}
+    else if(o.k==='tclock'){const cx=ox+17,cy=top+49,hA=(S.min/720)*Math.PI*2-Math.PI/2,mA=((S.min%60)/60)*Math.PI*2-Math.PI/2;g.fillStyle='#1e1e24';
+      for(let k=0;k<5;k++)g.fillRect(Math.round(cx+Math.cos(hA)*k*.9),Math.round(cy+Math.sin(hA)*k*.9),1,1);for(let k=0;k<7;k++)g.fillRect(Math.round(cx+Math.cos(mA)*k),Math.round(cy+Math.sin(mA)*k),1,1)}
+    else if(o.k==='tfactory'&&S.q.t>=2)puff(g,ox+73,top+2,tm,6,'rgba(210,210,214,.85)',30,6,4);
+    else if(o.k==='tterrace'&&S.q.t>=2&&o.x%2)puff(g,ox+12,top+2,tm+o.x,3,'rgba(200,200,204,.7)',16,3,2);
+    else if(o.k==='treactor'&&S.q.t>=2)puff(g,ox+33,top+16,tm,4,'rgba(255,220,180,.6)',14,3,2,.5);
+    else if(o.k==='cmaster')puff(g,ox+49,top+12,tm,4,'rgba(230,210,250,.8)',18,3,3,.3);
+    else if(o.k==='cmush'&&o.v===2)puff(g,ox+25,top+14,tm,3,'rgba(240,240,240,.7)',14,2,2);
+    else if(o.k==='apipe'&&S.q.a1<3&&!RM.matches){g.fillStyle='#c8ccc8';const k=(tm*1.5)%1;g.fillRect(ox,top+12+Math.floor(k*8),1,2)}
+    else if(o.k==='kpipe'&&S.q.k<3&&!RM.matches){g.fillStyle='#d9d36a';const k=(tm*1.5)%1;g.fillRect(ox+16,top+14+Math.floor(k*8),1,2)}
+    else if(o.k==='nsluice'&&S.q.n>=3&&!RM.matches){g.fillStyle='#bfe3f8';for(let i=0;i<3;i++){const k=(tm*2+i/3)%1;g.fillRect(ox+32+Math.floor(k*6),top+44+i*2,2,1)}}
+    else if(o.k==='sub'){const s=SUBS[o.sid];
+      if(s.look==='fountain'&&!RM.matches){g.fillStyle='#bfe3f8';for(let i=0;i<4;i++){const k=(tm*1.6+i/4)%1;g.fillRect(ox+7+Math.round(Math.sin(i*2)*k*4),top+11-Math.round(Math.sin(k*Math.PI)*8),2,2)}}
+      if(s.look==='spring'&&!RM.matches){g.strokeStyle='#ffffff';for(let i=0;i<3;i++){const k=(tm*.9+i/3)%1;g.fillStyle='rgba(255,255,255,.85)';g.fillRect(ox+5+i*3,top+20-Math.floor(k*10),1,1)}}}
+  }
+  // 알칼리아 염소 기체
+  if(S.q.k<3&&vis(GAS[0]*T,GAS[1]*T,200)){
+    for(let i=0;i<26;i++){const bx=(GAS[0]+hash(i,1,7)*(GAS[2]-GAS[0]+1))*T,by=(GAS[1]+hash(i,2,7)*(GAS[3]-GAS[1]+1))*T;
+      const x=bx+(RM.matches?0:Math.sin(tm*.4+i)*10),y=by+(RM.matches?0:Math.cos(tm*.3+i*1.3)*6);
+      g.fillStyle=`rgba(214,222,96,${.16+.08*Math.sin(tm+i)})`;ell(g,x,y,14+hash(i,3,7)*10,7+hash(i,4,7)*5)}}
+  // 크로마 반딧불 (밤)
+  if(isNight()&&!RM.matches){for(let i=0;i<30;i++){const x=(19+hash(i,1,9)*38)*T+Math.sin(tm*.7+i)*12,y=(2+hash(i,2,9)*12)*T+Math.cos(tm*.5+i*2)*8;if(!vis(x,y))continue;
+    g.fillStyle=(Math.sin(tm*3+i)>0)?'#f6ff9a':'#c8ff6a';g.fillRect(Math.round(x),Math.round(y),1,1)}}
+  // 아시디아 호수 흰 앙금 (오염)
+  if(S.q.a1<3&&!RM.matches&&vis(7*T,21*T,120)){for(let i=0;i<10;i++){const k=(tm*.2+i/10)%1,x=(4+hash(i,1,11)*7)*T,y=(19.5+hash(i,2,11)*4)*T+k*8;g.fillStyle=`rgba(246,246,240,${(1-k)*.9})`;g.fillRect(Math.round(x),Math.round(y),1,1)}}
+}
+/* ---- 밤 조명 ---- */
+function lights(camX,camY){
+  const L=[],add=(x,y,r,c='255,214,140',i=1)=>{if(x>camX-r&&x<camX+AW+r&&y>camY-r&&y<camY+AH+r)L.push([x-camX,y-camY,r,c,i])};
+  for(const o of objs){if(o.hide&&o.hide())continue;const ox=o.x*T,bt=(o.y+o.h)*T;
+    if(o.k==='nlamp'&&(!o.east||S.q.t>=2))add(ox+8,bt-32,44);
+    else if(o.k==='tlamp'&&S.q.t>=2)add(ox+8,bt-34,40);
+    else if((o.k==='nhouse'||o.k==='ninn')&&(!o.east||S.q.t>=2)){add(ox+10,bt-21,14,'255,214,140',.7);add(ox+38,bt-21,14,'255,214,140',.7)}
+    else if(o.k==='tterrace'&&S.q.t>=2){for(const wx of [8,24,40,56])add(ox+wx,bt-28,12,'255,214,140',.6)}
+    else if(o.k==='treactor')add(ox+33,bt-44,S.q.t>=2?46:16,S.q.t>=2?'255,150,70':'160,60,30',S.q.t>=2?1:.5);
+    else if(o.k==='ntower')add(ox+25,bt-136,34,S.I>0?'240,210,60':S.I<0?'80,130,230':'90,200,110',.9);
+    else if(o.k==='cglow')add(ox+8,bt-4,16,'130,220,255',.8);
+    else if(o.k==='cmaster'){add(ox+19,bt-28,14,'255,200,120',.7);add(ox+45,bt-28,14,'255,200,120',.7)}
+    else if(o.k==='cmush')add(ox+11,bt-17,10,'255,200,120',.6);
+    else if(o.k==='amine')add(ox+8,bt-25,18,'255,200,110',.8);
+    else if(o.k==='apalace'){for(const wx of [29,41,89,101])add(ox+wx,bt-50,12,'120,230,210',.5);add(ox+64,bt-20,24,'255,214,140',.7)}
+    else if(o.k==='aquartz')add(ox+9,bt-24,10,'120,230,210',.5);
+    else if(o.k==='khub')add(ox+40,bt-50,40,'120,220,255',.8);
+    else if(o.k==='ktower'){add(ox+13,bt-40,12,'150,220,255',.5);add(ox+35,bt-60,12,'150,220,255',.5)}
+    else if(o.k==='kdome')add(ox+24,bt-24,20,o.v?'255,214,140':'150,255,170',.6);
+    else if(o.k==='kpharm')add(ox+24,bt-44,14,'120,255,160',.8);
+  }
+  for(const n of npcs)if(n.id==='merchant'&&isNight())add(n.x*T+14,n.y*T+8,34,'255,200,100',1);
+  if(S.q.k<3)add((GAS[0]+5)*T,(GAS[1]+4)*T,60,'200,210,80',.25);
+  add(P.px+8,P.py+4,26,'255,240,210',.55);
+  return L;
+}
+function drawNight(camX,camY,tm){
+  const a=nightA();if(!a)return;
+  dc.globalCompositeOperation='source-over';dc.clearRect(0,0,AW,AH);dc.fillStyle=`rgba(10,14,42,${a})`;dc.fillRect(0,0,AW,AH);
+  const L=lights(camX,camY);
+  dc.globalCompositeOperation='destination-out';
+  for(const [x,y,r,,i] of L){const fl=RM.matches?1:1+Math.sin(tm*6+x)*.04;const gr=dc.createRadialGradient(x,y,0,x,y,r*fl);gr.addColorStop(0,`rgba(0,0,0,${i})`);gr.addColorStop(.55,`rgba(0,0,0,${i*.55})`);gr.addColorStop(1,'rgba(0,0,0,0)');dc.fillStyle=gr;dc.fillRect(x-r,y-r,r*2,r*2)}
+  dc.globalCompositeOperation='source-over';
+  ac.drawImage(dark,0,0);
+  ac.globalCompositeOperation='lighter';
+  for(const [x,y,r,c,i] of L){const gr=ac.createRadialGradient(x,y,0,x,y,r*.7);gr.addColorStop(0,`rgba(${c},${.22*i*a/.62})`);gr.addColorStop(1,`rgba(${c},0)`);ac.fillStyle=gr;ac.fillRect(x-r,y-r,r*2,r*2)}
+  ac.globalCompositeOperation='source-over';
+}
+/* ---- 화면 ---- */
+let CAM={x:0,y:0};
+function draw(tm){
+  if(stateKey()!==bakedKey)bake();
+  const camX=Math.round(clamp(P.px+8-AW/2,0,MW*T-AW)),camY=Math.round(clamp(P.py+8-AH/2,0,MH*T-AH));CAM={x:camX,y:camY};
+  ac.imageSmoothingEnabled=false;
+  ac.drawImage(base,camX,camY,AW,AH,0,0,AW,AH);
+  ac.save();ac.translate(-camX,-camY);
+  const x0=Math.floor(camX/T)-1,y0=Math.floor(camY/T)-1,x1=x0+VW+2,y1=y0+VH+2;
+  animWater(ac,tm,x0,y0,x1,y1);
+  const list=[];
+  for(const o of objs){if(o.hide&&o.hide())continue;if(o.x+o.w<x0-1||o.x>x1+1||o.y+o.h<y0||o.y>y1+7)continue;list.push([(o.y+o.h)*T,0,o])}
+  for(const n of npcs){if(!npcShown(n))continue;if(n.x<x0-1||n.x>x1+1||n.y<y0-1||n.y>y1+2)continue;list.push([n.py+T+.5,1,n])}
+  if(S.role){P.look=S.role;list.push([P.py+T+.6,1,P])}
+  if(x1>=29&&x0<=47&&y1>=45&&y0<=57)for(const c of trainPos(tm))list.push([c.y+T+.2,2,c]);
+  list.sort((a,b)=>a[0]-b[0]);
+  for(const [,k,it] of list){
+    if(k===0){const s=sprOf(it);if(s)ac.drawImage(s,it.x*T-1,sprTop(it)-1)}
+    else if(k===1)drawFigure(ac,it,tm);
+    else drawCar(ac,it);
+  }
+  particles(ac,tm,camX,camY);
+  ac.restore();
+  drawNight(camX,camY,tm);
+  ctx.imageSmoothingEnabled=false;ctx.drawImage(art,0,0,cv.width,cv.height);
+  overlay(tm,camX,camY);
+}
+/* ---- 글자·표시 (고해상도) ---- */
+function label(txt,x,y,col='#f1e9d6',bg='rgba(18,22,26,.88)'){
+  ctx.font='22px Galmuri11, sans-serif';const w=ctx.measureText(txt).width+14;
+  const lx=clamp(x-w/2,4,cv.width-w-4);
+  ctx.fillStyle=bg;ctx.fillRect(lx,y-28,w,28);ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,lx+w/2,y-13);
 }
 function marker(x,y,tm,ch){
-  const b=Math.sin(tm*5)*2;
-  ctx.fillStyle='#ffe14d';ctx.strokeStyle='#1e2320';ctx.lineWidth=2;
-  ctx.beginPath();ctx.roundRect?ctx.roundRect(x-6,y-16+b,12,14,3):ctx.rect(x-6,y-16+b,12,14);ctx.fill();ctx.stroke();
-  ctx.fillStyle='#1e2320';ctx.fillRect(x-1,y-13+b,2,6);ctx.fillRect(x-1,y-5+b,2,2);
+  const b=RM.matches?0:Math.round(Math.sin(tm*5)*4);
+  ctx.fillStyle='#1e2320';ctx.fillRect(x-14,y-40+b,28,32);ctx.fillStyle=ch==='?'?'#7fe0d0':'#ffe14d';ctx.fillRect(x-11,y-37+b,22,26);
+  ctx.fillStyle='#1e2320';ctx.font='24px Galmuri14, Galmuri11, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(ch,x,y-23+b);
 }
-function label(txt,x,y){
-  ctx.font='11px Galmuri11, sans-serif';const w=ctx.measureText(txt).width+8;
-  ctx.fillStyle='rgba(20,24,22,.86)';ctx.fillRect(x-w/2,y-13,w,14);
-  ctx.fillStyle='#f1e9d6';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y-6);
+function overlay(tm,camX,camY){
+  const sx=wx=>(wx-camX)*SCALE,sy=wy=>(wy-camY)*SCALE;
+  // 바라보는 칸 표시
+  if(!busy()&&!P.mv){const [dx,dy]=DIRS[P.dir],fx=P.x+dx,fy=P.y+dy;if(canTalk(fx,fy)){const X=sx(fx*T),Y=sy(fy*T),s=T*SCALE;ctx.strokeStyle='rgba(255,240,180,.9)';ctx.lineWidth=4;const L=14;ctx.beginPath();
+    for(const [cx,cy,ux,uy] of [[X,Y,1,1],[X+s,Y,-1,1],[X,Y+s,1,-1],[X+s,Y+s,-1,-1]]){ctx.moveTo(cx+ux*L,cy);ctx.lineTo(cx,cy);ctx.lineTo(cx,cy+uy*L)}
+    ctx.stroke()}}
+  for(const n of npcs){if(!npcShown(n))continue;const X=sx(n.px+8),Y=sy(n.py-10);if(X<-40||X>cv.width+40||Y<-40||Y>cv.height+60)continue;
+    const m=markOf(n);if(m)marker(X,Y,tm,m);else if(Math.abs(n.x-P.x)+Math.abs(n.y-P.y)<=2)label(n.name,X,Y)}
+  for(const o of objs){if(!o.name||(o.hide&&o.hide()))continue;
+    const near=Math.max(o.x-P.x,0,P.x-(o.x+o.w-1))+Math.max(o.y-P.y,0,P.y-(o.y+o.h-1))<=1;
+    if(o.k==='sub'&&S.dex[o.sid]&&(S.miles>=1||S.role==='eng')){const X=sx(o.x*T+8),Y=sy(sprTop(o)-2);ctx.fillStyle='#1e2320';ctx.fillRect(X-10,Y-20,20,20);ctx.fillStyle=PHC[SUBS[o.sid].ph];ctx.fillRect(X-7,Y-17,14,14)}
+    else if(o.k==='sub'&&!S.dex[o.sid]&&S.miles>=2&&Math.abs(o.x-P.x)+Math.abs(o.y-P.y)<=7){const X=sx(o.x*T+8),Y=sy(sprTop(o)-2);label('?',X,Y,'#1e2320','rgba(255,225,77,.95)')}
+    if(near&&!o.deco)label(o.name,sx(o.x*T+o.w*T/2),sy(Math.max(sprTop(o)-2,camY+10)))}
+  const [dx,dy]=DIRS[P.dir],fx=P.x+dx,fy=P.y+dy;
+  if(inB(fx,fy)&&(map[fy][fx]==='w'||map[fy][fx]==='F')&&!busy())label((wb[fy][fx]==='nE'&&S.q.n>=3?'뉴트랄리스 강':WNAME[wb[fy][fx]])||'물',sx(fx*T+8),sy(fy*T-2));
 }
-const nightA=()=>{const m=S.min;if(m>=20*60||m<5*60)return .5;if(m>=18*60)return (m-18*60)/120*.5;if(m<7*60)return (7*60-m)/120*.5;return 0};
-const hasMark=n=>{
-  if(n.id==='iris')return S.q.chroma===0||(S.q.chroma===1&&['streamA','streamB','streamC'].every(k=>S.dex[k]));
-  if(n.id==='serca')return S.q.acidia<2;if(n.id==='albe')return S.q.alkaria<2;if(n.id==='heron')return S.q.thermion<2;
-  if(n.id==='merchant')return !S.key;return false;
-};
-function draw(tm){
-  ctx.setTransform(SC,0,0,SC,0,0);ctx.imageSmoothingEnabled=false;
-  const camX=Math.round(clamp(P.px+16-VW*TS/2,0,MW*TS-VW*TS)),camY=Math.round(clamp(P.py+16-VH*TS/2,0,MH*TS-VH*TS));
-  ctx.save();ctx.translate(-camX,-camY);
-  const x0=Math.floor(camX/TS),y0=Math.floor(camY/TS);
-  for(let y=Math.max(0,y0-1);y<=y0+VH&&y<MH;y++)for(let x=x0;x<=x0+VW&&x<MW;x++)drawTile(x,y,tm);
-  const near=(ox,oy,ow,oh)=>ox+ow>=x0-4&&ox<=x0+VW+1&&oy+oh>=y0-2&&oy<=y0+VH+4;
-  objs.forEach(o=>{if(near(o.x,o.y,o.w,o.h))DRAW[o.id](o,tm)});
-  const vis=npcs.filter(n=>!n.night||isNight());
-  const list=vis.map(n=>({...n,px:n.x*TS,py:n.y*TS,moving:false}));list.push({...P,moving:!!P.mv});
-  list.sort((a,b)=>a.py-b.py).forEach(c=>drawChar(c,tm));
-  const a=nightA();
-  if(a){ctx.fillStyle=`rgba(12,18,48,${a})`;ctx.fillRect(camX,camY,VW*TS,VH*TS);
-    ctx.fillStyle='rgba(255,211,107,.35)';vis.filter(n=>n.id==='merchant').forEach(n=>circle(n.x*TS+27,n.y*TS+20,12));
-    ctx.fillStyle=balCol();circle(25*TS+64,13*TS-98,8)}
-  vis.forEach(n=>{
-    if(hasMark(n))marker(n.x*TS+16,n.y*TS-2,tm);
-    else if(Math.abs(n.x-P.x)+Math.abs(n.y-P.y)<=2)label(n.name,n.x*TS+16,n.y*TS-1);
-  });
-  objs.forEach(o=>{const dx=Math.max(o.x-P.x,0,P.x-(o.x+o.w-1)),dy=Math.max(o.y-P.y,0,P.y-(o.y+o.h-1));if(dx+dy<=1)label(o.name,o.x*TS+o.w*TS/2,o.y*TS-(o.id==='tower'?112:o.id==='plant'?30:1))});
-  for(const sx in STREAM){if(Math.abs(P.x-sx)===1&&P.y>=2&&P.y<=9)label(SUBS[STREAM[sx]].n,sx*TS+16,P.y*TS-1)}
-  ctx.restore();
-}
+const WNAME={alake:'아시디아 호수',ariver:'아시디아 청록 강',amurk:'탁한 물줄기',nW:'뉴트랄리스 강',nE:'말라붙은 강바닥',kcanal:'락스 운하',cbtb:'BTB 시냇물',cphe:'페놀프탈레인 강',cmo:'메틸 오렌지 폭포',tcanal:'테르미온 운하'};
 
-/* ---------- 시간·균형 ---------- */
-function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2600)}
+/* =========================================================
+   시간 · 균형
+   ========================================================= */
+function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2800)}
+const balText=()=>S.I>0?`H⁺ 과잉 ${S.I}`:S.I<0?`OH⁻ 과잉 ${-S.I}`:'균형';
 function drift(){
   const step=1+rnd(1+Math.floor(S.day/2));
   let dir=S.I===0?(Math.random()<.5?1:-1):Math.sign(S.I);
@@ -402,9 +1317,11 @@ function drift(){
   S.I=clamp(S.I+dir*step,-24,24);
   toast(`대륙 균형이 흔들렸다 · ${balText()}`);
 }
+function worsen(n,why){const dir=S.I===0?(Math.random()<.5?1:-1):Math.sign(S.I);S.I=clamp(S.I+dir*n,-24,24);toast(`${why} · ${balText()}`)}
 function newDay(){
-  if(S.role==='app'){S.inv.btb+=2;S.inv.phe+=2;S.inv.lit+=2;toast(`${S.day}일차 아침 · 견습공 몫의 지시약을 받았다`)}
+  if(S.role==='app'){S.inv.btb+=2;S.inv.phe+=2;S.inv.mo+=1;S.inv.lit+=1;toast(`${S.day}일차 아침 · 견습공 몫의 지시약을 받았다`)}
   else toast(`${S.day}일차 아침`);
+  if(S.banUntil&&S.day>=S.banUntil){S.banUntil=0;setTimeout(()=>toast('아시디아 출입 금지가 풀렸다'),2900)}
 }
 function advance(m){
   let left=m;
@@ -413,74 +1330,105 @@ function advance(m){
     S.min+=s;left-=s;
     if(S.min>=1440){S.min-=1440;S.day++;newDay()}
     if(absMin()>=S.nextDrift){S.nextDrift+=360;drift()}
-    if(s===0&&left>0&&absMin()<S.nextDrift)continue;
   }
 }
-const balText=()=>S.I>0?`H⁺ 과잉 ${S.I}`:S.I<0?`OH⁻ 과잉 ${-S.I}`:'균형';
 const hhmm=()=>`${String(Math.floor(S.min/60)).padStart(2,'0')}:${String(Math.floor(S.min%60)).padStart(2,'0')}`;
-let hudKey='';
-function hud(){
-  const z=ZONES[S.zone]?.name||'길';
-  const where=`${z} · ${S.day}일차 ${hhmm()} ${isNight()?'밤':'낮'}`;
-  const key=where+S.I+JSON.stringify(S.inv)+S.key+dexCount()+JSON.stringify(S.q);
-  if(key===hudKey)return;hudKey=key;
-  $('where').textContent=where;
-  const f=$('gfill'),w=Math.min(50,Math.abs(S.I)/24*50*2.2);
-  f.style.background=balCol();f.style.width=w+'%';f.style.left=S.I>0?(50-w)+'%':'50%';
-  $('gtext').textContent=balText();
-  $('inv').innerHTML=Object.keys(IND).map(k=>`<span class="${S.inv[k]?'':'off'}">${IND[k].replace(' 용액','').replace(' 종이','')} ${S.inv[k]}</span>`).join('')+
-    `<span class="${S.key?'':'off'}">카드키 ${S.key?'있음':'없음'}</span><span>도감 ${dexCount()}/${NSUB}</span>`;
-  $('hint').innerHTML='<b>다음 목표</b> · '+nextGoal();
-}
-function nextGoal(){
-  if(S.q.tower===2)return '대륙의 균형을 되찾았다. 자유롭게 둘러보자.';
-  const left=QS.filter(k=>S.q[k]!==2).map(k=>ZONES[QZ[k]].name);
-  if(left.length)return '문제가 남은 왕국: '+left.join(' · ')+' (느낌표가 뜬 인물을 찾아가자)';
-  if(!S.key)return '카드키가 필요하다. 밤이 되면 뉴트랄리스 광장의 상인을 찾아가자 (여관에서 쉬면 시간이 지나간다).';
-  return '균형의 탑으로 가서 대륙 균형 장치를 작동하자.';
-}
 
-/* ---------- 이동·입력 ---------- */
+/* =========================================================
+   이동 · 충돌
+   ========================================================= */
 const DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+const NPCI=Object.fromEntries(npcs.map(n=>[n.id,n]));
+npcs.forEach(n=>{n.px=n.x*T;n.py=n.y*T;n.idle=true;n.home=[n.x,n.y]});
+const npcShown=n=>!(n.hide&&n.hide())&&(!n.night||isNight());
+const npcAt=(x,y)=>npcs.find(n=>npcShown(n)&&n.x===x&&n.y===y);
+const banned=()=>S.banUntil&&S.day<S.banUntil;
+function blockedWhy(x,y){
+  if(!inB(x,y))return 'edge';
+  if('MWQwfF'.includes(map[y][x]))return 'wall';
+  if(objAt(x,y))return 'obj';
+  if(npcAt(x,y))return 'npc';
+  if(inGas(x,y)&&S.q.k<3&&!S.gear)return 'gas';
+  if(banned()&&zg[y][x]==='a')return 'ban';
+  return '';
+}
+const passable=(x,y)=>!blockedWhy(x,y);
 const held=[];
 const busy=()=>S.modal||!!S.talk||!S.role;
+let bumpT=0;
 function update(dt){
+  pendingCheck();
   if(!busy())advance(dt*6);
   if(P.mv){
-    P.mv.t+=dt*7;const k=Math.min(1,P.mv.t);
-    P.px=(P.mv.fx+(P.x-P.mv.fx)*k)*TS;P.py=(P.mv.fy+(P.y-P.mv.fy)*k)*TS;
+    P.mv.t+=dt*7.5;const k=Math.min(1,P.mv.t);
+    P.px=(P.mv.fx+(P.x-P.mv.fx)*k)*T;P.py=(P.mv.fy+(P.y-P.mv.fy)*k)*T;P.step+=dt*7.5;
     if(k>=1)P.mv=null;
   }
-  const z=zg[P.y]?.[P.x];if(z&&z!==S.zone&&S.role){S.zone=z;toast(`${ZONES[z].name} — ${ZONES[z].sub}`)}
+  const z=zg[P.y]?.[P.x];
+  if(z&&z!==S.zone&&S.role){S.zone=z;toast(`${ZONES[z].name} — ${ZONES[z].sub}`)}
   if(!P.mv&&!busy()&&held.length){
     const d=held[held.length-1],[dx,dy]=DIRS[d];P.dir=d;
-    if(passable(P.x+dx,P.y+dy)){P.mv={fx:P.x,fy:P.y,t:0};P.x+=dx;P.y+=dy}
+    const nx=P.x+dx,ny=P.y+dy,why=blockedWhy(nx,ny);
+    if(!why){P.mv={fx:P.x,fy:P.y,t:0};P.x=nx;P.y=ny}
+    else if(performance.now()-bumpT>2500){
+      if(why==='gas'){bumpT=performance.now();toast('노란 기체가 자욱하다. 보호 장비 없이는 들어갈 수 없다.')}
+      else if(why==='ban'){bumpT=performance.now();toast(`아시디아 성문 경비가 막아선다 · 출입 금지 (${S.banUntil}일차부터 가능)`)}
+    }
   }
+  wander(dt);
   hud();
+}
+function wander(dt){
+  for(const n of npcs){
+    if(!n.wander||!npcShown(n))continue;
+    if(n.mv){n.mv.t+=dt*3;const k=Math.min(1,n.mv.t);n.px=(n.mv.fx+(n.x-n.mv.fx)*k)*T;n.py=(n.mv.fy+(n.y-n.mv.fy)*k)*T;n.step=(n.step||0)+dt*3;if(k>=1)n.mv=null;continue}
+    if(busy())continue;
+    n.wt=(n.wt??(1+Math.random()*2))-dt;
+    if(n.wt>0)continue;
+    n.wt=1.2+Math.random()*2.5;
+    const ds=Object.keys(DIRS),d=ds[rnd(4)],[dx,dy]=DIRS[d],nx=n.x+dx,ny=n.y+dy,[a,b,c,e]=n.wander;
+    n.dir=d;
+    if(nx<a||nx>c||ny<b||ny>e||!passable(nx,ny)||(nx===P.x&&ny===P.y))continue;
+    if(P.mv&&Math.abs(P.mv.fx-nx)+Math.abs(P.mv.fy-ny)===0)continue;
+    n.mv={fx:n.x,fy:n.y,t:0};n.x=nx;n.y=ny;
+  }
 }
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;update(dt);draw(now/1000);requestAnimationFrame(frame)}
 
+/* =========================================================
+   상호작용 · 입력
+   ========================================================= */
+function canTalk(x,y){
+  if(!inB(x,y))return false;
+  if(npcAt(x,y))return true;
+  if((map[y][x]==='w'||map[y][x]==='F')&&WACT[wb[y][x]])return true;
+  const o=objAt(x,y);return !!(o&&o.use);
+}
 function action(){
   if(S.modal||!S.role)return;
   if(S.talk){nextLine();return}
   if(P.mv)return;
   const [dx,dy]=DIRS[P.dir];
   if(interactAt(P.x+dx,P.y+dy))return;
-  for(const d in DIRS){const [ax,ay]=DIRS[d];if(interactAt(P.x+ax,P.y+ay)){P.dir=d;return}}
+  for(const d in DIRS){const [ax,ay]=DIRS[d];if(canTalk(P.x+ax,P.y+ay)){P.dir=d;interactAt(P.x+ax,P.y+ay);return}}
 }
 function interactAt(x,y){
+  if(!inB(x,y))return false;
   const n=npcAt(x,y);
-  if(n){n.dir=P.x<n.x?'left':P.x>n.x?'right':P.y<n.y?'up':'down';TALK[n.id]();return true}
-  if(map[y]?.[x]==='s'&&STREAM[x]){examine(STREAM[x]);return true}
-  const o=inObj(x,y);
-  if(o){USE[o.id](o);return true}
+  if(n){S.met[n.id]=1;if(!n.mv){n.dir=P.x<n.x?'left':P.x>n.x?'right':P.y<n.y?'up':'down'}TALK[n.id]?.(n);return true}
+  if((map[y][x]==='w'||map[y][x]==='F')&&WACT[wb[y][x]]){WACT[wb[y][x]](x,y);return true}
+  const o=objAt(x,y);
+  if(o&&o.use&&USE[o.use]){USE[o.use](o);return true}
   return false;
 }
 const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
 addEventListener('keydown',e=>{
   if(S.modal)return;
   const d=KEY[e.code];
+  if(S.talk&&S.talk.ask){
+    if(d){e.preventDefault();if(!e.repeat)moveChoice(d==='up'||d==='left'?-1:1);return}
+  }
   if(d){e.preventDefault();if(!held.includes(d))held.push(d);return}
   if(['Space','Enter','KeyE','KeyZ'].includes(e.code)){e.preventDefault();if(!e.repeat)action()}
   if(e.code==='KeyQ'&&!S.talk&&S.role)book();
@@ -489,165 +1437,494 @@ addEventListener('keyup',e=>{const d=KEY[e.code];if(d){const i=held.indexOf(d);i
 addEventListener('blur',()=>{held.length=0});
 document.querySelectorAll('[data-d]').forEach(b=>{
   const d=b.dataset.d,up=()=>{const i=held.indexOf(d);if(i>=0)held.splice(i,1)};
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture?.(e.pointerId);if(!held.includes(d))held.push(d)});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();if(S.talk&&S.talk.ask){moveChoice(d==='up'||d==='left'?-1:1);return}b.setPointerCapture?.(e.pointerId);if(!held.includes(d))held.push(d)});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,up));
 });
 $('btnA').addEventListener('pointerdown',e=>{e.preventDefault();action()});
-$('talk').addEventListener('click',()=>{if(S.talk)nextLine()});
+$('talk').addEventListener('click',e=>{if(S.talk&&!S.talk.ask&&!e.target.closest('button'))nextLine()});
 $('book').addEventListener('click',()=>{if(!S.talk&&S.role)book()});
 
-/* ---------- 대화 ---------- */
-function say(lines,cb){S.talk={lines,i:0,cb};showLine()}
-function showLine(){const [w,t]=S.talk.lines[S.talk.i];$('who').textContent=w;$('who').hidden=!w;$('line').textContent=t;$('talk').hidden=false}
+/* =========================================================
+   대화 (초상화 · 선택지)
+   ========================================================= */
+const fc=$('face').getContext('2d');
+function whoOf(w){
+  if(w==='me')return {name:ROLES[S.role].name,look:S.role};
+  if(!w)return {name:'',look:null};
+  const n=NPCI[w];return n?{name:n.name,look:n.look}:{name:w,look:null};
+}
+function say(lines,cb){S.talk={lines,i:0,cb};held.length=0;showLine()}
+function showLine(){
+  const L=S.talk.lines[S.talk.i],[w,t,ask]=L,info=whoOf(w);
+  $('who').textContent=info.name;$('who').hidden=!info.name;$('line').textContent=t;
+  $('talk').classList.toggle('nf',!info.look);
+  if(info.look){fc.clearRect(0,0,16,16);fc.imageSmoothingEnabled=false;fc.drawImage(sheet(info.look),0,0,16,15,0,1,16,15)}
+  const ch=$('choices');ch.innerHTML='';S.talk.ask=ask||null;S.talk.sel=0;
+  if(ask){ask.forEach(([lab],i)=>{const b=document.createElement('button');b.textContent=lab;b.className=i?'':'sel';b.onclick=ev=>{ev.stopPropagation();pick(i)};ch.appendChild(b)})}
+  $('more').hidden=!!ask;$('talk').hidden=false;
+}
+function moveChoice(dv){const a=S.talk.ask;S.talk.sel=(S.talk.sel+dv+a.length)%a.length;[...$('choices').children].forEach((b,i)=>b.classList.toggle('sel',i===S.talk.sel))}
+function pick(i){const f=S.talk.ask[i][1];S.talk=null;$('talk').hidden=true;f&&f()}
 function nextLine(){
+  if(S.talk.ask){pick(S.talk.sel);return}
   S.talk.i++;
   if(S.talk.i>=S.talk.lines.length){const cb=S.talk.cb;S.talk=null;$('talk').hidden=true;cb&&cb()}
   else showLine();
 }
-function solved(k){S.q[k]=2;S.I=Math.trunc(S.I/2)||0;toast(`대륙 균형이 회복되고 있다 · ${balText()}`)}
 
-const TALK={
-  nova(){say([['시민 노바','탑이 멈춘 뒤로 대륙의 H⁺와 OH⁻ 균형이 점점 더 크게 흔들려요. 시간이 갈수록 되돌리기 어려워질 거예요.'],
-    ['시민 노바','밤이 되면 광장에 이상한 상인이 나타난대요. 돈 대신 정보를 받는다나?'],['시민 노바','여관에서 쉬면 밤이나 다음 날 아침까지 시간을 보낼 수 있어요.']])},
-  merchant(){
-    const n=dexCount();
-    if(!S.key){
-      if(n>=4)say([['밤의 상인','흐흐, 이만큼 정보를 가져왔으면 값으로 충분하지.'],['밤의 상인','균형의 탑 중화 구역 카드키다. 잃어버리지 말라고.']],()=>{S.key=true;toast('균형의 탑 카드키를 얻었다')});
-      else say([['밤의 상인','난 돈은 안 받아. 정보를 가져와.'],['밤의 상인',`물질의 액성 정보 4개를 알려 주면 카드키를 주지. 지금 네 도감엔 ${n}개뿐이군.`]]);
-    }else if(S.mday!==S.day){S.mday=S.day;S.inv.btb+=1;S.inv.lit+=1;say([['밤의 상인','오늘 밤 들려준 정보값이다. BTB 용액과 리트머스 종이를 하나씩 주지.']])}
-    else say([['밤의 상인','오늘은 더 줄 게 없어. 내일 밤에 와.']]);
-  },
-  iris(){
-    const q=S.q.chroma,found=['streamA','streamB','streamC'].filter(k=>S.dex[k]).length;
-    if(q===0){
-      const lines=[['지시약 마스터 이리스','크로마는 지시약만 있어야 하는 왕국인데, 산성과 염기성 물질이 스며들어 하천 색이 제멋대로 변하고 있어.'],
-        ['지시약 마스터 이리스','색이 변했다는 것만으로는 어느 쪽으로 오염됐는지 확신할 수 없어. 시냇물 세 곳의 액성을 지시약으로 확인해서 도감에 기록해 줘.']];
-      if(S.role!=='app')lines.push(['지시약 마스터 이리스','자, BTB 용액 3개를 빌려줄게.']);
-      say(lines,()=>{S.q.chroma=1;if(S.role!=='app'){S.inv.btb+=3;toast('BTB 용액 3개를 받았다')}});
-    }else if(q===1&&found<3)say([['지시약 마스터 이리스',`시냇물 ${found}/3곳 확인했구나. 다리 근처에서 시냇물을 조사해 봐.`]]);
-    else if(q===1)say([['지시약 마스터 이리스','붉은 물은 산성, 청록 물은 염기성, 보랏빛은 중성이었구나! 이제 어디를 중화해야 할지 알겠어.'],
-      ['지시약 마스터 이리스',S.role==='app'?'역시 내 견습공이야. 정원 관리는 앞으로도 부탁해.':'보답으로 지시약 정원의 위치를 알려 줄게. 북쪽 꽃밭이야. 하루에 한 번 지시약을 받아 가.']],
-      ()=>{S.garden=true;solved('chroma')});
-    else say([['지시약 마스터 이리스','하천이 다시 보랏빛으로 돌아왔어. 정원에서 매일 지시약을 받아 가.']]);
-  },
-  serca(){
-    if(S.q.acidia===2)return say([['호수지기 세르카','이게 우리 호수의 원래 색이야. 모든 물이 중성일 필요는 없어.']]);
-    say([['호수지기 세르카','아시디아 호수는 원래 산성이야. 이곳 생물들은 그 물에 맞춰 살아왔지.'],
-      ['호수지기 세르카','그런데 알칼리아의 염기성 폐수가 흘러들어 호수가 염기성으로 변했어. 원래 산성으로 되돌려 줘.']],()=>{S.q.acidia=1;mix(MIXES.acidia())});
-  },
-  albe(){
-    if(S.q.alkaria===2)return say([['온천지기 알베','온천이 원래대로 미끈한 염기성이 됐어. 알칼리아다운 물이지.']]);
-    say([['온천지기 알베','알칼리아 온천은 원래 염기성이야. 그 덕에 광물 산업이 돌아가지.'],
-      ['온천지기 알베','그런데 아시디아의 산성 물질이 스며들어 온천이 산성으로 변했어. 원래 염기성으로 되돌려 줘.']],()=>{S.q.alkaria=1;mix(MIXES.alkaria())});
-  },
-  heron(){
-    if(S.q.thermion===2)return say([['발전소장 헤론','발전소가 다시 돌아간다! 중화열 덕분에 테르미온에 불이 켜졌어.']]);
-    const lines=[['발전소장 헤론','우리 발전소는 중화 반응에서 나오는 열로 돌아가. 그런데 H⁺와 OH⁻의 비율이 1 : 1로 맞지 않아서 멈춰 버렸지.']];
-    if(S.role==='eng')lines.unshift(['발전소장 헤론','자네 왔군! 일자리를 되찾고 싶으면 이번 일을 도와줘.']);
-    lines.push(['발전소장 헤론','반응 탱크에 염기를 넣어서 정확히 중화점을 맞춰 줘. 온도계를 잘 봐.']);
-    say(lines,()=>{S.q.thermion=1;mix(MIXES.thermion())});
-  }
-};
-const USE={
-  sub(o){examine(o.sid)},
-  inn(){rest()},
-  mhouse(){say([['','지시약 병이 빼곡한 집. 마스터 이리스는 집 앞에 나와 있다.']])},
-  garden(){
-    if(!S.garden)return say([['','울타리가 잠겨 있다. 지시약 마스터의 허락이 있어야 들어갈 수 있다.']]);
-    if(S.gday===S.day)return say([['','오늘 몫의 지시약은 이미 받았다. 내일 다시 오자.']]);
-    S.gday=S.day;S.inv.btb++;S.inv.phe++;S.inv.lit++;say([['','지시약 정원에서 BTB 용액, 페놀프탈레인 용액, 리트머스 종이를 하나씩 얻었다.']]);
-  },
-  plant(){say([['',S.q.thermion===2?'발전소가 힘차게 돌아가고 있다.':'멈춘 발전소. 경고등만 깜박인다. 발전소장 헤론이 앞에 서 있다.']])},
-  tower(){
-    if(!S.key)return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.']]);
-    if(S.q.tower===2)return say([['','대륙 균형 장치가 조용히 돌아가고 있다.']]);
-    const done=QS.filter(k=>S.q[k]===2).length;
-    if(done<4)return say([['','카드키로 문을 열었다. 대륙 균형 장치가 보인다.'],['',`하지만 네 왕국의 문제가 남아 있어 장치가 작동하지 않는다. (해결 ${done}/4)`]]);
-    if(S.I===0){S.q.tower=2;return say([['','장치가 보여 주는 대륙의 H⁺와 OH⁻가 이미 1 : 1이다!']],ending)}
-    say([['','카드키로 문을 열었다. 네 왕국이 안정되자 대륙 균형 장치가 깨어났다.'],['',`지금 대륙은 ${balText()} 상태다. 시간이 지날수록 차이가 커진다. 지금 맞추자!`]],()=>mix(MIXES.tower()));
-  }
-};
+/* =========================================================
+   상태 표시줄
+   ========================================================= */
+let hudKey='';
+function hud(){
+  const z=ZONES[S.zone]?.name||'길';
+  const where=`${z} · ${S.day}일차 ${hhmm()} ${isNight()?'밤':'낮'}`;
+  const key=where+S.I+JSON.stringify(S.inv)+S.key+S.handle+S.gear+S.stones+S.antacid+S.shards.length+dexCount()+S.notes.length+S.sold.length+JSON.stringify(S.q)+JSON.stringify(S.rv)+S.trust;
+  if(key===hudKey)return;hudKey=key;
+  $('where').textContent=where;
+  const f=$('gfill'),w=Math.min(50,Math.abs(S.I)/24*50*2.2);
+  f.style.background=balCol();f.style.width=w+'%';f.style.left=S.I>0?(50-w)+'%':'50%';
+  $('gtext').textContent=balText();
+  const items=[[S.key,'카드키'],[S.handle,'밸브 핸들'],[S.gear,'보호 장비'],[S.stones,'석영·화강암'],[S.antacid,'제산제']].filter(a=>a[0]).map(a=>`<span>${a[1]}</span>`).join('');
+  $('inv').innerHTML=INDS.map(k=>`<span class="${S.inv[k]?'':'off'}"><i style="background:${INDC[k]}"></i>${ISH[k]} ${S.inv[k]}</span>`).join('')+items+
+    `<span class="sh">균형의 파편 ${S.shards.length}/5</span><span>도감 ${dexCount()}/${NSUB}</span><span>쪽지 ${S.notes.length-S.sold.length}</span>`;
+  $('hint').innerHTML='<b>다음 목표</b> · '+nextGoal();
+}
 
-/* ---------- 모달 ---------- */
+/* =========================================================
+   공통 도우미
+   ========================================================= */
 const LBL={h:'H⁺',oh:'OH⁻',cl:'Cl⁻',na:'Na⁺',ca:'Ca²⁺',w:'H₂O'};
 const ions=a=>a.map(k=>`<span class="ion ${k}">${LBL[k]}</span>`).join('');
 const badge=p=>`<span class="ph ${p}">${PH[p]}</span>`;
-function openModal(html,exit=true){
+function openModal(html,exit=true,cls=''){
   S.modal=true;held.length=0;
-  $('panel').innerHTML=(exit?'<button class="x" id="x">나가기</button>':'')+html;
+  $('panel').className=cls;$('panel').innerHTML=(exit?'<button class="x" id="x">나가기</button>':'')+html;
   $('modal').hidden=false;$('panel').scrollTop=0;$('panel').focus({preventScroll:true});
   if(exit)$('x').onclick=closeModal;
 }
-function closeModal(){S.modal=false;$('modal').hidden=true;$('panel').innerHTML='';hudKey=''}
+function closeModal(){S.modal=false;$('modal').hidden=true;$('panel').innerHTML='';$('panel').className='';hudKey=''}
+const later=f=>setTimeout(f,2900);
+function addNote(id,quiet){
+  if(S.notes.includes(id))return;S.notes.push(id);
+  if(quiet)return;
+  const inf=noteInfo(id);
+  toast(inf.src==='소문'?'소문 쪽지를 얻었다 · 사실인지는 직접 확인해 보자':'정보 쪽지를 얻었다 · 밤의 상인에게 팔 수 있다');
+}
+function register(sid){
+  if(S.dex[sid])return;S.dex[sid]=1;addNote('d_'+sid,true);
+  const n=dexCount();
+  if(n>=4&&S.miles<1){S.miles=1;later(()=>toast('도감 4개 달성 · 이제 등록한 물질 위에 액성 색이 표시된다'))}
+  if(n>=8&&S.miles<2){S.miles=2;later(()=>toast('도감 8개 달성 · 근처의 미등록 물질에 ? 표시가 뜬다'))}
+}
+function letterCheck(){if(S.q.a2===0){S.q.a2=1;S.letterPending=true}}
+function grantShard(k){
+  if(!S.shards.includes(k))S.shards.push(k);
+  S.I=Math.trunc(S.I/2)||0;
+  toast(`균형의 파편(${SHARDS[k]})을 얻었다 · ${balText()}`);
+  if(k!=='a')letterCheck();
+}
+function pendingCheck(){if(S.letterPending&&!busy()){S.letterPending=false;showLetter()}}
+function showLetter(){
+  openModal(`<h2>아시디아 왕의 편지</h2>
+  <p>“그대가 요즘 세계의 균형을 복원한다고 들었네. 우리 왕국도 도와줄 수 있겠는가?”</p>
+  <p>“아시디아의 석영 성벽이 하루가 다르게 무너지고 있다네. 궁전으로 찾아와 주게.”</p>
+  <p class="cap">— 아시디아 왕 카르난</p>`,true,'letter');
+}
+function expel(){Object.assign(P,{x:25,y:29,px:25*T,py:29*T,mv:null,dir:'right'});S.zone='n'}
 
-function rest(){
-  openModal(`<h2>여관</h2><p>지금은 ${S.day}일차 ${hhmm()}. 얼마나 쉴까?</p><p class="cap">쉬는 동안에도 대륙의 균형은 계속 흔들린다.</p>
-  <div class="ctrl"><button id="toNight" class="main">밤까지 쉬기 (20:00)</button><button id="toMorning">다음 날 아침까지 (06:00)</button></div>`);
-  $('toNight').disabled=isNight();
-  $('toNight').onclick=()=>{advance(20*60-S.min);closeModal();toast('밤이 되었다')};
-  $('toMorning').onclick=()=>{advance((S.min<6*60?6*60-S.min:1440-S.min+6*60));closeModal()};
+/* =========================================================
+   인물 대화
+   ========================================================= */
+const TALK={
+  nova(){say([['nova','탑이 멈춘 뒤로 대륙의 H⁺와 OH⁻ 균형이 점점 더 크게 흔들려요. 시간이 갈수록 되돌리기 어려워질 거예요.'],
+    ['nova','다섯 왕국의 문제를 풀면 균형의 파편을 하나씩 얻는대요. 파편 다섯 개와 카드키가 있어야 탑의 장치가 다시 움직이죠.'],
+    ['nova','밤이 되면 광장 서남쪽 시장에 이상한 상인이 나타나요. 돈 대신 정보 쪽지를 받는다나? 여관에서 쉬면 밤까지 시간을 보낼 수 있어요.'],
+    ['nova','아, 이건 들은 얘긴데… 산과 염기를 같은 부피만큼 섞으면 언제나 중성이 된대요.']],()=>addNote('r_vol'))},
+  merchant(){say([['merchant',S.key?'또 왔군. 쪽지를 팔면 지시약으로 값을 치러 주지.':'흐흐, 난 돈은 안 받아. 네가 보고 들은 정보를 팔아. 정확할수록 값을 쳐 주지. 틀린 정보를 팔면 신뢰를 잃을 거야.']],trade)},
+  rosa(){S.rosa=true;say([['rosa','이 강이 마른 건 전부 푸른 연합 탓이야! 알칼리아 편을 드는 놈들이 염기를 너무 많이 흘려보냈거든.'],
+    ['rosa','산이야말로 뉴트랄리스를 세운 힘이야. 우리 아시디아 수로만 열면 강은 다시 흐를 거라고.']],nStep)},
+  ceru(){S.ceru=true;say([['ceru','붉은 연합 말은 믿지 마. 아시디아의 산이 강을 망친 거야.'],
+    ['ceru','염기만 충분히 흘려보내면 강은 살아나. 우리 알칼리아 수로만 열면 돼.']],nStep)},
+  orten(){
+    if(S.q.n>=3)return say([['orten','강이 다시 흐르니 마음이 놓여. 산과 염기, 어느 한쪽만으로는 이 강이 생기지 않아.']]);
+    if(S.q.n<2)return say([['orten','이 합류 수문에서 아시디아의 산성 수로와 알칼리아의 염기성 수로가 만나. 둘이 중화되어 생긴 소금물이 뉴트랄리스 강이지.'],
+      ['orten','그런데 다리 위의 두 연합이 서로 자기 수로만 열겠다고 싸우는 통에 수문이 잠겨 버렸어. 두 단장의 이야기부터 들어 봐.']]);
+    say([['orten','두 단장 모두 자기 쪽만 열면 된다고 했다고? 한쪽만 열면 강물이 산성이나 염기성으로 치우쳐 버려.'],
+      ['orten','아시디아 수로는 한 번 열 때마다 H⁺ 2개, 알칼리아 수로는 OH⁻ 3개가 들어와. 강이 되살아나려면 물이 6개 이상 생기면서 중성이어야 해.']],()=>mix(MIXES.sluice()));
+  },
+  marco(){
+    if(S.q.s1>=2)return say([['marco','속이 편해졌어! 제산제가 위산을 중화해 준 덕분이야.']]);
+    if(S.q.s1===0){S.q.s1=1;return say([['marco','아이고 속이야… 위산이 너무 많이 나와서 속이 쓰려.'],['marco','알칼리아 약국에 가면 제산제가 있을 거야. 하나만 구해 줄래?']])}
+    if(!S.antacid)return say([['marco','알칼리아 약국의 약사 소다에게 제산제를 부탁해 줘.']]);
+    say([['marco','제산제를 구해 왔구나! 그런데 이게 왜 속쓰림에 듣는 걸까?',[
+      ['제산제는 염기성이라 위산의 산을 중화한다',()=>{S.q.s1=2;S.antacid=false;S.inv.btb++;S.inv.mo++;say([['marco','맞아! 위산의 H⁺가 제산제의 염기와 반응해 줄어드니까 속이 편해지는 거야. 고마워, 이거 받아.'],['','BTB 용액과 메틸 오렌지 용액을 하나씩 받았다.']])}],
+      ['제산제는 산성이라 위산을 더 강하게 만든다',()=>say([['marco','음? 그러면 속이 더 쓰려야 하잖아. 다시 생각해 봐.']])],
+      ['배를 따뜻하게 해 줘서',()=>say([['marco','그건 아닌 것 같은데… 다시 생각해 봐.']])]]]]);
+  },
+  terra(){
+    if(S.q.s2>=2)return say([['terra','작물이 쑥쑥 자라! 산성 흙을 석회가 중화해 줬어.']]);
+    say([['terra','밭 흙이 너무 산성이라 작물이 자라질 않아. 창고에 석회 가루랑 식초가 있는데…'],['terra','어느 쪽을 뿌려야 할까?',[
+      ['석회 가루를 뿌린다',()=>{S.q.s2=2;S.inv.lit+=2;say([['terra','석회는 염기성이라 산성 흙을 중화해 줘. 고마워! 리트머스 종이 두 장 줄게.']])}],
+      ['식초를 뿌린다',()=>{worsen(1,'밭이 더 산성이 됐다');say([['terra','으악, 식초는 산성이잖아! 흙이 더 산성이 됐어.']])}]]]]);
+  },
+  gossipN(){say([['gossipN','동쪽 구역은 테르미온 발전소가 멈춘 뒤로 밤마다 깜깜해요.'],['gossipN','참, 그거 알아요? 페놀프탈레인 용액이 무색이면 무조건 산성이래요.']],()=>addNote('r_phe'))},
+  elder(){
+    const q=S.q.a1;
+    if(q>=3)return say([['elder','호수가 다시 청록빛이 됐어. 원래의 산성 호수로 돌아온 거야. 고맙네.']]);
+    if(q===0){S.q.a1=1;return say([['elder','어서 오게. 아시디아 호수는 원래 산성이라 맑은 청록빛인데, 요즘 물이 뿌옇고 흰 앙금이 떠다니네.'],
+      ['elder','호수에 BTB 용액을 떨어뜨려 보게. 원래대로라면 노란색이 나와야 하네.']],()=>{if(S.role!=='eng'&&S.inv.btb<2){S.inv.btb+=2;toast('BTB 용액 2개를 받았다')}})}
+    if(q===1)return say([['elder','호수에 지시약을 떨어뜨려 봤나? 물가에 서서 호수를 조사해 보게.']]);
+    say([['elder','뿌연 물줄기가 호수 동쪽에서 흘러든다네. 거슬러 올라가 보게. 동쪽 절벽 뒤쪽 같던데, 성 동문 쪽으로 돌아가야 할 걸세.']]);
+  },
+  king(){
+    const q=S.q.a2;
+    if(q>=4)return say([['king','성벽이 다시 빛나는구나. 산성 땅에서는 산에 강한 돌로 지어야 한다는 걸 잊지 않겠네.']]);
+    if(q===0)return say([['king','짐은 아시디아의 왕 카르난이다. 요즘 석영 성벽이 하루가 다르게 무너지고 있어 걱정이로다.'],['me','(아직은 나를 믿지 못하는 눈치다. 다른 곳의 문제를 해결해 이름이 알려지면 부탁할지도 모른다.)']]);
+    if(q<=2){S.q.a2=2;return say([['king','오, 편지를 받고 와 주었군! 보다시피 성벽이 무너지고 있네.'],
+      ['king','성벽을 고치려면 남쪽 화강암 산악 지대에서 성벽에 쓰인 재료를 구해 와야 하네. 광산 입구의 산 지킴이 그라니트를 찾아가게.']])}
+    S.q.a2=4;S.stones=false;S.inv.btb++;S.inv.phe++;S.inv.mo++;S.inv.lit++;addNote('o_king',true);
+    say([['king','석영과 화강암이로군! 산에 잘 녹지 않는 돌이지. 곧 성벽을 고치겠네.'],
+      ['','석공들이 달려와 무너진 성벽을 석영과 화강암으로 메웠다. 궁전의 탑도 다시 세워졌다.'],
+      ['king','고맙네. 지시약 세트와 정보 쪽지, 그리고 아시디아의 균형의 파편을 받게.']],()=>grantShard('a'));
+  },
+  keeper(){
+    if(S.q.a2>=3)return say([['keeper','성벽 재료는 잘 전해 줬나? 산이 지켜보고 있소.']]);
+    if(S.q.a2<2)return say([['keeper','여긴 아시디아의 화강암 산악 지대요. 석영과 화강암이 나지. 볼일 없으면 돌아가시오.']]);
+    if(S.keeperDay===S.day)return say([['keeper','오늘은 더 할 말 없소. 내일 다시 오시오.']]);
+    say([['keeper','무엇이 필요해서 오셨소? 설마… 알칼리아에서 온 건 아니겠지?',[
+      ['예',()=>{S.banUntil=S.day+5;say([['keeper','알칼리아에서 온 간첩이구나! 당장 아시디아에서 나가시오!'],['','성문 밖으로 쫓겨났다. 5일 동안 아시디아에 들어갈 수 없다.']],expel)}],
+      ['아니요',()=>say([['keeper','그럼 무엇이 필요해서 오셨소? 내가 찾아 드리지.',[
+        ['석영',()=>stonesOK('석영')],['화강암',()=>stonesOK('화강암')],
+        ['대리석',()=>{S.keeperDay=S.day;worsen(2,'퀘스트 실패 · 대륙 균형 악화');say([['keeper','아닛, 대리석은 탄산 칼슘으로 된 돌이오! 산에 닿으면 거품(이산화 탄소)을 내며 녹아 버리지. 산성인 우리 왕국 성벽에 쓰라고? 썩 꺼지시오!'],['','지킴이가 등을 돌렸다. 내일 다시 찾아가 보자.']])}]]]])]]]]);
+  },
+  guard(){say([['guard','아시디아에 온 걸 환영하오. 우리 땅의 물은 원래 산성이오. 그래서 산에 강한 석영으로 성을 쌓았지.']])},
+  gossipA(){say([['gossipA','향신료 사세요! 아시디아 레몬과 식초로 절인 향신료랍니다.'],['gossipA','그나저나 BTB 용액은 산성에서 파란색이 된다면서요?']],()=>addNote('r_btb'))},
+  albe(){
+    const q=S.q.k;
+    if(q>=3)return say([['albe','운하가 원래의 염기성으로 돌아오고 노란 안개도 걷혔어. 대리석 탑의 얼룩도 곧 닦아 낼 거야.']]);
+    if(q===0){S.q.k=1;return say([['albe','알칼리아 운하에는 원래 표백제(락스)가 섞인 염기성 물이 흘러. 우리 산업을 떠받치는 물이지.'],
+      ['albe','그런데 서쪽에서 산성 폐수가 흘러들었어. 락스에 산이 섞이면 유독한 염소 기체가 생겨. 저 노란 안개가 그거야.'],
+      ['albe','대리석 탑도 산에 닿아 얼룩지고 패이고 있어. 대리석은 탄산 칼슘이라 산에 약하거든.'],
+      ['albe','보호 장비 없이는 들어가면 안 돼. 서쪽 방독면 보급소의 미라에게 장비를 받아. 그다음 안개 속 유입관을 막고 운하를 원래의 염기성으로 되돌려 줘.']],()=>addNote('o_gas'))}
+    say([['albe',S.gear?'장비를 갖췄군. 운하 남쪽, 노란 안개 속에 산성 폐수 유입관이 있어.':'보호 장비부터 받아 와. 서쪽 방독면 보급소야.']]);
+  },
+  mira(){
+    if(S.gear)return say([['mira','장비는 꼭 착용하고 다녀. 집에서도 락스와 산성 세제는 절대 섞지 말고!']]);
+    say([['mira','방독면 보급소야. 장비를 주기 전에 확인할게. 락스(염기성 표백제)에 산성 세제를 섞으면 어떻게 될까?',[
+      ['더 깨끗하게 청소된다',()=>say([['mira','위험한 생각이야! 다시 생각해 봐.']])],
+      ['유독한 기체가 생길 수 있어 위험하다',()=>{S.gear=true;if(S.q.k<1)S.q.k=1;say([['mira','정답. 그래서 절대 섞으면 안 돼. 보안경, 장갑, 방호 앞치마, 방독면이야.'],['','보호 장비를 받았다. 이제 노란 안개 구역에 들어갈 수 있다.']])}],
+      ['아무 일도 일어나지 않는다',()=>say([['mira','아니야. 위험한 기체가 생길 수 있어. 다시 생각해 봐.']])]]]]);
+  },
+  pharm(){
+    if(S.q.s1===1&&!S.antacid){S.antacid=true;return say([['pharm','마르코 씨 속쓰림 약이요? 여기 제산제예요. 위산을 중화하는 약이죠.'],['','제산제를 받았다.']])}
+    say([['pharm','약국이에요. 제산제는 위산을 중화해서 속쓰림을 줄여 줘요. 바깥 진열대의 제산제 병도 조사해 보세요.']]);
+  },
+  gossipK(){say([['gossipK','기술 허브의 센서로 운하의 액성을 재고 있어요. 요즘 수치가 엉망이에요.'],['gossipK','연구원들 사이에선 이런 말이 돌아요. 중화 반응이 끝나도 Na⁺나 Cl⁻ 같은 이온은 물속에 그대로 남는대요.']],()=>addNote('r_ion'))},
+  iris(){
+    if(S.q.m===0){S.q.m=1;return say([['iris',S.role==='app'?'왔구나, 내 견습공. 큰일이 났어.':'어서 오렴. 나는 지시약 마스터 이리스란다.'],
+      ['iris','창고가 엉망이 돼서 지시약 병 세 개의 라벨이 떨어져 버렸어. BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액이야.'],
+      ['iris','산성, 중성, 염기성 용액에 하나씩 떨어뜨려 보고 어떤 병인지 맞혀 주겠니?']],bottles)}
+    if(S.q.m===1)return say([['iris','라벨 없는 병 세 개를 구분해 줘.']],bottles);
+    if(S.q.c===0){S.q.c=1;return say([['iris','이제 진짜 문제를 말해 줄게. 크로마의 물줄기는 그 자체가 지시약이야. BTB 시냇물, 페놀프탈레인 강, 그리고 숲 북쪽에 숨은 메틸 오렌지 폭포.'],
+      ['iris','그런데 산성과 염기성 물질이 스며들어 색이 제멋대로야. 색을 읽으면 무엇이 섞여 들었는지 알 수 있어.'],
+      ['iris','세 물줄기를 찾아가 색을 읽고 알맞은 방법으로 되돌려 줘. 폭포는 숲 북쪽, 버섯 마을 서쪽의 나무 사이 좁은 틈으로 가야 해.']])}
+    const n=Object.values(S.rv).filter(Boolean).length;
+    if(S.q.c===1&&n<3)return say([['iris',`물줄기 ${n}/3곳을 되돌렸구나. 남은 곳도 부탁해.`]]);
+    if(S.q.c===1){S.q.c=2;return say([['iris','폭포는 노란색, 시냇물은 초록색, 강은 무색으로 돌아왔어! 리트머스 나무에도 종이 잎이 다시 달렸단다.'],['iris','크로마의 균형의 파편이야. 받아 주렴.']],()=>grantShard('c'))}
+    say([['iris','정원에서 매일 지시약을 받아 가렴. 색은 거짓말을 하지 않는단다.']]);
+  },
+  cook(){
+    if(S.q.s3>=2)return say([['cook','양배추즙 실험 재밌었지? 남은 즙은 지시약으로 써!']]);
+    say([['cook','나는 버섯 마을 요리사 포포! 붉은 양배추즙으로 재료의 액성을 맞히는 실험을 하고 있어.'],['cook','양배추즙은 산성에서 붉은색, 중성에서 보라색, 염기성에서 초록색 쪽으로 변해. 같이 해 볼래?']],cabbage);
+  },
+  gossipC(){say([['gossipC','숲의 물줄기 색이 이상해서 꽃들이 시무룩해.'],['gossipC','있잖아, 메틸 오렌지는 염기성에서만 노란색이래!']],()=>addNote('r_mo'))},
+  heron(){
+    if(S.q.t>=2)return say([['heron','반응로가 다시 돈다! 기차도 달리고 가스등도 켜졌어.'],['heron','다만 중화열은 산과 염기가 반응하는 동안에만 나와. 반응 물질을 계속 채워 줘야 하지. 무한한 에너지는 없어.']]);
+    if(S.q.t===0){S.q.t=1;const L=[];if(S.role==='eng')L.push(['heron','자네 왔군! 일자리를 되찾고 싶으면 이번 일을 도와주게.']);
+      L.push(['heron','우리 반응로는 중화 반응에서 나오는 열로 증기를 만들어 도시를 움직여. 그런데 H⁺와 OH⁻가 1 : 1로 맞지 않아 멈춰 버렸지.']);
+      L.push(['heron','반응로를 다시 돌리려면 밸브 핸들이 필요해.'+(S.handle?' 자네가 가지고 있군!':' 서쪽 벽돌 공장 앞 공구함에 예비 핸들이 있을 거야.')]);
+      return say(L,()=>addNote('o_plant'))}
+    if(!S.handle)return say([['heron','밸브 핸들은 서쪽 벽돌 공장 앞 공구함에 있어.']]);
+    say([['heron','핸들을 끼웠다! 반응 탱크에 염기를 넣어 정확히 중화점을 맞춰 줘. 온도계를 잘 봐. 완전히 중화될 때 온도가 가장 높아.']],()=>mix(MIXES.thermion()));
+  },
+  gossipT(){say([['gossipT','기차가 멈추니 부품 나를 일이 없어 심심해.'],['gossipT','들은 얘긴데, 중화 반응이 일어나면 열이 나온대. 반응로가 그 열로 돌아간다지.']],()=>addNote('r_heat'))},
+  clockk(){say([['clockk',`지금은 ${S.day}일차 ${hhmm()}. 이 시계는 한 번도 틀린 적이 없지.`],['clockk','대륙의 균형은 6시간마다 흔들려. 날이 갈수록 더 크게 흔들리니 서두르게.']])},
+  boss(){finale()}
+};
+function nStep(){if(S.q.n<2){S.q.n=S.rosa&&S.ceru?2:1;if(S.q.n===2)say([['me','두 사람 모두 자기 쪽 수로만 열면 된다고 한다. 서쪽 성 밖의 합류 수문지기에게 가 보자.']])}}
+function stonesOK(m){S.q.a2=3;S.stones=true;say([['keeper',`${m}이라… 산성 땅을 잘 아는군. 석영과 화강암은 산에 잘 녹지 않지.`],['keeper','여기 석영과 화강암이오. 이걸 들고 가서 꼭 우릴 도와주시오.'],['','석영과 화강암을 얻었다. 아시디아 왕에게 가져가자.']])}
+
+/* =========================================================
+   사물 · 물가
+   ========================================================= */
+const FLAVOR={n:['창가에 파란 덧창이 달린 하얀 집. 안에서 저녁 준비하는 냄새가 난다.','문패에 저울 문양이 새겨져 있다.'],a:['석영 블록으로 지은 집. 햇빛을 받아 은은하게 빛난다.','벽에 레몬과 향신료가 걸려 있다.'],
+  k:['반짝이는 대리석 건물. 서쪽 벽면에 얼룩이 번져 있다.','유리창 너머로 연구 장비가 보인다.'],c:['커다란 버섯 모양 집. 갓에서 은은한 향이 난다.'],t:['벽돌 연립 주택. 굴뚝이 줄지어 서 있다.','문 앞에 석탄 자루가 쌓여 있다.']};
+const USE={
+  sub(o){examine(o.sid)},
+  inn(){rest()},
+  house(o){const z=zg[o.y][o.x]||'n',f=FLAVOR[z]||FLAVOR.n;let t=f[(o.x+o.y)%f.length];if(o.east&&S.q.t<2&&isNight())t='불이 꺼진 집. 테르미온 발전소가 멈춘 뒤로 동쪽 구역은 전기가 끊겼다.';if(z==='k'&&S.q.k>=3)t='반짝이는 대리석 건물. 얼룩을 닦아 내는 작업이 한창이다.';say([['',t]])},
+  stall(o){say([['',o.k==='astall'?'레몬, 식초에 절인 채소, 붉은 향신료가 놓인 노점.':'과일과 탄산음료가 쌓인 노점.']])},
+  tower(){
+    if(!S.key)return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.'],['','(카드키는 밤의 상인에게서 얻을 수 있다고 한다.)']]);
+    if(S.q.tower>=2)return say([['','대륙 균형 장치가 조용히 돌아가고 있다.']]);
+    if(S.shards.length<5)return say([['','카드키로 문을 열었다. 대륙 균형 장치에 파편 홈이 다섯 개 있다.'],['',`채워진 홈: ${S.shards.length}/5 · 다섯 왕국의 균형의 파편을 모두 모아야 장치가 작동한다.`]]);
+    finale();
+  },
+  seal(){
+    if(S.q.co>=2)return say([['','지하 수로 문이 열려 있다. 맑은 물소리가 들린다.']]);
+    if(!S.key)return say([['','봉인된 지하 수로 문. 카드키 판독기가 있다.'],['','(카드키, 지시약, 물질의 액성 지식이 모두 필요한 협동 퀘스트다.)']]);
+    coop();
+  },
+  sluice(){TALK.orten()},
+  palace(){say([['',S.q.a2>=4?'다시 세워진 석영 궁전. 금빛 양파 돔이 눈부시다.':'석영 궁전. 성벽과 탑 곳곳에 금이 가 있다. 왕은 궁전 앞에 나와 있다.']])},
+  mine(){say([['','화강암 광산 입구. 어둠 속에서 석영 결정이 반짝인다.']])},
+  apipe(){
+    if(S.q.a1>=3)return say([['','잠가 둔 유입관. 더는 아무것도 흘러나오지 않는다.']]);
+    if(S.q.a1<1)return say([['','바위 틈에 녹슨 관이 숨겨져 있다. 뿌연 물이 흘러나온다.']]);
+    say([['','바위 틈에 숨겨진 관에서 뿌옇고 미끈거리는 염기성 폐수가 흘러나오고 있다!'],['','밸브를 돌려 유입관을 잠갔다. 이제 남은 산으로 호수를 원래의 산성으로 되돌려야 한다.']],()=>{addNote('o_pipe');mix(MIXES.acidia())});
+  },
+  hub(){say([['','기술 허브의 센서판이 대륙의 균형을 보여 준다.'],['',`센서 값: ${balText()}. pH나 이온 수 같은 측정값이 전기 신호로 바뀌어 화면에 표시된다.`]])},
+  depot(){TALK.mira()},
+  kpipe(){
+    if(S.q.k>=3)return say([['','잠가 둔 유입관.']]);
+    say([['','산성 폐수가 운하로 흘러들고 있다. 노란 기체가 피어오른다.'],['','밸브를 잠갔다. 이제 운하를 원래의 염기성으로 되돌리자.']],()=>{if(S.q.k<1)S.q.k=1;mix(MIXES.alkaria())});
+  },
+  mhouse(){say([['','지시약 병이 빼곡한 마스터의 집. 마스터 이리스는 집 앞에 나와 있다.']])},
+  garden(){
+    if(!S.garden)return say([['','울타리가 잠겨 있다. 지시약 마스터의 허락이 있어야 들어갈 수 있다.']]);
+    if(S.gday===S.day)return say([['','오늘 몫의 지시약은 이미 받았다. 내일 다시 오자.']]);
+    S.gday=S.day;S.inv.btb++;S.inv.phe++;S.inv.mo++;say([['','지시약 정원에서 BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액을 하나씩 얻었다.']]);
+  },
+  kitchen(){TALK.cook()},
+  litmus(){
+    if(S.q.c<2)return say([['','종이 잎이 모두 떨어져 있다. 붉은 잎과 푸른 잎… 리트머스 종이다. 숲의 물줄기가 망가진 탓일까.']]);
+    if(S.litDay!==S.day){S.litDay=S.day;S.inv.lit++;return say([['','붉은 종이 잎과 푸른 종이 잎이 바람에 흔들린다. 리트머스 종이 한 장을 땄다.']])}
+    say([['','리트머스 나무. 오늘은 이미 한 장 땄다.']]);
+  },
+  clock(){TALK.clockk()},
+  reactor(){say([['',S.q.t>=2?'반응로 깊은 곳에서 주황빛 노심이 힘차게 빛난다.':'차갑게 식은 반응로. 반응로 앞의 발전소장 헤론에게 말을 걸어 보자.']])},
+  factory(){say([['',S.q.t>=2?'공장 굴뚝에서 증기가 피어오른다.':'멈춰 선 공장. 기계에 먼지가 쌓였다.']])},
+  tool(){
+    if(S.handle)return say([['',S.toolTaken?'비어 있는 공구함.':'공구함. 쓸 만한 건 이미 가지고 있다.']]);
+    S.handle=true;S.toolTaken=true;say([['','공구함에서 반응로 밸브 핸들을 찾았다!']]);
+  }
+};
+const WACT={
+  alake(){lakeAct()},ariver(){lakeAct()},
+  amurk(){say(S.q.a1>=3?[['','말라붙은 물길. 유입관을 잠근 뒤로 물이 흐르지 않는다.']]:[['','뿌옇고 미끈거리는 물줄기가 동쪽에서 흘러와 호수로 들어간다.'],['',S.q.a1>=1?'물줄기를 거슬러 올라가 보자. 동쪽 절벽 뒤에서 흘러오는 것 같다.':'호숫가 마을 이장에게 사정을 물어보자.']])},
+  nW(){examine('nriver')},
+  nE(){if(S.q.n>=3)return examine('nriver');
+    say([['','말라붙은 강바닥에 흰 가루가 하얗게 남아 있다. 맛을 보니… 짜다. 소금이다.'],['me','물이 증발하고 소금만 남았구나. 이 강은 산과 염기가 중화되어 생긴 소금물(염이 녹은 물)이었던 거야.']],()=>addNote('o_salt'))},
+  kcanal(){say([['',S.q.k>=3?'옅은 연둣빛 염기성 운하. 미끈한 물이 조용히 흐른다.':'운하가 누렇게 탁하고 코를 찌르는 냄새가 난다. 가까이 가면 위험하다.']])},
+  cbtb(){river('btb')},cphe(){river('phe')},cmo(){river('mo')},
+  tcanal(){say([['','기름이 떠 있는 어두운 운하. 공장 폐열로 미지근하다.']])}
+};
+function lakeAct(){
+  if(S.q.a1>=3)return say([['','맑은 청록빛 산성 호수. 원래의 모습을 되찾았다.']]);
+  if(S.q.a1===0)return say([['','물이 뿌옇고 흰 앙금이 떠다닌다. 호숫가 마을 이장에게 사정을 물어보자.']]);
+  if(S.q.a1>=2)return say([['','이미 확인했다. 호수는 원래의 산성이 아니다. 뿌연 물줄기가 동쪽에서 흘러든다.']]);
+  lakeTest();
 }
 
-let EX;
-function result(k,ph){
-  if(k==='btb')return [`<span class="sw" style="background:${PHC[ph]}"></span>`,`BTB 용액 → ${{acid:'노란색',neutral:'초록색',base:'파란색'}[ph]}`];
-  if(k==='phe')return [ph==='base'?'<span class="sw" style="background:#d6336c"></span>':'<span class="sw e"></span>',`페놀프탈레인 용액 → ${ph==='base'?'붉은색':'무색 (변화 없음)'}`];
-  return [`<span class="sw" style="background:${ph==='acid'?'#c8453a':'#3f6fc4'}"></span><span class="sw" style="background:${ph==='base'?'#3f6fc4':'#c8453a'}"></span>`,
-    `푸른 리트머스 종이 → ${ph==='acid'?'붉은색':'변화 없음'} · 붉은 리트머스 종이 → ${ph==='base'?'푸른색':'변화 없음'}`];
-}
-function examine(sid){
-  const s=SUBS[sid],head=`<h2>${s.n}</h2><p class="cap">${ZONES[s.z].name} · ${s.d}</p>`;
-  if(S.dex[sid])return openModal(head+`<p>도감 기록: ${badge(s.ph)}</p>`);
-  if(S.role==='eng'){S.dex[sid]=1;streamCheck();return openModal(head+`<p>증기기관사의 눈: 한눈에 알 수 있다. 이 물질은 ${badge(s.ph)}이다.</p><p class="cap">도감에 기록했다 (${dexCount()}/${NSUB}).</p>`)}
-  EX={sid,tests:[]};
-  openModal(head+`<p class="q">어떤 지시약을 써 볼까?</p><div class="ctrl" id="inds"></div><div id="res" class="res"></div>
-  <p class="q">이 물질의 액성은?</p><div class="ctrl" id="ans">${Object.keys(PH).map(p=>`<button data-p="${p}">${PH[p]}</button>`).join('')}</div><div id="fb" class="fb" hidden></div>`);
+/* =========================================================
+   지시약 시험 (물질 조사 · 호수 조사)
+   ========================================================= */
+function testUI({head,ph,strong,q,onRight}){
+  openModal(head+`<p class="q">어떤 지시약을 써 볼까?</p><div class="ctrl sm" id="inds"></div><div id="res" class="res"></div>
+  <p class="q">${q||'이 물질의 액성은?'}</p><div class="ctrl" id="ans">${ALLPH.map(p=>`<button data-p="${p}">${PH[p]}</button>`).join('')}</div><div id="fb" class="fb" hidden></div>`);
+  let tests=0,poss=ALLPH.slice(),done=false;
   const inds=()=>{
-    $('inds').innerHTML=Object.keys(IND).map(k=>`<button data-k="${k}" ${S.inv[k]?'':'disabled'}>${IND[k]} (${S.inv[k]})</button>`).join('');
+    $('inds').innerHTML=INDS.map(k=>`<button data-k="${k}" ${S.inv[k]&&!done?'':'disabled'}>${ISH[k]} (${S.inv[k]})</button>`).join('');
     $('inds').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-      const k=b.dataset.k;S.inv[k]--;EX.tests.push(k);const [sw,t]=result(k,s.ph);
-      $('res').insertAdjacentHTML('beforeend',`<div>${sw}<span>${t}</span></div>`);$('fb').hidden=true;inds();hudKey='';
+      const k=b.dataset.k;S.inv[k]--;tests++;const r=indResult(k,ph,strong);poss=poss.filter(p=>r.set.includes(p));
+      $('res').insertAdjacentHTML('beforeend',`<div>${r.sw.map(swatch).join('')}<span>${r.t}</span></div>`);$('fb').hidden=true;inds();hudKey='';
     });
-    if(!Object.values(S.inv).some(Boolean)&&!EX.tests.length)$('res').innerHTML='<p class="cap">지시약이 하나도 없다. 크로마의 지시약 마스터나 밤의 상인을 찾아가 보자.</p>';
+    if(!INDS.some(k=>S.inv[k])&&!tests)$('res').innerHTML='<p class="cap">지시약이 하나도 없다. 크로마의 지시약 정원, 밤의 상인, 마을 사람들의 부탁으로 얻을 수 있다.</p>';
   };
   inds();
   $('ans').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const fb=$('fb'),p=b.dataset.p;fb.hidden=false;
-    if(!EX.tests.length){fb.className='fb bad';fb.innerHTML='먼저 지시약을 써 보자.';return}
-    const sure=EX.tests.some(k=>k!=='phe'||s.ph==='base');
-    if(!sure){fb.className='fb bad';fb.innerHTML='<b>아직 알 수 없어.</b> 페놀프탈레인 용액은 산성과 중성에서 모두 무색이야. 다른 지시약으로도 확인해 보자.';return}
-    if(p!==s.ph){fb.className='fb bad';fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
-    S.dex[sid]=1;fb.className='fb good';fb.innerHTML=`<b>정답!</b> 도감에 ${badge(s.ph)}으로 기록했다 (${dexCount()}/${NSUB}).`;
-    document.querySelectorAll('#ans button,#inds button').forEach(x=>x.disabled=true);streamCheck();
+    if(!tests){fb.className='fb bad';fb.innerHTML='먼저 지시약을 써 보자.';return}
+    if(poss.length>1){
+      if(!poss.includes(p)){fb.className='fb bad';fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
+      const why=poss.join()==='acid,neutral'?'페놀프탈레인 용액은 산성과 중성에서 모두 무색이야.':poss.join()==='neutral,base'?'메틸 오렌지 용액은 중성과 염기성에서 모두 노란색이야.':'';
+      fb.className='fb bad';fb.innerHTML=`<b>아직 확신할 수 없어.</b> 지금까지의 결과로는 ${poss.map(x=>PH[x]).join(' 또는 ')} 모두 가능해. ${why} 다른 지시약으로도 확인해 보자.`;return}
+    if(p!==poss[0]){fb.className='fb bad';fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
+    done=true;fb.className='fb good';onRight(fb);
+    document.querySelectorAll('#ans button,#inds button').forEach(x=>x.disabled=true);
   });
 }
-function streamCheck(){if(S.q.chroma===1&&['streamA','streamB','streamC'].every(k=>S.dex[k]))toast('시냇물 세 곳을 모두 확인했다 · 이리스에게 알리자')}
+function examine(sid){
+  const s=SUBS[sid],head=`<h2>${s.n}</h2><p class="cap">${ZONES[s.z].name} · ${s.d}</p>`;
+  if(S.dex[sid])return openModal(head+`<p>도감 기록: ${badge(s.ph)}</p>`);
+  if(S.role==='eng'){register(sid);return openModal(head+`<p>증기기관사의 눈: 한눈에 알 수 있다. 이 물질은 ${badge(s.ph)}이다.</p><p class="cap">도감에 기록하고 정보 쪽지를 얻었다 (${dexCount()}/${NSUB}).</p>`)}
+  testUI({head,ph:s.ph,strong:s.strong,onRight:fb=>{register(sid);fb.innerHTML=`<b>정답!</b> 도감에 ${badge(s.ph)}으로 기록했다 (${dexCount()}/${NSUB}). 정보 쪽지도 한 장 생겼다.`}});
+}
+function lakeTest(){
+  const head=`<h2>아시디아 호수</h2><p class="cap">원래는 산성이라 BTB 용액을 넣으면 노란색이 나와야 하는 호수. 지금은 물이 뿌옇고 흰 앙금이 떠다닌다.</p>`;
+  const done=()=>{S.q.a1=2;addNote('o_lake')};
+  if(S.role==='eng'){done();return openModal(head+`<p>증기기관사의 눈: 이 물은 지금 ${badge(S.aState)}이다. 원래의 산성이 아니다!</p><p class="cap">염기성 물질이 흘러들어 원래 있던 산을 중화해 버린 것 같다. 탁한 물줄기를 거슬러 올라가 보자.</p>`)}
+  testUI({head,ph:S.aState,q:'호수는 지금 어떤 액성일까?',onRight:fb=>{done();fb.innerHTML=`<b>맞아.</b> 지금 호수는 ${badge(S.aState)}이야. 원래 산성이어야 할 호수에 염기성 물질이 흘러들어 산이 중화된 거야. 동쪽에서 흘러드는 탁한 물줄기를 거슬러 올라가 보자.`}});
+}
 
-/* ---------- 중화 퍼즐 ---------- */
-const R={
-  hcl1:{label:'묽은 염산 · H⁺ 1개',ion:'h',n:1,c:'cl',cn:1},hcl2:{label:'진한 염산 · H⁺ 2개',ion:'h',n:2,c:'cl',cn:2},hcl3:{label:'진한 염산 · H⁺ 3개',ion:'h',n:3,c:'cl',cn:3},
-  na1:{label:'묽은 NaOH · OH⁻ 1개',ion:'oh',n:1,c:'na',cn:1},na3:{label:'진한 NaOH · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3},ca:{label:'Ca(OH)₂ · OH⁻ 2개',ion:'oh',n:2,c:'ca',cn:1}
+/* =========================================================
+   밤의 상인과의 거래
+   ========================================================= */
+function trade(){
+  const render=(msg)=>{
+    const left=S.notes.filter(id=>!S.sold.includes(id));
+    openModal(`<h2>밤의 상인과의 거래</h2>
+    <p class="cap">신뢰 ${S.trust} · ${S.key?'쪽지 한 장을 팔면 지시약 하나를 준다.':'신뢰 5가 되면 균형의 탑 카드키를 넘겨준다. 거짓 소문을 팔면 신뢰가 2 떨어진다.'}</p>
+    ${left.length?`<ul class="list">${left.map(id=>{const inf=noteInfo(id);return `<li><span><span class="cap">[${inf.src}]</span> ${noteText(id)}</span><button data-n="${id}">팔기</button></li>`}).join('')}</ul>`:'<p class="cap">팔 수 있는 쪽지가 없다. 물질을 조사하거나 사람들의 이야기를 듣고 오자.</p>'}
+    ${msg||''}
+    ${!S.key?`<div class="ctrl"><button id="buy" class="main" ${S.trust>=5?'':'disabled'}>카드키와 교환 (신뢰 5)</button></div>`:''}`);
+    $('panel').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
+      const id=b.dataset.n,inf=noteInfo(id);S.sold.push(id);
+      if(inf.truth){S.trust+=inf.val;let gift='';if(S.key){const k=['btb','mo','lit','phe'][rnd(4)];S.inv[k]++;gift=` 값으로 ${IND[k]} 하나를 받았다.`}
+        render(`<div class="fb good"><b>좋은 정보야.</b> 신뢰 +${inf.val}.${gift}</div>`)}
+      else{S.trust=Math.max(0,S.trust-2);render(`<div class="fb bad"><b>“${inf.why}”</b> 신뢰 −2.</div>`)}
+    });
+    if($('buy'))$('buy').onclick=()=>{S.key=true;S.trust-=5;closeModal();say([['merchant','흐흐, 이만하면 값으로 충분하지. 균형의 탑 중화 구역 카드키다. 잃어버리지 말라고.'],['','균형의 탑 카드키를 얻었다.']])};
+  };
+  render();
+}
+
+/* =========================================================
+   마스터의 잃어버린 지시약 (라벨 없는 병 구분)
+   ========================================================= */
+function bottles(){
+  if(!S.bottles)S.bottles=shuffle(['btb','phe','mo']);
+  const sol=[['acid','묽은 염산'],['neutral','소금물'],['base','비눗물']],nm={btb:'BTB 용액',phe:'페놀프탈레인 용액',mo:'메틸 오렌지 용액'};
+  const seen={};
+  openModal(`<h2>마스터의 잃어버린 지시약</h2><p class="cap">병 A, B, C를 시험관 세 개(산성·중성·염기성)에 하나씩 떨어뜨려 색을 보고, 어떤 지시약인지 라벨을 붙이자.</p>
+  <div class="grid3"><span></span>${sol.map(([p,n])=>`<span class="h">${n}<br>${badge(p)}</span>`).join('')}
+  ${'ABC'.split('').map((L,i)=>`<b>병 ${L}</b>${sol.map(([p])=>`<div class="tube" id="t${i}${p}"><button data-i="${i}" data-p="${p}">떨어뜨리기</button></div>`).join('')}`).join('')}</div>
+  <p class="q">라벨 붙이기</p>
+  <div class="ctrl sm">${'ABC'.split('').map((L,i)=>`<label>병 ${L} <select id="s${i}"><option value="">고르기</option>${Object.entries(nm).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`).join('')}</div>
+  <div class="ctrl"><button id="chk" class="main">라벨 확정</button></div><div id="fb" class="fb" hidden></div>`);
+  $('panel').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,p=b.dataset.p,r=indResult(S.bottles[i],p);seen[i+p]=1;
+    $('t'+i+p).innerHTML=`${swatch(r.sw[0])}<span>${r.t.split('→ ')[1].replace(' (변화 없음)','')}</span>`});
+  $('chk').onclick=()=>{
+    const fb=$('fb'),pick=[0,1,2].map(i=>$('s'+i).value);fb.hidden=false;
+    if(pick.some(v=>!v)){fb.className='fb bad';fb.innerHTML='세 병 모두 라벨을 골라 줘.';return}
+    if(new Set(pick).size<3){fb.className='fb bad';fb.innerHTML='같은 라벨을 두 번 붙였어. 세 병은 모두 다른 지시약이야.';return}
+    const wrong=pick.map((v,i)=>v!==S.bottles[i]?'ABC'[i]:'').filter(Boolean);
+    if(wrong.length){fb.className='fb bad';fb.innerHTML=`<b>병 ${wrong.join(', ')}의 라벨이 틀렸어.</b> 세 시험관의 색을 모두 비교해 봐. 산성과 중성에서 색이 같은 지시약, 중성과 염기성에서 색이 같은 지시약이 있어.`;return}
+    S.q.m=2;const wasGarden=S.garden;S.garden=true;S.inv.mo+=2;S.inv.btb+=1;addNote('o_bottle');
+    fb.className='fb good';fb.innerHTML=`<b>완벽해!</b> BTB는 세 액성의 색이 모두 다르고, 페놀프탈레인은 염기성에서만, 메틸 오렌지는 산성에서만 색이 변해. 그래서 페놀프탈레인이나 메틸 오렌지 하나만으로는 세 액성을 다 구분할 수 없지.<button id="go" class="main">완료 ▶︎</button>`;
+    $('panel').querySelectorAll('[data-i],#chk,select').forEach(x=>x.disabled=true);
+    $('go').onclick=()=>{closeModal();letterCheck();say([['iris',wasGarden?'역시 내 견습공이야. 메틸 오렌지 두 병을 더 줄게.':'고마워! 보답으로 지시약 정원을 열어 줄게. 정원은 서쪽 시냇물 건너편에 있어. 하루에 한 번 지시약을 받아 가렴.'],['iris','그리고… 부탁이 하나 더 있단다. 다시 말을 걸어 주렴.']])};
+  };
+}
+
+/* =========================================================
+   요리사의 실험 (붉은 양배추즙)
+   ========================================================= */
+function cabbage(){
+  const items=shuffle([['레몬즙','acid'],['베이킹 소다 물','base'],['설탕물','neutral']]);const got={};
+  openModal(`<h2>요리사의 실험 · 붉은 양배추즙</h2><p class="cap">재료마다 양배추즙을 떨어뜨리고 색을 보고 액성을 맞히자.</p>
+  ${items.map(([n],i)=>`<h3>${n}</h3><div class="ctrl sm"><button data-c="${i}">양배추즙 떨어뜨리기</button><span id="cr${i}" class="res"></span></div><div class="ctrl sm" id="ca${i}">${ALLPH.map(p=>`<button data-a="${i}" data-p="${p}" disabled>${PH[p]}</button>`).join('')}</div>`).join('')}
+  <div id="fb" class="fb" hidden></div>`);
+  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,r=indResult('cab',items[i][1]);$('cr'+i).innerHTML=`<div>${swatch(r.sw[0])}<span>${r.t}</span></div>`;b.disabled=true;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=false)});
+  $('panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.a,fb=$('fb');fb.hidden=false;
+    if(b.dataset.p!==items[i][1]){fb.className='fb bad';fb.innerHTML=`<b>${items[i][0]}</b>: 양배추즙 색을 다시 봐. 붉은색은 산성, 보라색은 중성, 초록색은 염기성이야.`;return}
+    got[i]=1;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('main');
+    if(Object.keys(got).length<3){fb.className='fb good';fb.innerHTML=`<b>${items[i][0]}</b>은(는) ${badge(items[i][1])}! 남은 재료도 맞혀 보자.`;return}
+    S.q.s3=2;S.inv.cab+=3;fb.className='fb good';fb.innerHTML='<b>실험 성공!</b> 양배추즙만으로 세 액성을 모두 구분했어. 포포가 남은 양배추즙 3병을 줬다.<button id="go" class="main">완료 ▶︎</button>';
+    $('go').onclick=closeModal;
+  });
+}
+
+/* =========================================================
+   크로마 · 색이 말해 주는 강
+   ========================================================= */
+const RIV={
+  mo:{n:'메틸 오렌지 폭포',sw:[['#e0552c','지금: 붉은색']],was:'원래: 노란색',ans:'acid',note:'o_mo',
+    fix:[['염기를 조금씩 넣으며 노란색으로 돌아오는지 본다',1],['산을 더 넣는다',0,'산을 더 넣으면 더 붉어질 뿐이야.'],['물을 조금 퍼낸다',0,'퍼낸다고 섞여 든 산이 사라지지는 않아.']],
+    ok:'메틸 오렌지는 산성에서만 붉어져. 염기를 조금씩 넣어 산을 중화하니 다시 노란색이 됐다.'},
+  btb:{n:'BTB 시냇물',sw:[['#e2c52c','노란 얼룩'],['#2f6fc4','파란 얼룩']],was:'원래: 초록색',ans:'both',note:'o_btb',
+    fix:[['물줄기를 고루 섞은 뒤, BTB 색을 보며 모자란 쪽을 조금 넣는다',1],['산을 잔뜩 붓는다',0,'노란 부분이 더 늘어날 뿐이야.'],['염기를 잔뜩 붓는다',0,'파란 부분이 더 늘어날 뿐이야.']],
+    ok:'노란 부분(산)과 파란 부분(염기)이 섞이며 서로 중화됐다. 남은 쪽을 조금 맞추니 초록색이 됐다.'},
+  phe:{n:'페놀프탈레인 강',sw:[['','상류: 무색'],['#e0407a','하류: 붉은색']],was:'원래: 무색',ans:'base',note:'o_phe',
+    fix:[['붉은색이 사라질 때까지 산을 마구 붓는다',0,'페놀프탈레인은 산성에서도 무색이야. 무색이 됐다고 중성인 게 아니라 산을 너무 많이 넣었을 수도 있어!'],['산을 조금씩 넣고 BTB로 초록색(중성)인지 확인한다',1],['염기를 더 넣는다',0,'더 붉어질 뿐이야.']],
+    ok:'산을 조금씩 넣으며 BTB로 확인하니, 붉은색이 사라지고 BTB도 초록색인 지점에서 멈출 수 있었다.'}
 };
+function river(k){
+  const R=RIV[k];
+  if(S.rv[k])return say([['',`${R.n}. ${k==='mo'?'노란 물이 쏟아져 내린다.':k==='btb'?'초록빛 시냇물이 흐른다.':'맑고 투명한 강이 흐른다.'}`]]);
+  if(S.q.c<1)return say([['',`${R.n}. 물빛이 이상하다.`],['','크로마의 지시약 마스터 이리스에게 물어보자.']]);
+  openModal(`<h2>${R.n}</h2><p class="cap">이 물줄기는 그 자체가 지시약이다. ${R.was}</p>
+  <div class="res">${R.sw.map(([c,t])=>`<div>${swatch(c)}<span>${t}</span></div>`).join('')}</div>
+  <p class="q">무엇이 섞여 들었을까?</p><div class="ctrl" id="q1">${[['acid','산성 물질'],['base','염기성 물질'],['both','산성과 염기성 물질 둘 다']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div>
+  <div id="q2wrap" hidden><p class="q">어떻게 되돌릴까?</p><div class="ctrl" id="q2">${R.fix.map(([t],i)=>`<button data-f="${i}">${t}</button>`).join('')}</div></div><div id="fb" class="fb" hidden></div>`);
+  $('q1').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb');fb.hidden=false;
+    if(b.dataset.v!==R.ans){fb.className='fb bad';fb.innerHTML='<b>색을 다시 읽어 봐.</b> 원래 색과 지금 색을 비교하면 어느 쪽 물질이 들어왔는지 알 수 있어.';return}
+    addNote(R.note);fb.className='fb good';fb.innerHTML='<b>맞아.</b> 색이 그렇게 말해 주고 있어. 이제 되돌릴 방법을 고르자.';$('q1').querySelectorAll('button').forEach(x=>x.disabled=true);$('q2wrap').hidden=false});
+  $('q2').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb'),f=R.fix[+b.dataset.f];fb.hidden=false;
+    if(!f[1]){worsen(1,'잘못된 처치 · 대륙 균형 악화');fb.className='fb bad';fb.innerHTML=`<b>앗.</b> ${f[2]}`;return}
+    S.rv[k]=1;fb.className='fb good';fb.innerHTML=`<b>성공!</b> ${R.ok} (지도 조각 ${Object.values(S.rv).filter(Boolean).length}/3)<button id="go" class="main">완료 ▶︎</button>`;
+    $('q2').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=()=>{closeModal();if(Object.values(S.rv).every(Boolean))toast('세 물줄기를 모두 되돌렸다 · 이리스에게 알리자')}});
+}
+
+/* =========================================================
+   협동 · 봉인된 지하 수로
+   ========================================================= */
+function coop(){
+  if(!S.coGlyph)S.coGlyph=shuffle(['acid','base','neutral']);
+  const G=S.coGlyph,read={};
+  const pool=shuffle(['vinegar','soap','sugar','brine','cola','lime','fountain','bsoda'].map(id=>({id,ph:SUBS[id].ph})));
+  const valves=[pool.find(v=>v.ph==='neutral'),pool.find(v=>v.ph==='acid'),pool.find(v=>v.ph==='base')];shuffle(valves);
+  openModal(`<h2>봉인된 지하 수로</h2><p class="cap">① 카드키 확인 완료. 문이 열리자 벽면에 정체 모를 용액으로 그린 문양 세 개가 보인다.</p>
+  <p class="q">② 문양의 액성을 읽어 비밀번호를 맞추자</p>
+  ${[0,1,2].map(i=>`<div class="ctrl sm"><b style="align-self:center">문양 ${i+1}</b>${S.role==='eng'?`<button data-g="${i}" data-k="eye">증기기관사의 눈</button>`:INDS.map(k=>`<button data-g="${i}" data-k="${k}" ${S.inv[k]?'':'disabled'}>${ISH[k]} (${S.inv[k]})</button>`).join('')}<span id="g${i}" class="res"></span></div>`).join('')}
+  <div class="ctrl sm">${[0,1,2].map(i=>`<label>${i+1}번 <select id="pw${i}"><option value="">?</option>${ALLPH.map(p=>`<option value="${p}">${PH[p]}</option>`).join('')}</select></label>`).join('')}<button id="pwok" class="main">비밀번호 입력</button></div>
+  <div id="vwrap" hidden><p class="q">③ 중성 물질이 흐르는 관의 밸브를 열어라</p><div class="ctrl">${valves.map((v,i)=>`<button data-v="${i}">${SUBS[v.id].n.replace(/ \(.+\)/,'')} 관 ${S.dex[v.id]?badge(v.ph):'<span class="cap">(도감 미등록)</span>'}</button>`).join('')}</div></div>
+  <div id="fb" class="fb" hidden></div>`);
+  $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const i=+b.dataset.g,k=b.dataset.k;
+    if(k==='eye'){$('g'+i).innerHTML=`<div>${badge(G[i])}</div>`;return}
+    S.inv[k]--;$('panel').querySelectorAll(`[data-g][data-k=${k}]`).forEach(x=>{x.textContent=`${ISH[k]} (${S.inv[k]})`;x.disabled=!S.inv[k]});hudKey='';const r=indResult(k,G[i]);$('g'+i).insertAdjacentHTML('beforeend',`<div>${r.sw.map(swatch).join('')}<span>${r.t}</span></div>`)});
+  $('pwok').onclick=()=>{const fb=$('fb');fb.hidden=false;const pw=[0,1,2].map(i=>$('pw'+i).value);
+    if(pw.some((v,i)=>v!==G[i])){fb.className='fb bad';fb.innerHTML='<b>철컥… 문이 꿈쩍도 하지 않는다.</b> 문양의 색을 지시약으로 다시 확인해 보자. 한 가지 지시약만으로는 확신할 수 없을 수도 있어.';return}
+    fb.className='fb good';fb.innerHTML='<b>비밀번호가 맞았다!</b> 안쪽 문이 열리고 관 세 개가 보인다.';$('vwrap').hidden=false;$('pwok').disabled=true};
+  $('panel').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const fb=$('fb'),v=valves[+b.dataset.v];fb.hidden=false;
+    if(v.ph!=='neutral'){worsen(1,'잘못된 밸브 · 대륙 균형 악화');fb.className='fb bad';fb.innerHTML=`<b>콸콸콸… ${PH[v.ph]} 물이 쏟아진다!</b> 서둘러 밸브를 닫았다. 물질의 액성을 도감으로 확인하고 다시 골라 보자.`;return}
+    S.q.co=2;INDS.forEach(k=>S.inv[k]++);S.trust+=3;fb.className='fb good';
+    fb.innerHTML='<b>맑은 물이 수로로 흘러간다!</b> 카드키(기술공), 지시약(견습공), 액성 지식(증기기관사)이 모두 필요한 문이었다. 수로 안쪽 상자에서 지시약 세트를 찾았다. 밤의 상인의 신뢰도 +3.<button id="go" class="main">완료 ▶︎</button>';
+    $('vwrap').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=closeModal});
+}
+
+/* =========================================================
+   중화 퍼즐
+   ========================================================= */
+const RG={hcl1:{label:'묽은 염산 · H⁺ 1개',ion:'h',n:1,c:'cl',cn:1},hcl2:{label:'진한 염산 · H⁺ 2개',ion:'h',n:2,c:'cl',cn:2},hcl3:{label:'진한 염산 · H⁺ 3개',ion:'h',n:3,c:'cl',cn:3},
+  na1:{label:'묽은 NaOH · OH⁻ 1개',ion:'oh',n:1,c:'na',cn:1},na3:{label:'진한 NaOH · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3},ca:{label:'Ca(OH)₂ · OH⁻ 2개',ion:'oh',n:2,c:'ca',cn:1},
+  aq:{label:'아시디아 수로 열기 · H⁺ 2개',ion:'h',n:2,c:'cl',cn:2},kq:{label:'알칼리아 수로 열기 · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3}};
 const MIXES={
-  acidia:()=>({title:'아시디아 호수 · 시료 탱크',goal:'a',n:4,start:{oh:3,na:3},reag:[R.hcl1,R.hcl2],
-    text:'목표: 호수를 원래의 산성(H⁺ 4개, OH⁻ 0개)으로 되돌리기',log:'호수 물 시료: 흘러든 NaOH 때문에 OH⁻ 3개와 Na⁺ 3개가 있다.',
-    done:()=>{solved('acidia');say([['호수지기 세르카','호수가 원래의 산성으로 돌아왔어! 먼저 OH⁻를 중화하고, 남은 H⁺로 산성을 되찾은 거야.']])}}),
-  alkaria:()=>({title:'알칼리아 온천 · 시료 탱크',goal:'b',n:3,start:{h:2,cl:2},reag:[R.na1,R.ca],
-    text:'목표: 온천을 원래의 염기성(OH⁻ 3개, H⁺ 0개)으로 되돌리기',log:'온천 물 시료: 흘러든 HCl 때문에 H⁺ 2개와 Cl⁻ 2개가 있다.',
-    done:()=>{solved('alkaria');say([['온천지기 알베','온천이 원래 염기성으로 돌아왔어. 모든 곳이 중성일 필요는 없다는 걸 알겠지?']])}}),
-  thermion:()=>({title:'테르미온 발전소 · 반응 탱크',goal:'n',start:{h:6,cl:6},reag:[R.na1,R.na3],thermo:true,
-    text:'목표: H⁺와 OH⁻를 1 : 1로 맞춰 완전 중화하기 (온도가 가장 높아지는 순간)',log:'반응 탱크: 염산이 채워져 있다. (H⁺ 6개, Cl⁻ 6개)',
-    done:()=>{solved('thermion');say([['발전소장 헤론','온도가 최고점이야! 중화열로 터빈이 다시 돈다!'],['발전소장 헤론','H⁺와 OH⁻가 정확히 1 : 1로 만날 때 열이 가장 많이 나오지.']])}}),
-  tower:()=>{const I=S.I;return {title:'균형의 탑 · 대륙 균형 장치',goal:'n',start:I>0?{h:I,cl:I}:{oh:-I,na:-I},reag:I>0?[R.na1,R.na3]:[R.hcl1,R.hcl3],thermo:true,
-    text:'목표: 대륙의 H⁺와 OH⁻를 1 : 1로 맞추기',log:`대륙 전체의 균형: ${balText()}`,done:()=>{S.I=0;S.q.tower=2;ending()}}}
+  acidia:()=>({title:'아시디아 호수 · 수질 조절 탱크',goal:'a',min:3,max:5,start:S.aState==='base'?{oh:3,na:3}:{na:2,cl:2,w:2},reag:[RG.hcl1,RG.hcl2],
+    text:'목표: 호수를 원래의 산성 범위(H⁺ 3~5개, OH⁻ 0개)로 되돌리기. 중성이 목표가 아니다!',
+    log:S.aState==='base'?'호수 물 시료: 흘러든 NaOH 때문에 OH⁻ 3개와 Na⁺ 3개가 있다.':'호수 물 시료: 흘러든 염기가 원래 있던 산을 모두 중화해 중성이 됐다 (Na⁺ 2개, Cl⁻ 2개, 물 2개).',
+    done:()=>{S.q.a1=3;letterCheck();say([['elder','호수가 원래의 청록빛으로 돌아왔어! 들어온 OH⁻만큼 중화하고, 산성 범위만큼 H⁺를 남긴 거로군.'],['elder','모든 물이 중성일 필요는 없다네. 우리 호수의 생물들은 산성 물에 맞춰 살아왔거든.']])}}),
+  alkaria:()=>({title:'알칼리아 락스 운하 · 시료 탱크',goal:'b',min:2,max:4,start:{h:2,cl:2},reag:[RG.na1,RG.ca],
+    text:'목표: 운하를 원래의 염기성 범위(OH⁻ 2~4개, H⁺ 0개)로 되돌리기',log:'운하 물 시료: 흘러든 염산 때문에 H⁺ 2개와 Cl⁻ 2개가 있다.',
+    done:()=>{S.q.k=3;grantShard('k');say([['albe','운하가 원래의 염기성으로 돌아왔어! 노란 안개도 걷히고 있어.'],['albe','알칼리아의 균형의 파편이야. 그리고 꼭 기억해. 락스와 산은 절대 섞으면 안 돼.']])}}),
+  sluice:()=>({title:'뉴트랄리스 합류 수문',goal:'n',wmin:6,start:{},reag:[RG.aq,RG.kq],
+    text:'목표: 물(H₂O)이 6개 이상 생기면서 H⁺와 OH⁻가 남지 않도록(중성) 두 수로를 여는 횟수 정하기',log:'수문이 비어 있다.',
+    done:()=>{S.q.n=3;grantShard('n');say([['orten','강이 다시 흐른다! 아시디아 수로 3번(H⁺ 6개), 알칼리아 수로 2번(OH⁻ 6개).'],['orten','여는 횟수가 같아야 하는 게 아니라, H⁺와 OH⁻의 개수가 1 : 1이어야 했던 거야.'],['','다리 위의 바리케이드가 치워졌다. 두 연합 단장이 머쓱하게 웃으며 손을 맞잡았다.'],['orten','뉴트랄리스의 균형의 파편이야. 받아.']])}}),
+  thermion:()=>({title:'테르미온 반응로 · 반응 탱크',goal:'n',start:{h:6,cl:6},reag:[RG.na1,RG.na3],thermo:true,
+    text:'목표: H⁺와 OH⁻를 1 : 1로 맞춰 완전 중화하기 (온도가 가장 높아지는 순간)',log:'반응 탱크: 염산이 채워져 있다 (H⁺ 6개, Cl⁻ 6개).',
+    done:()=>{S.q.t=2;grantShard('t');say([['heron','온도가 최고점이야! 중화열로 증기 터빈이 돈다!'],['heron','H⁺와 OH⁻가 정확히 1 : 1로 만날 때 열이 가장 많이 나와. 테르미온의 균형의 파편이야.'],['','멈춰 있던 기차가 다시 달리기 시작했다. 가스등과 뉴트랄리스 동쪽 구역에도 불이 들어온다.']])}}),
+  tower:()=>{const I=S.I;return {title:'균형의 탑 · 대륙 균형 장치',goal:'n',start:I>0?{h:I,cl:I}:{oh:-I,na:-I},reag:I>0?[RG.na1,RG.na3]:[RG.hcl1,RG.hcl3],thermo:true,
+    text:'목표: 각 왕국의 액성은 그대로 두고, 대륙 전체의 H⁺와 OH⁻를 1 : 1로 맞추기',log:`대륙 전체의 균형: ${balText()}`,
+    done:()=>{S.I=0;S.q.tower=2;S.bossOn=false;say([['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.'],['','백색의 수장은 투구를 벗고, 말없이 탑을 떠났다.']],ending)}}}
 };
 let M,MC;
 function mix(cfg){
-  MC=cfg;M=Object.assign({h:0,oh:0,cl:0,na:0,ca:0,w:0,temp:20},cfg.start);M.log=cfg.log;MC.span=Math.max(15,1.6*Math.max(M.h,M.oh)+10);
+  MC=cfg;M=Object.assign({h:0,oh:0,cl:0,na:0,ca:0,w:0,temp:20},cfg.start);M.log=cfg.log;MC.span=Math.max(15,1.6*Math.max(M.h,M.oh,6)+10);
   openModal(`<h2>${cfg.title}</h2><p class="cap">${cfg.text}</p>
   <div class="tankwrap"><div id="tank" class="tank"><div id="chips" class="chips"></div><span id="btb" class="btb"></span></div>
   <div class="side">${cfg.thermo?'<div class="therm"><div class="thermo"><div id="tfill"></div></div><b id="tval"></b></div>':''}<div id="bars" class="bars"></div></div></div>
-  <p id="tlog" class="cap"></p>${S.role==='tech'?'<p id="calc" class="cap"></p>':''}
+  <p id="tlog" class="cap"></p>${S.role==='tech'?'<p id="calc" class="note"></p>':''}
   <div class="ctrl">${cfg.reag.map((r,i)=>`<button data-r="${i}" class="${i?'':'main'}">${r.label}</button>`).join('')}</div>
   <div class="ctrl"><button id="drain">처음부터</button><button id="open">결과 확정</button></div><div id="fb" class="fb" hidden></div>`);
   $('panel').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>addR(cfg.reag[+b.dataset.r]));
@@ -655,7 +1932,7 @@ function mix(cfg){
 }
 function addR(r){
   M[r.ion]+=r.n;M[r.c]+=r.cn;const x=Math.min(M.h,M.oh);M.h-=x;M.oh-=x;M.w+=x;M.temp+=1.6*x-.4*(r.n-x);
-  M.log=`${r.label.split(' · ')[0]} 1단위 → 물 ${x}개 생성.`+(M.h?` 남은 H⁺ ${M.h}개.`:M.oh?` 남은 OH⁻ ${M.oh}개.`:' H⁺와 OH⁻가 모두 사라졌다.');
+  M.log=`${r.label.split(' · ')[0]} → 물 ${x}개 생성.`+(M.h?` 남은 H⁺ ${M.h}개.`:M.oh?` 남은 OH⁻ ${M.oh}개.`:' H⁺와 OH⁻가 모두 사라졌다.');
   $('fb').hidden=true;renderMix();
 }
 function renderMix(){
@@ -671,9 +1948,10 @@ function renderMix(){
   $('tlog').textContent=M.log;
   if($('calc')){
     let t;
-    if(MC.goal==='n')t=M.h?`H⁺ ${M.h}개가 남았으니 OH⁻ ${M.h}개를 더 넣으면 중화점이다.`:M.oh?`OH⁻가 ${M.oh}개 넘쳤다. 처음부터 다시 하자.`:'지금이 중화점이다.';
-    else if(MC.goal==='a'){const need=M.oh+MC.n-M.h;t=need>0?`H⁺를 ${need}개 더 넣으면 목표다 (OH⁻ ${M.oh}개 중화 + 남길 H⁺ ${MC.n-M.h}개).`:need<0?`H⁺가 ${-need}개 넘쳤다.`:'지금이 목표 상태다.'}
-    else{const need=M.h+MC.n-M.oh;t=need>0?`OH⁻를 ${need}개 더 넣으면 목표다 (H⁺ ${M.h}개 중화 + 남길 OH⁻ ${MC.n-M.oh}개).`:need<0?`OH⁻가 ${-need}개 넘쳤다.`:'지금이 목표 상태다.'}
+    if(MC.wmin)t=`H⁺는 2개씩, OH⁻는 3개씩 들어온다. 둘이 같아지는 가장 작은 수는 6이니 아시디아 수로 3번, 알칼리아 수로 2번이면 된다. (지금 H⁺ ${M.h} · OH⁻ ${M.oh} · 물 ${M.w})`;
+    else if(MC.goal==='n')t=M.h?`H⁺ ${M.h}개가 남았으니 OH⁻ ${M.h}개를 더 넣으면 중화점이다.`:M.oh?`OH⁻가 ${M.oh}개 넘쳤다. 처음부터 다시 하자.`:'지금이 중화점이다.';
+    else if(MC.goal==='a'){const lo=M.oh+MC.min-M.h,hi=M.oh+MC.max-M.h;t=hi<0?`H⁺가 너무 많다. 처음부터 다시.`:lo>0?`H⁺를 ${lo}~${hi}개 더 넣으면 목표다 (OH⁻ ${M.oh}개 중화 + 산성 범위만큼 남기기).`:'지금이 목표 범위다.'}
+    else{const lo=M.h+MC.min-M.oh,hi=M.h+MC.max-M.oh;t=hi<0?`OH⁻가 너무 많다. 처음부터 다시.`:lo>0?`OH⁻를 ${lo}~${hi}개 더 넣으면 목표다 (H⁺ ${M.h}개 중화 + 염기성 범위만큼 남기기).`:'지금이 목표 범위다.'}
     $('calc').textContent='기술공의 계산 · '+t;
   }
 }
@@ -682,68 +1960,187 @@ function judge(){
   if(MC.goal==='n'){
     if(M.h)return bad(`<b>아직 산성이야.</b> H⁺가 ${M.h}개 남았어 (BTB 노란색).`);
     if(M.oh)return bad(`<b>너무 많이 넣었어!</b> OH⁻가 ${M.oh}개 남아 염기성이 됐어 (BTB 파란색). 처음부터 다시 해 보자.`);
+    if(MC.wmin&&M.w<MC.wmin)return bad(`<b>중성이긴 하지만 물이 ${M.w}개뿐이야.</b> 강이 흐르려면 물이 ${MC.wmin}개 이상 생겨야 해. 두 수로를 더 열어 보자.`);
   }else if(MC.goal==='a'){
     if(M.oh)return bad(`<b>아직 염기성이야.</b> OH⁻ ${M.oh}개를 먼저 중화해야 해.`);
-    if(M.h<MC.n)return bad(`<b>산성이긴 하지만 약해.</b> H⁺가 ${M.h}개뿐이야. 원래 호수는 H⁺ ${MC.n}개 수준이야.`);
-    if(M.h>MC.n)return bad(`<b>너무 강한 산성이야.</b> H⁺가 ${M.h}개야. 원래보다 강한 산성이면 호수 생물이 살 수 없어. 처음부터 다시.`);
+    if(!M.h)return bad('<b>지금은 중성이야.</b> 하지만 이 호수의 원래 모습은 산성이야. 중성이 목표가 아니야!');
+    if(M.h<MC.min)return bad(`<b>산성이긴 하지만 약해.</b> H⁺가 ${M.h}개뿐이야. 원래 호수는 H⁺ ${MC.min}~${MC.max}개 수준이야.`);
+    if(M.h>MC.max)return bad(`<b>너무 강한 산성이야.</b> H⁺가 ${M.h}개야. 원래보다 강한 산성이면 호수 생물이 살 수 없어. 처음부터 다시.`);
   }else{
     if(M.h)return bad(`<b>아직 산성이야.</b> H⁺ ${M.h}개를 먼저 중화해야 해.`);
-    if(M.oh<MC.n)return bad(`<b>염기성이긴 하지만 약해.</b> OH⁻가 ${M.oh}개뿐이야. 원래 온천은 OH⁻ ${MC.n}개 수준이야.`);
-    if(M.oh>MC.n)return bad(`<b>너무 강한 염기성이야.</b> OH⁻가 ${M.oh}개야. 처음부터 다시.`);
+    if(!M.oh)return bad('<b>지금은 중성이야.</b> 하지만 이 운하의 원래 모습은 염기성이야. 중성이 목표가 아니야!');
+    if(M.oh<MC.min)return bad(`<b>염기성이긴 하지만 약해.</b> OH⁻가 ${M.oh}개뿐이야. 원래 운하는 OH⁻ ${MC.min}~${MC.max}개 수준이야.`);
+    if(M.oh>MC.max)return bad(`<b>너무 강한 염기성이야.</b> OH⁻가 ${M.oh}개야. 처음부터 다시.`);
   }
   const left=['cl','na','ca'].filter(k=>M[k]).map(k=>`${LBL[k]} ${M[k]}개`).join(', ');
   fb.className='fb good';fb.hidden=false;
-  fb.innerHTML=`<b>성공!</b> 물 ${M.w}개가 생겼다.${MC.thermo?' 온도가 가장 높아진 지금이 중화점이다(중화열).':''} ${left?`남은 ${left}는 반응하지 않은 구경꾼 이온이다.`:''}<button id="go" class="main">완료 ▶</button>`;
+  fb.innerHTML=`<b>성공!</b> 물 ${M.w}개가 생겼다.${MC.thermo?' 온도가 가장 높아진 지금이 중화점이다(중화열).':''} ${left?`남은 ${left}는 반응하지 않은 구경꾼 이온이다.`:''}<button id="go" class="main">완료 ▶︎</button>`;
   $('panel').querySelectorAll('.ctrl button').forEach(b=>b.disabled=true);
   $('go').focus({preventScroll:true});$('go').onclick=()=>{closeModal();MC.done()};
 }
 
-/* ---------- 도감·시작·엔딩 ---------- */
-function book(){
-  const role=ROLES[S.role],st=k=>S.q[k]===2?'해결':S.q[k]===1?'진행 중':'시작 전';
-  const zs=['n','c','a','k','t'];
-  openModal(`<h2>도감 · 퀘스트</h2>
-  <h3>나 · ${role.name}</h3><p class="cap">${role.ab}</p>
-  <h3>퀘스트</h3><ul class="list">${[...QS,'tower'].map(k=>`<li class="${S.q[k]===2?'done':''}"><span>${QN[k]}</span><span>${st(k)}</span></li>`).join('')}
-  <li class="${S.key?'done':''}"><span>카드키 (밤의 상인에게 정보 4개)</span><span>${S.key?'있음':'없음'}</span></li>
-  <li class="${S.garden?'done':''}"><span>지시약 정원 (마스터의 부탁)</span><span>${S.garden?'열림':'잠김'}</span></li></ul>
-  <h3>물질 도감 ${dexCount()}/${NSUB}</h3><ul class="list">${zs.flatMap(z=>Object.keys(SUBS).filter(k=>SUBS[k].z===z).map(k=>
-    `<li><span>${S.dex[k]?SUBS[k].n:'???'} <span class="cap">· ${ZONES[z].name}</span></span><span>${S.dex[k]?badge(SUBS[k].ph):''}</span></li>`)).join('')}</ul>`);
+/* =========================================================
+   최종장 · 균형의 탑
+   ========================================================= */
+function finale(){
+  if(!S.bossOn){let s=null;
+    for(const d of [2,3,1])for(const k of ['down','left','right','up']){const [dx,dy]=DIRS[k];const x=P.x+dx*d,y=P.y+dy*d;if(!s&&passable(x,y)&&(d===1||passable(P.x+dx,P.y+dy)))s=[x,y,k]}
+    s=s||[38,32,'down'];const face={up:'down',down:'up',left:'right',right:'left'}[s[2]];
+    Object.assign(NPCI.boss,{x:s[0],y:s[1],px:s[0]*T,py:s[1]*T,dir:face});S.bossOn=true}
+  say([['boss','멈춰라, 균형의 설계자.'],
+    ['boss','나는 백색의 수장. 대륙의 모든 갈등은 서로 다르기 때문에 생겼다. 그러니 모든 땅을 pH 7, 중성으로 통일하면 싸울 일도 없지.'],
+    ['boss','이 장치로 아시디아의 호수도, 알칼리아의 운하도, 크로마의 강도 전부 중성으로 만들 것이다. 너도 동의하겠지?',[
+      ['모든 왕국을 중성으로 통일한다',badFuture],
+      ['각 왕국의 원래 액성은 지키고, 대륙 전체의 H⁺와 OH⁻만 맞춘다',goodChoice]]]]);
 }
+function badFuture(){say([['','장치에 모든 왕국을 중성으로 만드는 명령을 넣으려는 순간, 앞으로 벌어질 일이 스쳐 지나간다…'],
+  ['','산성 호수에 맞춰 살던 아시디아의 생물들이 사라지고, 염기성 운하로 돌아가던 알칼리아의 공장이 멈춘다. 크로마의 강은 모두 같은 색이 되어 더는 아무것도 알려 주지 않는다.'],
+  ['me','이건 균형이 아니라… 모든 걸 똑같이 만드는 거잖아.'],
+  ['boss','…다시 묻겠다. 어떻게 할 것이냐?',[['각 왕국의 원래 액성은 지키고, 대륙 전체의 H⁺와 OH⁻만 맞춘다',goodChoice]]]])}
+function goodChoice(){say([['boss','서로 다른 채로 공존한다고? …그게 가능하다면 보여 봐라.'],['',`카드키를 꽂자 대륙 균형 장치가 깨어났다. 지금 대륙은 ${balText()} 상태다.`]],
+  ()=>{if(S.I===0){S.q.tower=2;S.bossOn=false;say([['','장치가 보여 주는 대륙의 H⁺와 OH⁻가 이미 1 : 1이다!'],['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.']],ending)}else mix(MIXES.tower())})}
+
+/* =========================================================
+   여관 · 도감 · 지도
+   ========================================================= */
+function rest(){
+  openModal(`<h2>여관 «저울과 잔»</h2><p>지금은 ${S.day}일차 ${hhmm()}. 얼마나 쉴까?</p><p class="cap">쉬는 동안에도 대륙의 균형은 6시간마다 흔들린다.</p>
+  <div class="ctrl"><button id="toNight" class="main">밤까지 쉬기 (20:00)</button><button id="toMorning">다음 날 아침까지 (06:00)</button></div>`);
+  $('toNight').disabled=isNight();
+  $('toNight').onclick=()=>{advance(20*60-S.min);closeModal();toast('밤이 되었다 · 밤의 상인이 시장에 나타났다')};
+  $('toMorning').onclick=()=>{advance(S.min<6*60?6*60-S.min:1440-S.min+6*60);closeModal()};
+}
+function questList(){
+  const L=[],rv=Object.values(S.rv).filter(Boolean).length;
+  L.push({k:'key',t:'뉴트랄리스 · 밤의 상인과의 거래',done:S.key,hint:`정보 쪽지를 모아 밤(20시~5시)에 광장 서남쪽 시장의 밤의 상인에게 팔자. 신뢰 ${S.trust}/5`});
+  L.push({k:'m',t:'크로마 · 마스터의 잃어버린 지시약',done:S.q.m>=2,hint:'크로마 숲의 지시약 마스터 이리스를 찾아가자.'});
+  L.push({k:'dex',t:'도감 채우기',done:dexCount()>=NSUB,hint:`지시약으로 물질을 확인해 도감에 등록하자 (${dexCount()}/${NSUB}). 4개, 8개마다 보조 기능이 열린다.`});
+  L.push({k:'a1',main:1,t:'아시디아 · 강물 되돌리기',done:S.q.a1>=3,s:S.q.a1,hint:['아시디아 호숫가(성 북쪽)의 마을 이장을 만나자.','물가에 서서 호수에 지시약을 떨어뜨려 보자.','탁한 물줄기를 거슬러 올라가 숨겨진 유입관을 찾자. 성 동문으로 나가 강 동쪽 기슭을 따라 북쪽으로.'][S.q.a1]});
+  L.push({k:'a2',main:1,t:'아시디아 · 무너지는 석영 성벽',done:S.q.a2>=4,s:S.q.a2,hint:banned()?`아시디아 출입 금지 중 (${S.banUntil}일차부터 가능)`:['다른 왕국의 문제를 먼저 해결하면 편지가 올지도 모른다.','아시디아 궁전 앞의 왕을 만나자.','아시디아 성 남쪽 화강암 광산 입구의 산 지킴이를 찾아가자.','얻은 성벽 재료를 아시디아 왕에게 가져가자.'][Math.min(3,S.q.a2)]});
+  L.push({k:'n',main:1,t:'뉴트랄리스 · 갈라진 강',done:S.q.n>=3,s:S.q.n,hint:['남쪽 다리 위에서 다투는 두 연합 단장을 만나자.','다른 쪽 단장의 이야기도 들어 보자.','서쪽 성 밖 합류 수문의 수문지기 오르텐을 만나자.'][Math.min(2,S.q.n)]});
+  L.push({k:'k',main:1,t:'알칼리아 · 락스 운하의 노란 안개',done:S.q.k>=3,s:S.q.k,hint:S.q.k===0?'알칼리아 운하 남쪽의 운하 기술자 알베를 만나자.':!S.gear?'서쪽 방독면 보급소의 미라에게 보호 장비를 받자.':'노란 안개 속 운하 남쪽 끝의 산성 폐수 유입관을 찾자.'});
+  L.push({k:'c',main:1,t:'크로마 · 색이 말해 주는 강',done:S.q.c>=2,s:S.q.c,hint:S.q.m<2?'먼저 마스터 이리스의 부탁(라벨 없는 지시약)을 들어주자.':S.q.c===0?'이리스에게 다시 말을 걸자.':rv<3?`세 물줄기의 색을 읽고 되돌리자 (${rv}/3). BTB 시냇물(서쪽), 페놀프탈레인 강(동쪽), 숨은 폭포(북쪽).`:'이리스에게 알리자.'});
+  L.push({k:'t',main:1,t:'테르미온 · 멈춘 중화 반응로',done:S.q.t>=2,s:S.q.t,hint:S.q.t===0?'테르미온 동쪽 반응로 앞의 발전소장 헤론을 만나자.':!S.handle?'밸브 핸들이 필요하다. 서쪽 벽돌 공장 앞 공구함을 찾아보자.':'헤론에게 말을 걸어 반응로를 가동하자.'});
+  L.push({k:'s1',t:'서브 · 속쓰린 상인',done:S.q.s1>=2,s:S.q.s1,hint:S.q.s1===0?'뉴트랄리스 시장의 과일 상인 마르코.':!S.antacid?'알칼리아 약국의 약사에게 제산제를 얻자.':'마르코에게 제산제를 가져다주자.'});
+  L.push({k:'s2',t:'서브 · 텃밭의 토양',done:S.q.s2>=2,s:S.q.s2,hint:'뉴트랄리스 성 밖 남서쪽 밭의 농부 테라.'});
+  L.push({k:'s3',t:'서브 · 요리사의 실험',done:S.q.s3>=2,s:S.q.s3,hint:'크로마 버섯 마을의 요리사 포포.'});
+  L.push({k:'co',t:'협동 · 봉인된 지하 수로',done:S.q.co>=2,s:S.q.co,hint:'뉴트랄리스 광장 북동쪽의 봉인된 문. 카드키, 지시약, 액성 지식이 모두 필요하다.'});
+  L.push({k:'tower',t:'균형의 탑 · 대륙 균형 장치',done:S.q.tower>=2,hint:'카드키와 균형의 파편 다섯 개를 모아 균형의 탑으로.'});
+  return L;
+}
+const PREF={tech:['n','c','a1','a2','k','t'],app:['c','n','a1','a2','k','t'],eng:['t','n','a1','a2','k','c']};
+function nextGoal(){
+  if(!S.role)return '';
+  if(S.q.tower>=2)return '대륙의 균형을 되찾았다. 자유롭게 둘러보자.';
+  const Q=Object.fromEntries(questList().map(q=>[q.k,q]));
+  if(S.q.a2===1&&!banned())return '아시디아 왕의 편지가 왔다. '+Q.a2.hint;
+  if(S.shards.length>=5)return S.key?'균형의 탑으로 가서 대륙 균형 장치를 작동하자.':'카드키가 필요하다. '+Q.key.hint;
+  const pref=PREF[S.role].filter(k=>!(k==='a2'&&S.q.a2<1));
+  if(S.role==='app'&&S.q.m<2)return Q.m.hint+' (라벨 없는 병 구분)';
+  const act=pref.find(k=>!Q[k].done&&Q[k].s>0);
+  if(act)return Q[act].hint;
+  const nx=pref.find(k=>!Q[k].done);
+  if(nx)return Q[nx].hint;
+  return Q.key.hint;
+}
+function drawWorldMap(c){
+  const g=c.getContext('2d'),s=c.width/(MW*T);g.imageSmoothingEnabled=true;g.drawImage(base,0,0,c.width,c.height);
+  g.fillStyle='rgba(0,0,0,.25)';g.fillRect(0,0,c.width,c.height);
+  for(const o of objs){if(o.deco||o.k==='sub')continue;g.fillStyle='rgba(255,250,235,.85)';g.fillRect(o.x*T*s,o.y*T*s,Math.max(2,o.w*T*s),Math.max(2,o.h*T*s))}
+  g.font='bold 13px Galmuri11, sans-serif';g.textAlign='center';
+  for(const z in ZONES){const [a,b,cc,d]=ZONES[z].r;const x=(a+cc+1)/2*T*s,y=(b+d+1)/2*T*s;g.fillStyle='rgba(18,22,26,.8)';const w=g.measureText(ZONES[z].name).width+10;g.fillRect(x-w/2,y-9,w,18);g.fillStyle='#f6efdf';g.fillText(ZONES[z].name,x,y+5)}
+  for(const n of npcs){if(!npcShown(n))continue;const m=markOf(n);if(!m)continue;g.fillStyle='#1e2320';g.fillRect(n.x*T*s-4,n.y*T*s-4,9,9);g.fillStyle=m==='?'?'#7fe0d0':'#ffe14d';g.fillRect(n.x*T*s-3,n.y*T*s-3,7,7)}
+  g.fillStyle='#ffffff';g.beginPath();g.arc((P.x+.5)*T*s,(P.y+.5)*T*s,6,0,7);g.fill();g.fillStyle='#e2574c';g.beginPath();g.arc((P.x+.5)*T*s,(P.y+.5)*T*s,4,0,7);g.fill();
+}
+function book(){
+  const role=ROLES[S.role],Ls=questList();
+  const zs=['n','a','k','c','t'];
+  const memo=S.q.m>=2||S.role==='app';
+  openModal(`<h2>도감 · 퀘스트</h2>
+  <h3>지도</h3><canvas id="mapc" width="608" height="480" aria-label="대륙 지도: 흰 점이 현재 위치, 노란 칸은 퀘스트가 있는 인물"></canvas>
+  <h3>나 · ${role.name}</h3><p class="cap">${role.ab}</p>
+  <h3>균형의 파편 ${S.shards.length}/5</h3><p>${Object.keys(SHARDS).map(k=>`<span class="ph ${S.shards.includes(k)?'neutral':''}" style="${S.shards.includes(k)?'':'background:#888'}">${SHARDS[k]}</span>`).join(' ')}</p>
+  <h3>퀘스트</h3><ul class="list">${Ls.map(q=>`<li class="${q.done?'done':''}"><span>${q.t}${q.done?'':`<br><span class="cap">${q.hint}</span>`}</span><span>${q.done?'해결':''}</span></li>`).join('')}</ul>
+  <h3>정보 쪽지 ${S.notes.length-S.sold.length}장 · 상인의 신뢰 ${S.trust}</h3>
+  ${S.notes.length?`<ul class="list">${S.notes.map(id=>`<li class="${S.sold.includes(id)?'done':''}"><span><span class="cap">[${noteInfo(id).src}]</span> ${noteText(id)}</span><span>${S.sold.includes(id)?'판매함':''}</span></li>`).join('')}</ul>`:'<p class="cap">아직 없다. 물질을 조사하거나 사람들의 이야기를 들으면 모인다.</p>'}
+  <h3>물질 도감 ${dexCount()}/${NSUB}</h3><ul class="list">${zs.flatMap(z=>Object.keys(SUBS).filter(k=>SUBS[k].z===z).map(k=>
+    `<li><span>${S.dex[k]?SUBS[k].n:'???'} <span class="cap">· ${ZONES[z].name}</span></span><span>${S.dex[k]?badge(SUBS[k].ph):''}</span></li>`)).join('')}</ul>
+  ${memo?`<h3>지시약 색 메모</h3><ul class="list">
+    <li><span>BTB 용액</span><span>산성 노랑 · 중성 초록 · 염기성 파랑</span></li>
+    <li><span>페놀프탈레인 용액</span><span>산성·중성 무색 · 염기성 붉은색</span></li>
+    <li><span>메틸 오렌지 용액</span><span>산성 붉은색 · 중성·염기성 노랑</span></li>
+    <li><span>리트머스 종이</span><span>산성: 푸른→붉은 · 염기성: 붉은→푸른</span></li>
+    <li><span>붉은 양배추즙</span><span>산성 붉은색 · 중성 보라 · 염기성 초록~노랑</span></li></ul>
+    <p class="cap">게임 속 색은 교과서의 단순화한 표를 따른다. 실제 지시약은 색이 바뀌는 pH 범위가 있어, 약한 산이나 염기에서는 중간색이 나올 수 있다.</p>`:''}`);
+  drawWorldMap($('mapc'));
+}
+function markOf(n){
+  switch(n.id){
+    case 'nova':return S.met.nova?'':'!';
+    case 'merchant':return S.notes.some(id=>!S.sold.includes(id))?'?':'';
+    case 'rosa':return S.q.n<2&&!S.rosa?'!':'';case 'ceru':return S.q.n<2&&!S.ceru?'!':'';
+    case 'orten':return S.q.n===2?'!':'';
+    case 'marco':return S.q.s1===0?'!':S.q.s1===1&&S.antacid?'?':'';
+    case 'terra':return S.q.s2<2?'!':'';
+    case 'elder':return S.q.a1===0?'!':'';
+    case 'king':return S.q.a2===1||S.q.a2===3?'?':'';
+    case 'keeper':return S.q.a2===2&&!banned()&&S.keeperDay!==S.day?'!':'';
+    case 'albe':return S.q.k===0?'!':'';
+    case 'mira':return S.q.k>=1&&!S.gear?'!':'';
+    case 'pharm':return S.q.s1===1&&!S.antacid?'!':'';
+    case 'iris':return S.q.m<2||S.q.c===0?'!':S.q.c===1&&Object.values(S.rv).every(Boolean)?'?':'';
+    case 'cook':return S.q.s3<2?'!':'';
+    case 'heron':return S.q.t===0?'!':S.q.t===1&&S.handle?'?':'';
+    case 'boss':return '!';
+  }
+  return '';
+}
+
+/* =========================================================
+   시작 · 엔딩
+   ========================================================= */
 function title(){
   openModal(`<h2>EQUILIBRIA · 무너진 균형</h2>
   <p>오래전 연합국으로 번영했던 뉴트랄리스에서 산과 염기의 균형이 무너졌다. 작은 내전은 큰 갈등이 되었고, 이제 아시디아와 알칼리아, 크로마와 테르미온까지 문제가 번지고 있다.</p>
   <p class="q">누구로 시작할까?</p>
-  <div class="roles">${Object.entries(ROLES).map(([k,r],i)=>`<button class="role ${i?'':'main'}" data-role="${k}"><b>${r.name}</b><span>${r.ab}</span><span>시작 위치: ${ZONES[r.home].name}</span></button>`).join('')}</div>
+  <div class="roles">${Object.entries(ROLES).map(([k,r],i)=>`<button class="role ${i?'':'main'}" data-role="${k}"><canvas width="16" height="24" data-look="${k}"></canvas><b>${r.name}</b><span>${r.ab}</span><span>시작 위치: ${ZONES[r.home].name}</span></button>`).join('')}</div>
   <p class="cap">다른 인물의 능력은 퀘스트로 얻는다. 카드키는 밤의 상인에게, 지시약은 지시약 마스터의 부탁으로, 액성 정보는 지시약으로 확인해 도감에 모은다.</p>`,false);
+  $('panel').querySelectorAll('canvas[data-look]').forEach(c=>{const g=c.getContext('2d');g.drawImage(sheet(c.dataset.look),0,0,16,24,0,0,16,24)});
   $('panel').querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>start(b.dataset.role));
 }
 function start(role){
-  const r=ROLES[role];
-  Object.assign(S,{role,day:1,min:8*60,nextDrift:12*60,I:(Math.random()<.5?1:-1)*(3+rnd(3)),inv:{...r.inv},key:r.key,dex:{},
-    q:{chroma:0,acidia:0,alkaria:0,thermion:0,tower:0},garden:r.garden,gday:0,mday:0,zone:r.home});
-  Object.assign(P,{x:r.x,y:r.y,px:r.x*TS,py:r.y*TS,dir:'down',mv:null});
-  closeModal();say(r.hello);
+  const r=ROLES[role],keepI=(Math.random()<.5?1:-1)*(3+rnd(3));
+  Object.assign(S,S0(),{role,I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral'});
+  Object.assign(P,{x:r.x,y:r.y,px:r.x*T,py:r.y*T,dir:'down',mv:null,step:0});
+  closeModal();bake();say(r.hello);
 }
 function ending(){
   openModal(`<h2>대륙의 균형을 되찾았다</h2>
-  <p>대륙 전체의 H⁺와 OH⁻가 1 : 1로 돌아왔다. 그래도 아시디아의 호수는 산성, 알칼리아의 온천은 염기성 그대로다.</p>
+  <p>대륙 전체의 H⁺와 OH⁻가 1 : 1로 돌아왔다. 그래도 아시디아의 호수는 산성, 알칼리아의 운하는 염기성, 크로마의 강은 저마다의 색 그대로다.</p>
   <p>균형이란 모든 것을 같게 만드는 것이 아니라, 서로 다른 것들이 공존하도록 조절하는 것이었다.</p>
-  <ul class="list"><li><span>인물</span><span>${ROLES[S.role].name}</span></li><li><span>걸린 시간</span><span>${S.day}일</span></li><li><span>물질 도감</span><span>${dexCount()}/${NSUB}</span></li></ul>
+  <ul class="list"><li><span>인물</span><span>${ROLES[S.role].name}</span></li><li><span>걸린 시간</span><span>${S.day}일</span></li><li><span>물질 도감</span><span>${dexCount()}/${NSUB}</span></li>
+  <li><span>해결한 서브·협동 퀘스트</span><span>${['s1','s2','s3','co'].filter(k=>S.q[k]>=2).length}/4</span></li><li><span>판 정보 쪽지</span><span>${S.sold.length}장</span></li></ul>
   <div class="ctrl"><button id="stay" class="main">계속 둘러보기</button><button id="again">다른 인물로 처음부터</button></div>`,false);
   $('stay').onclick=closeModal;$('again').onclick=()=>{closeModal();S.role=null;title()};
 }
 
-/* ---------- 시작 ---------- */
-window.claude?.hot?.snapshot?.(()=>({S:{role:S.role,day:S.day,min:S.min,nextDrift:S.nextDrift,I:S.I,inv:S.inv,key:S.key,dex:S.dex,q:S.q,garden:S.garden,gday:S.gday,mday:S.mday,zone:S.zone},P:{x:P.x,y:P.y,dir:P.dir}}));
+/* =========================================================
+   이어하기 · 시작
+   ========================================================= */
+const SAVE=['role','day','min','nextDrift','I','inv','key','handle','gear','antacid','stones','garden','gday','dex','notes','sold','trust','mday','q','aState','rosa','ceru','rv','banUntil','keeperDay','bottles','shards','zone','miles','met','toolTaken','litDay','coGlyph','bossOn'];
+window.claude?.hot?.snapshot?.(()=>({S:Object.fromEntries(SAVE.map(k=>[k,S[k]])),P:{x:P.x,y:P.y,dir:P.dir}}));
 function boot(d){
   const s=d?.S;
   if(s&&ROLES[s.role]){
-    Object.assign(S,s,{inv:{...s.inv},dex:{...s.dex},q:{...s.q}});
+    const f=S0();
+    for(const k of SAVE)if(s[k]!==undefined)S[k]=(s[k]&&typeof s[k]==='object')?JSON.parse(JSON.stringify(s[k])):s[k];
+    S.inv={...f.inv,...S.inv};S.q={...f.q,...S.q};S.rv={...f.rv,...S.rv};S.met=S.met||{};
     const p=d.P||{};if(Number.isInteger(p.x)&&Number.isInteger(p.y)&&passable(p.x,p.y)){P.x=p.x;P.y=p.y}else{P.x=ROLES[s.role].x;P.y=ROLES[s.role].y}
     if(DIRS[p.dir])P.dir=p.dir;
+    if(S.bossOn&&S.q.tower<2){S.bossOn=false}
   }
-  P.px=P.x*TS;P.py=P.y*TS;
+  P.px=P.x*T;P.py=P.y*T;
+  bake();
   if(!S.role)title();
   requestAnimationFrame(t=>{last=t;frame(t)});
 }
