@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equilibria 3D</title>
+<meta name="claude:search" content="산과 염기의 균형이 무너진 다섯 왕국을 3D로 돌아다니며 중화 반응 퀘스트를 푸는 교육용 화학 RPG다. 석영 궁전의 사막 왕국, 원형 성곽 도시, 대리석과 유리 돔의 도시, 지시약 강이 흐르는 버섯 숲, 증기 기차가 도는 벽돌 도시를 탐험한다. 지시약으로 물질의 액성을 알아내고 이온 모형으로 중화 퍼즐을 풀어 균형의 파편 다섯 개를 모은다. 노이즈 지형, 절차적 모델링, 그림자, 물 셰이더, 빛줄기, 블룸 등 3D 그래픽 기법 10가지를 하나씩 켜고 끄며 볼 수 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="cv" aria-label="게임 화면: 3D로 만든 이퀼리브리아 대륙. 끌면 시점이 돌고, 휠로 거리를 조절한다"></canvas>
+  <canvas id="ov" aria-hidden="true"></canvas>
+  <div id="load">
+    <div class="ldin">
+      <h1>EQUILIBRIA</h1>
+      <p class="sub">무너진 균형</p>
+      <div id="ldP" role="progressbar" aria-label="불러오기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ldF"></i></div>
+      <p id="ldT">그래픽 엔진을 불러오는 중</p>
+    </div>
+  </div>
+  <div id="hud" hidden>
+    <div class="tl"><div id="where"></div><p id="hint"></p></div>
+    <div class="tr">
+      <div class="gauge"><div class="gw"><small>H⁺</small><div class="g"><i id="gfill"></i><b></b></div><small>OH⁻</small></div><em>대륙 균형 <span id="gtext"></span></em></div>
+      <div class="bt"><button id="book">도감</button><button id="gfxB">그래픽</button></div>
+    </div>
+    <div id="inv"></div>
+    <button id="act" hidden><kbd>E</kbd><span id="actT"></span></button>
+    <div id="pad"><div id="stick" aria-label="이동 원판"><i id="knob"></i></div><button id="btnA" aria-label="대화하기·조사하기">조사</button></div>
+    <p class="keys">이동 WASD·방향키, 달리기 Shift, 시점 드래그·휠, 도감 Q, 그래픽 G</p>
+  </div>
+  <div id="toast" role="status" hidden></div>
+  <div id="talk" hidden><canvas id="face" width="192" height="192"></canvas><div class="tk"><span id="who"></span><p id="line"></p><div id="choices"></div></div><i id="more" aria-hidden="true"></i></div>
+  <section id="gfx" aria-label="그래픽 단계 보기" hidden>
+    <div class="gh"><b><span id="gfxN">10</span>단계</b><h2 id="gfxT"></h2><button id="gfxX">닫기</button></div>
+    <p id="gfxD"></p>
+    <input id="gfxR" type="range" min="0" max="10" step="1" value="10" aria-label="그래픽 단계">
+    <div id="gfxL"></div>
+    <div class="gq"><div id="gfxQ"><button data-q="auto">자동</button><button data-q="hi">상</button><button data-q="mid">중</button><button data-q="lo">하</button></div><button id="gfxAll">모두 켜기</button></div>
+    <p id="gfxNow" class="cap"></p>
+  </section>
+</div>
+<div id="modal" hidden><div id="panel" tabindex="-1" role="dialog" aria-modal="true"></div></div>
+<script src="lib/three.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/map.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/terrain.js"></script>
+<script src="js/chars.js"></script>
+<script src="js/models.js"></script>
+<script src="js/foliage.js"></script>
+<script src="js/light.js"></script>
+<script src="js/post.js"></script>
+<script src="js/view.js"></script>
+<script src="js/game.js"></script>
+<script src="js/quest.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
