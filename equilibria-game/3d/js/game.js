@@ -126,7 +126,7 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw),tm=now/1000;last=now;U.time.value=tm%3600;
   update(dt);
   stepChunks(dt);if((syncT-=dt)<0&&!lazyB){syncT=.25;const k=worldKey();if(k!==frame.k||chunks.some(c=>c.key!==chunkKey(c))){syncWorld();frame.k=worldKey()}}
-  stepCam(dt,tm);updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
+  stepCam(dt,tm);updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
   renderFrame(dt);overlay(tm);watchPerf(raw);
 }
 
@@ -183,7 +183,7 @@ addEventListener('blur',()=>{held.length=0;shift=false;stick.x=stick.y=0});
   cv.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture?.(e.pointerId);mvd=0;pinch=0});
   cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);
     if(pt.size>1){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)CAM.dist=clamp(CAM.dist*pinch/d,5.5,17);pinch=d;return}
-    CAM.yaw-=dx*.0062;CAM.pitch=clamp(CAM.pitch+dy*.0045,.36,1.25)});
+    CAM.yaw-=dx*.0062;CAM.pitch=clamp(CAM.pitch+dy*.0045,.18,1.25)});
   ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{pt.delete(e.pointerId);pinch=0}));
   cv.addEventListener('wheel',e=>{e.preventDefault();CAM.dist=clamp(CAM.dist*Math.exp(e.deltaY*.0011),5.5,17)},{passive:false})}
 $('act').addEventListener('click',()=>{if(!S.talk)action()});

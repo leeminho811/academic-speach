@@ -5,7 +5,7 @@ const balCol=()=>S.I>0?'#e2c52c':S.I<0?'#2f6fc4':'#3fa34d';
 const CH=12,chunks=[];
 function initChunks(){tops();for(let y=0;y<MH;y+=CH)for(let x=0;x<MW;x+=CH){const c={x,y,objs:[],tiles:[],g:null,key:null};for(let j=y;j<Math.min(MH,y+CH);j++)for(let i=x;i<Math.min(MW,x+CH);i++)if('WQbf'.includes(map[j][i]))c.tiles.push([i,j,map[j][i]]);chunks.push(c)}
   for(const o of objs)chunks[Math.floor(o.y/CH)*Math.ceil(MW/CH)+Math.floor(o.x/CH)].objs.push(o)}
-const chunkKey=c=>QL.det+'_'+QL.leaf+c.objs.map(o=>(o.hide&&o.hide()?'x':'')+(KEYOF[o.k]?KEYOF[o.k](o):'')+(o.k==='clitmus'?S.q.c>=2:'')).join()+(c.tiles.some(t=>t[2]==='f')?S.q.s2>=2:'')+FX.noise+FX.model;
+const chunkKey=c=>QL.det+'_'+QL.leaf+c.objs.map(o=>(o.hide&&o.hide()?'x':'')+(KEYOF[o.k]?KEYOF[o.k](o):'')+(o.k==='clitmus'?S.q.c>=2:'')).join()+(c.tiles.some(t=>t[2]==='f')?S.q.s2>=2:'')+FX.noise+FX.model+FX.foliage;
 const WZ={n:2,c:2,a:3,k:1,t:4};
 const NOBASE={ctree:1,ncypress:1,apalm:1};
 function buildChunk(c){
@@ -16,7 +16,7 @@ function buildChunk(c){
     K.ao=1;K.y0=y;K.wz=WZ[zoneAt(x,z)]||1;K.at(x,y,z,K=>MODEL[o.k]?.(K,o),{ry:o.deco&&!'nlamptlamp'.includes(o.k)?hash(o.x,o.y,81)*6.28:0});if(hasLeaves(o))objLeaves(L,o)}
   K.y0=0;for(const [x,y,t] of c.tiles){K.wz=WZ[zoneAt(x,y)]||1;t==='b'?bridge(K,x,y):t==='f'?crops(K,x,y):FX.model?cityWall(K,x,y,t):K.box('dark','#b9b6ae',.98,1.7,.98,x+.5,0,y+.5,{b:0})}
   if(c.x===24&&c.y===36){K.ao=0;K.wz=4;rails(K)}
-  c.g=K.build();c.lv=L.build();if(c.lv){c.lv.visible=!!FX.foliage;c.g.add(c.lv)}scene.add(c.g);c.key=chunkKey(c);c.near=null
+  scatter(K,L,c);c.g=K.build();c.lv=L.build();if(c.lv){c.lv.visible=!!FX.foliage;c.g.add(c.lv)}scene.add(c.g);c.key=chunkKey(c);c.near=null
 }
 const chunkDist=c=>Math.hypot(Math.max(c.x-P.wx,0,P.wx-c.x-CH),Math.max(c.y-P.wz,0,P.wz-c.y-CH));
 // 잔디테일은 가까운 묶음만 그리고, 화질을 바꾸면 가까운 곳부터 한 묶음씩 다시 짓는다
@@ -72,7 +72,7 @@ const CAM={yaw:0,pitch:.6,dist:11,tx:0,ty:0,tz:0,d:11,p:.6,y:0,init:0};
 let topMap=null;
 function tops(){topMap=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)topMap[y*MW+x]='WQ'.includes(map[y][x])?2:0;const big={apalace:5.4,ktower:3.6,tfactory:3.1,treactor:2.8};
   for(const o of objs){if(o.deco||o.k==='sub'||o.k==='clitmus'||o.k==='barr')continue;const h=big[o.k]||(o.w*o.h>2?Math.min(TOPH[o.k]||0,3.2):0);for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)topMap[y*MW+x]=h}}
-function clearPitch(x,y,z,yaw,d){let m=0;const s=Math.sin(yaw),c=Math.cos(yaw);for(let t=.8;t<d*.95;t+=.4){const a=x+s*t,b=z+c*t,i=Math.floor(a),j=Math.floor(b),h=(inB(i,j)?topMap[j*MW+i]:0)+hAt(a,b)-y;if(h>.4)m=Math.max(m,Math.atan2(h*.92,t))}return Math.min(m,1.12)}
+function clearPitch(x,y,z,yaw,d){let m=0;const s=Math.sin(yaw),c=Math.cos(yaw);for(let t=.8;t<d*.95;t+=.4){const a=x+s*t,b=z+c*t,i=Math.floor(a),j=Math.floor(b),h=(inB(i,j)?topMap[j*MW+i]:0)+Math.min(hAt(a,b)*.6,2.6)-y;if(h>.4)m=Math.max(m,Math.atan2(h*.92,t))}return Math.min(m,1.12)}
 function stepCam(dt,tm){
   const talk=S.talk&&S.role?1:0,k=CAM.init?1-Math.exp(-dt*7):1,ks=CAM.init?1-Math.exp(-dt*3.2):1;
   let tx=P.wx,tz=P.wz,ty=P.gy+.75,d=CAM.dist,p=CAM.pitch,y=CAM.yaw;const port=cam.aspect<1;if(port)d*=1.12;
@@ -80,7 +80,7 @@ function stepCam(dt,tm){
   else if(talk){const t=S.talk.at;if(t){tx=lerp(tx,t[0],.5);tz=lerp(tz,t[1],.5)}d=Math.min(d,port?8.4:7.2);p=Math.min(p,.5);ty-=port?.95:.55}
   if(S.role)p=Math.max(p,clearPitch(tx,ty,tz,y,d));
   CAM.tx=lerp(CAM.tx,tx,k);CAM.ty=lerp(CAM.ty,ty,k);CAM.tz=lerp(CAM.tz,tz,k);CAM.d=lerp(CAM.d,d,ks);CAM.p=lerp(CAM.p,p,ks);CAM.y=turn(CAM.y,y,CAM.init?1-Math.exp(-dt*14):1);CAM.init=1;
-  const h=Math.cos(CAM.p)*CAM.d;cam.position.set(CAM.tx+Math.sin(CAM.y)*h,CAM.ty+Math.sin(CAM.p)*CAM.d,CAM.tz+Math.cos(CAM.y)*h);cam.position.y=Math.max(cam.position.y,hAt(cam.position.x,cam.position.z)+.9);
+  const h=Math.cos(CAM.p)*CAM.d;cam.position.set(CAM.tx+Math.sin(CAM.y)*h,CAM.ty+Math.sin(CAM.p)*CAM.d,CAM.tz+Math.cos(CAM.y)*h);cam.position.y=Math.max(cam.position.y,Math.min(hAt(cam.position.x,cam.position.z),1.2)+.9);
   cam.lookAt(CAM.tx,CAM.ty,CAM.tz);
   U.pl.value.set(S.role?P.wx:38.5,S.role?P.gy+.7:1.5,S.role?P.wz:29.5);U.see.value=S.role?1:0;FU.uGC.value.set(CAM.tx-Math.sin(CAM.y)*3.4,0,CAM.tz-Math.cos(CAM.y)*3.4);
   PU.uSc.value=vh/(2*Math.tan(cam.fov*Math.PI/360));
@@ -133,7 +133,7 @@ function worldMap(){const k=worldKey();if(mapImg&&mapKey===k)return mapImg;mapKe
 function applyFX(k){
   U.pbr.value=FX.pbr;U.sh.value=FX.shadow;U.emis.value=FX.emis;WU.uWat.value=FX.water;grass.visible=flowers.visible=!!FX.foliage;chunks.forEach(c=>c.lv&&(c.lv.visible=!!FX.foliage));
   if(!FX.pbr){scene.environment=null;envKey=''}else envKey='';
-  if(U.disp.value!==FX.noise){U.disp.value=FX.noise}if(!k||k==='noise'||k==='model'){syncWorld();P.gy=walkH(P.wx,P.wz)}
+  if(U.disp.value!==FX.noise){U.disp.value=FX.noise}if(!k||k==='noise'||k==='model'||k==='foliage'){syncWorld();P.gy=walkH(P.wx,P.wz)}
   if(!FX.pbr)scene.environment=null}
 function setQuality(k,keep){if(!QUAL[k])return;const od=QL.det;qual=k;QL=QUAL[k];U.par.value=QL.par;if(!keep)resScale=1;if(!grass)return;lazyB=1;if(od!==QL.det){for(const id in bodies){scene.remove(bodies[id].g);dispose(bodies[id].g);delete bodies[id]}warmL=[...npcs]}setShadowSize();makeGrass();makePointLights();rtM&&(vw=0);resize();applyFX('q')}
 const perf={t:0,n:0,low:0,wait:4};

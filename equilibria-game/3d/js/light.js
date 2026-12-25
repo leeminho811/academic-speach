@@ -4,10 +4,20 @@
 const SKYU={top:{value:C3('#3f7fc8')},hor:{value:C3('#cfe4f0')},glo:{value:C3('#ffd9a0')},sd:{value:V3(0,1,0)},sg:{value:1},star:{value:0},t:U.time,cl:{value:1}};
 const skyMat=new THREE.ShaderMaterial({uniforms:SKYU,side:THREE.BackSide,depthWrite:false,vertexShader:'varying vec3 vD;void main(){vD=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',
   fragmentShader:`varying vec3 vD;uniform vec3 top,hor,glo,sd;uniform float sg,star,t,cl;${GLN}
-  void main(){vec3 d=normalize(vD);float h=max(d.y,0.);vec3 c=mix(hor,top,pow(h,.52));float s=max(dot(d,sd),0.);c+=glo*(pow(s,6.)*.32+pow(s,60.)*.7)*sg;c+=glo*smoothstep(.9992,.9996,s)*14.*sg;
-    if(d.y>.02&&cl>.5){vec2 p=d.xz/(d.y+.18)*1.5+t*.006;float n=fbs(p),m=fbs(p*2.7+4.);float k=smoothstep(.5,.78,n*.72+m*.3)*smoothstep(.02,.2,d.y);vec3 cc=mix(hor*1.05,glo*1.1+hor*.4,pow(s,2.)*.6+.15*(1.-star));c=mix(c,cc,k*.75);}
-    if(star>.01){vec3 q=floor(d*170.);float r=h21(q.xy+q.z*7.7);c+=vec3(.8,.88,1.)*smoothstep(.9972,1.,r)*star*smoothstep(.0,.25,d.y)*2.2;}
-    if(d.y<0.)c=mix(hor*.75,hor*.45,min(1.,-d.y*3.));gl_FragColor=vec4(c,1.);}`});
+  float cd(vec2 p){return fbs(p)*.72+fbs(p*2.7+4.)*.3;}
+  void main(){vec3 d=normalize(vD);float h=max(d.y,0.);vec3 c=mix(hor,top,pow(h,.5));float s=max(dot(d,sd),0.);c+=glo*(pow(s,6.)*.3+pow(s,60.)*.6)*sg*(1.-star*.6);
+    vec3 A=normalize(cross(sd,vec3(0.,1.,.01))),B=cross(A,sd);vec2 m=vec2(dot(d,A),dot(d,B))/.05;float rr=dot(m,m)+(dot(d,sd)<0.?99.:0.);
+    if(star<.5)c+=glo*smoothstep(.9992,.9996,s)*14.*sg;
+    if(star>.01){ // 별: 크기와 빛깔이 저마다 다르고 은하수 둘레에 더 많다
+      float mw=exp(-pow(dot(d,normalize(vec3(.42,.5,-.75))),2.)*13.),md=fbs(d.xz*4.+d.y*3.);c+=mix(vec3(.10,.13,.26),vec3(.26,.2,.32),md)*mw*smoothstep(.3,.8,md)*star*.55*smoothstep(0.,.3,d.y);
+      for(int k=0;k<2;k++){float z=k==0?150.:260.;vec3 q=floor(d*z);float r=h21(q.xy+q.z*7.7);vec3 f=fract(d*z)-.5;float tw=.65+.35*sin(t*(1.5+r*40.)+r*600.);c+=mix(vec3(.65,.8,1.2),vec3(1.2,.95,.7),fract(r*91.))*smoothstep(k==0?.9972:.9962-mw*.004,1.,r)*smoothstep(.5,.12,length(f))*tw*star*smoothstep(0.,.22,d.y)*(k==0?3.4:1.5);}
+      // 달: 분화구와 그늘진 쪽이 있는 공
+      if(rr<1.){float z=sqrt(1.-rr),cr=smoothstep(.42,.62,fbs(m*1.7+7.))*.34+fbs(m*5.+3.)*.22,li=smoothstep(-.12,.5,dot(vec3(m,z),normalize(vec3(-.5,.3,.75))));c=mix(c,vec3(1.,.96,.86)*(1.1-cr)*li*2.7+vec3(.015,.02,.04),smoothstep(1.,.92,rr)*star);}
+      c+=vec3(.42,.52,.85)*(exp(-max(sqrt(rr)-1.,0.)*.62)*.3)*star;}
+    if(d.y>.01&&cl>.5){ // 구름: 해를 향한 쪽이 밝고 반대쪽은 그늘진다
+      vec2 p=d.xz/(d.y+.16)*1.3+t*.005;float n=cd(p),k=smoothstep(.5,.72,n)*smoothstep(.012,.15,d.y);
+      if(k>.004){float li=clamp((n-cd(p+normalize(sd.xz+1e-3)*.24))*3.4+.55,0.,1.);vec3 cc=mix(hor*.6+top*.16,hor*.62+glo*(.72-.5*star),li)+glo*pow(s,9.)*(1.-k)*.9*sg;c=mix(c,cc,k*.88);}}
+    if(d.y<0.)c=mix(hor*.8,hor*.45,min(1.,-d.y*3.));gl_FragColor=vec4(c,1.);}`});
 const skyScene=new THREE.Scene();
 const sky=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),skyMat);sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
 const sun=new THREE.DirectionalLight('#ffffff',3),hemi=new THREE.HemisphereLight('#bcd8f0','#8a7a5a',.8);
@@ -15,7 +25,7 @@ sun.castShadow=true;sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow
 {const c=sun.shadow.camera;c.near=1;c.far=90}
 function setShadowSize(){const c=sun.shadow.camera,r=QL.sr;c.left=c.bottom=-r;c.right=c.top=r;c.updateProjectionMatrix();sun.shadow.mapSize.set(QL.shadow,QL.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 // 시각(시)별 하늘: [위, 지평선, 해 주변, 햇빛색, 햇빛 세기, 하늘빛 세기, 노출]
-const TOD=[[0,'#070d22','#16233f','#7f9fd8','#9fb8ff',.75,.34,1.25],[4.6,'#0a1230','#22304f','#8fa8d8','#9fb8ff',.7,.34,1.25],[5.8,'#3d5a92','#e8b09a','#ffa56a','#ffc090',1.6,.8,1.12],[7.4,'#4c86c6','#f0d3ae','#ffd08a','#ffd4a0',3.1,.75,1.0],[10,'#3f82cc','#cfe4f0','#ffe8c0','#fff0d8',3.7,.9,.95],[14.5,'#3f82cc','#d2e4ee','#ffe4b8','#ffeecf',3.7,.9,.95],[16.8,'#4a78b8','#f2d6ac','#ffcb86','#ffd6a4',3.3,.82,1.0],[18.3,'#4a5a9c','#f2ad86','#ff9a5e','#ffb887',2.5,.95,1.08],[19.4,'#26346a','#b0708e','#ff7f70','#d498a8',1.0,.72,1.2],[20.3,'#0a1230','#25305a','#8098d0','#9fb4f4',.7,.35,1.25],[24,'#070d22','#16233f','#7f9fd8','#9fb8ff',.75,.34,1.25]].map(a=>[a[0],C3(a[1]),C3(a[2]),C3(a[3]),C3(a[4]),a[5],a[6],a[7]]);
+const TOD=[[0,'#0a1330','#1d2d50','#7f9fd8','#a9c0ff',.98,.6,1.3],[4.6,'#0d1740','#2a3a60','#8fa8d8','#a9c0ff',.92,.6,1.3],[5.8,'#3d5a92','#e8b09a','#ffa56a','#ffc090',1.6,.8,1.12],[7.4,'#4c86c6','#ecd6c2','#ffd498','#ffdcb0',3.1,.8,1.0],[10,'#3f82cc','#cfe4f0','#ffeccc','#fff4e4',3.6,.92,.95],[14.5,'#3f82cc','#d2e4ee','#ffe8c4','#fff2de',3.6,.92,.95],[16.8,'#4a7cc0','#ecd6c0','#ffcf98','#ffdcb4',3.3,.86,1.0],[18.3,'#4a5a9c','#f2ad86','#ff9a5e','#ffb887',2.5,.95,1.08],[19.4,'#26346a','#b0708e','#ff7f70','#d498a8',1.0,.72,1.2],[20.3,'#0d1740','#2c3968','#8098d0','#a9bcf6',.92,.6,1.3],[24,'#0a1330','#1d2d50','#7f9fd8','#a9c0ff',.98,.6,1.3]].map(a=>[a[0],C3(a[1]),C3(a[2]),C3(a[3]),C3(a[4]),a[5],a[6],a[7]]);
 const LIT={exp:1,night:0,hour:8,cz:{n:0,c:0,a:0,k:0,t:0}};
 let envs=null,envKey='';
 const nightF=()=>{const m=curMin();if(m>=1200||m<300)return 1;if(m>=1070)return (m-1070)/130;if(m<400)return (400-m)/100;return 0};
@@ -62,7 +72,7 @@ function updateLamps(tm){
   const n=LIT.night,p=U.pl.value,c=[...lampList],me=NPCI.merchant;if(npcShown(me))c.push({x:me.px/T+.75,y:.7,z:me.py/T+.6,c:LC.warm,i:9,day:0,r:6});
   c.push({x:38.5,y:5.8,z:28.5,c:balCol(),i:20,day:.12,r:13});
   for(const l of c)l.d=(l.x-p.x)**2+(l.z-p.z+1)**2;c.sort((a,b)=>a.d-b.d);
-  pls.forEach((l,i)=>{const q=c[i],k=q?FX.emis*Math.max(q.day,n)*smooth(QL.lights>3?18:13,8,Math.sqrt(q.d)):0;if(!q||k<=0){l.intensity=0;return}l.position.set(q.x,q.y+(hAt(q.x,q.z)>0?hAt(q.x,q.z):0),q.z);l.color.set(q.c);l.distance=q.r;l.intensity=q.i*k*(RM.matches?1:1+Math.sin(tm*7+q.x*3)*.05)});
+  pls.forEach((l,i)=>{const q=c[i],k=q?FX.emis*Math.max(q.day,n)*smooth(QL.lights>3?18:13,8,Math.sqrt(q.d)):0;if(!q||k<=0){l.intensity=0;return}l.position.set(q.x,q.y+(hAt(q.x,q.z)>0?hAt(q.x,q.z):0),q.z);l.color.set(q.c);l.distance=q.r;l.intensity=q.i*k*.8*(RM.matches?1:1+Math.sin(tm*7+q.x*3)*.05)});
 }
 
 /* =========================================================

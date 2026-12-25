@@ -15,7 +15,8 @@ const bodyAt=(()=>{const g=[];for(let y=0;y<MH;y++){g.push([]);for(let x=0;x<MW;
   return (x,y)=>{const i=Math.floor(x),j=Math.floor(y);return inB(i,j)?g[j][i]:''}})();
 const NATURAL={alake:1,ariver:1,amurk:1,cbtb:1,cphe:1,cmo:1};
 
-let dMt,dWa,dLa;                                            // 산 안쪽 깊이, 물 안쪽 깊이, 물까지 거리
+let dMt,dWa,dLa,dSo;                                        // 산 안쪽 깊이, 물 안쪽 깊이, 물까지 거리, 북쪽 빈터에서 남으로 떨어진 거리
+const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
 function chamfer(inside){ // inside=1인 점에서 가장 가까운 0까지의 거리(칸)
   const d=new Float32Array(GW*GH),a=1/GR,b=a*1.4142;for(let i=0;i<d.length;i++)d[i]=inside[i]?99:0;
   const rel=(i,j,k)=>{let v=d[k];if(!v)return;for(const [dx,dy,w] of k2){const x=i+dx,y=j+dy;if(x<0||y<0||x>=GW||y>=GH)continue;const t=d[y*GW+x]+w;if(t<v)v=t}d[k]=v};
@@ -34,6 +35,7 @@ function makeHeights(){
     const t=tAt(wx[k],wy[k]);mI[k]=t==='M'||t==='F'?1:0;wI[k]=bodyAt(wx[k],wy[k])?1:0;lI[k]=wI[k]?0:1;
   }
   dMt=chamfer(mI);dWa=chamfer(wI);dLa=chamfer(lI);
+  dSo=new Float32Array(GW*GH);for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const k=gi(i,j);dSo[k]=!mI[k]?0:j?Math.min(dSo[k-GW],i?dSo[k-GW-1]:99,i<GW-1?dSo[k-GW+1]:99)+1/GR:40}
   // 건물 주변은 평평하게
   const flat=new Float32Array((MW+2)*(MH+2));
   objs.forEach(o=>{if(o.deco)return;for(let y=o.y-1;y<=o.y+o.h;y++)for(let x=o.x-1;x<=o.x+o.w;x++)if(inB(x,y))flat[y*MW+x]=1});
@@ -45,8 +47,10 @@ function makeHeights(){
       const d=dMt[k],r=ridge(x*.21,y*.21,211,4),q=fbm(x*.8,y*.8,213,3);
       const st={n:[.35,.5,.8],c:[.7,.5,1],a:[1.35,.5,1.5],k:[1.1,.46,1.3],t:[1.2,.52,1.5]}[z];
       h=st[0]*smooth(0,.8,d)+Math.max(0,d-.5)*st[1]*.9+(r-.35)*st[2]*Math.min(d,5)*.42+(q-.5)*.5*Math.min(d,1);
+      h+=(ridge(x*.93,y*.93,217,2)-.42)*{n:.5,c:.5,a:.75,k:.5,t:.85}[z]*Math.min(d,1.2);   // 울퉁불퉁한 바위 턱
       if(z==='a')h=lerp(h,Math.round(h*1.7)/1.7,.45);                       // 층진 사암 절벽
-      h=Math.min(h,11);
+      // 빈터 남쪽의 산은 낮춘다. 남쪽에서 내려다보는 카메라를 가리지 않게
+      h=Math.max(.12,smin(Math.min(h,11),(.55+Math.min(dSo[k],3)*.42+Math.max(0,dSo[k]-3)*.1)*(.72+.56*q),.9));
     }else if(wI[k]){
       const b=bodyAt(wx[k],wy[k]);h=-.16-(b==='amurk'?.16:.5)*smooth(0,NATURAL[b]?.9:.3,dWa[k]);
     }else{
@@ -79,7 +83,7 @@ function makeHeights(){
       const b=bodyAt(wx[k],wy[k])||bodyAt(x,y);if(b==='nE'){w('salt',.8);w('sand',.2);col(k,n>.45?'#f1e8d4':'#c9b48e')}else{w('dirt',.6);w('sand',.4);col(k,z==='t'?'#5d5a55':z==='k'?'#d8dad2':'#b7a27a')}
     }else if(t==='f'){w('dirt',1);col(k,'#7a5638')}
     else if(z==='n'){
-      if(city||t==='p'){const m=Math.max(Math.abs(x-NC.x-.5),Math.abs(y-NC.y-.5)),lawn=t==='g'&&m>7.2&&n>.42?1:0;w('slab',1-lawn);w('grass',lawn);col(k,lawn?'#8fb85c':t==='p'?'#cdbb95':'#d8ccb2');g=lawn*.55}
+      if(city||t==='p'){const m=Math.max(Math.abs(x-NC.x-.5),Math.abs(y-NC.y-.5)),lawn=t==='g'&&m>7.2&&n>.42?1:0;w('slab',1-lawn);w('grass',lawn);col(k,lawn?'#8fb85c':t==='p'?'#c9bb9d':'#d3cab6');g=lawn*.55}
       else{w('grass',1);col(k,n>.5?'#8da65a':'#75944b');g=1}
     }else if(z==='c'){if(t==='p'){w('dirt',1);col(k,'#947b5e')}else{w('grass',.9);w('dirt',.1);col(k,n>.5?'#5c8a4a':'#46743f');g=1}}
     else if(z==='a'){if(city||t==='p'){w('slab',.75);w('sand',.25);col(k,t==='p'?'#c99f6c':'#d2b07c')}else{w('sand',1);col(k,n>.5?'#e8c48a':'#dcb277');const d=dLa[k];g=d<2.4?smooth(2.4,.5,d)*.55*(n>.4?1:.2):0}}
@@ -108,10 +112,11 @@ function makeHeightTex(){
 }
 function terrainMat(){
   const m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:1,envMapIntensity:.32});
-  return patch(m,{key:'ter',noise:1,uni:{uTA:{value:TA},uTN:{value:TN},uDisp:U.disp},
-    vp:'attribute vec4 w0,w1;varying vec4 vW0,vW1;varying vec3 vGN;uniform float uDisp;',
-    vert:'transformed.y*=uDisp;vW0=w0;vW1=w1;vGN=normal;',
-    fp:`varying vec4 vW0,vW1;varying vec3 vGN;uniform sampler2DArray uTA,uTN;vec3 tnA;vec4 tcA;
+  return patch(m,{key:'ter',noise:1,see:false,uni:{uCut:U.see,uTA:{value:TA},uTN:{value:TN},uDisp:U.disp,uHor:U.horC},
+    vp:'attribute vec4 w0,w1;varying vec4 vW0,vW1;varying vec3 vGN;uniform float uDisp,uCut;',
+    vert:`transformed.y*=uDisp;vW0=w0;vW1=w1;vGN=normal;
+      if(uCut>0.){vec2 a=cameraPosition.xz,ab=uPl.xz-a;float tt=clamp(dot(transformed.xz-a,ab)/max(dot(ab,ab),.01),0.,1.),ds=length(transformed.xz-a-ab*tt);transformed.y=min(transformed.y,max(mix(cameraPosition.y,uPl.y,tt)-.5+ds*ds*.26+step(.995,tt)*99.,min(transformed.y,.3)));}`,
+    fp:`varying vec4 vW0,vW1;varying vec3 vGN;uniform sampler2DArray uTA,uTN;uniform vec3 uHor;vec3 tnA;vec4 tcA;float pud;
       const float LS[8]=float[8](.42,.34,.3,.4,.62,.36,.24,.28);
       void lay(float w,int i,float brk,inout float tw){ if(w<.012)return;vec2 uv=vWP.xz*LS[i];vec4 c=texture(uTA,vec3(uv,float(i))),n=texture(uTN,vec3(uv,float(i)));
         if(i<3||i>5){vec4 c2=texture(uTA,vec3(uv*.37+.31,float(i)));c.rgb*=mix(vec3(1.),c2.rgb*1.35,.55);}
@@ -119,12 +124,17 @@ function terrainMat(){
       void rockL(float w,inout float tw){ if(w<.012)return;vec3 b=pow(abs(normalize(vGN)),vec3(4.));b/=b.x+b.y+b.z;vec3 p=vWP*LS[6];
         vec4 c=texture(uTA,vec3(p.zy,6.))*b.x+texture(uTA,vec3(p.xz,6.))*b.y+texture(uTA,vec3(p.xy,6.))*b.z;
         vec4 n1=texture(uTN,vec3(p.zy,6.)),n2=texture(uTN,vec3(p.xz,6.)),n3=texture(uTN,vec3(p.xy,6.));
-        float k=pow(w,1.4)*(.3+(n1.a*b.x+n2.a*b.y+n3.a*b.z)*1.5);tcA+=c*k;tw+=k;
-        vec3 q=vec3(0.,n1.y*2.-1.,n1.x*2.-1.)*b.x+vec3(n2.x*2.-1.,0.,n2.y*2.-1.)*b.y+vec3(n3.x*2.-1.,n3.y*2.-1.,0.)*b.z;tnA+=vec3(q.x,q.z,q.y)*k;}`,
+        int ax=b.x>b.y&&b.x>b.z?0:b.y>b.z?1:2;vec2 dq=(ax==0?p.zy:ax==1?p.xz:p.xy)*3.7+.17;vec4 cd=texture(uTA,vec3(dq,6.)),nd=texture(uTN,vec3(dq,6.));c.rgb*=mix(vec3(1.),cd.rgb*1.75,.75);
+        float sw=vns(vWP.xz*.33)*2.4,sb=vns(vec2(vWP.y*2.7+sw,1.7))*.6+vns(vec2(vWP.y*8.5+sw*1.6,4.1))*.4;c.rgb*=mix(1.,.72+.56*sb,1.-b.y*.8);
+        float k=pow(w,1.4)*(.3+(n1.a*b.x+n2.a*b.y+n3.a*b.z)*1.1+nd.a*.4);tcA+=c*k;tw+=k;vec2 e=(nd.xy*2.-1.)*.75;
+        vec3 q=(ax==0?vec3(0.,e.y,e.x):ax==1?vec3(e.x,0.,e.y):vec3(e.x,e.y,0.))+vec3(0.,n1.y*2.-1.,n1.x*2.-1.)*b.x+vec3(n2.x*2.-1.,0.,n2.y*2.-1.)*b.y+vec3(n3.x*2.-1.,n3.y*2.-1.,0.)*b.z;tnA+=vec3(q.x,q.z,q.y)*k;}`,
     map:`float tw=1e-4;tcA=vec4(0.);tnA=vec3(0.);
       lay(vW0.x,0,1.,tw);lay(vW0.y,1,1.,tw);lay(vW0.z,2,1.,tw);lay(vW0.w,3,0.,tw);lay(vW1.x,4,0.,tw);lay(vW1.y,5,0.,tw);rockL(vW1.z,tw);lay(vW1.w,7,1.,tw);
-      tcA/=tw;tnA/=tw;rgT=tcA.a;diffuseColor.rgb*=mix(vec3(.8),pow(tcA.rgb,vec3(1.9))*1.75,uPBR);diffuseColor.rgb*=mix(1.,.82+.36*fbs(vWP.xz*.16),uPBR);`,
-    nor:'vec3 gw=normalize(vGN+vec3(tnA.x,tnA.z,tnA.y)*1.15);normal=normalize((viewMatrix*vec4(gw,0.)).xyz);'});
+      tcA/=tw;tnA/=tw;rgT=tcA.a;diffuseColor.rgb*=mix(vec3(.8),pow(tcA.rgb,vec3(1.9))*1.75,uPBR);diffuseColor.rgb*=mix(1.,.82+.36*fbs(vWP.xz*.16),uPBR);
+      // 자갈길에 고인 물웅덩이
+      pud=vW1.x>.5?smoothstep(.63,.7,fbs(vWP.xz*.37+7.)-tcA.r*.1+.03)*uPBR:0.;diffuseColor.rgb*=mix(1.,.42,pud);rgT=mix(rgT,.05,pud);tnA*=1.-pud*.96;`,
+    nor:'vec3 gw=normalize(vGN+vec3(tnA.x,tnA.z,tnA.y)*1.15);normal=normalize((viewMatrix*vec4(gw,0.)).xyz);',
+    emis:'if(pud>.01){vec3 vD=normalize(cameraPosition-vWP);float fr=.05+.95*pow(1.-max(vD.y,0.),4.);totalEmissiveRadiance+=uHor*pud*fr*.75;}'});
 }
 function buildTerrain(){
   makeHeights();makeHeightTex();
@@ -139,7 +149,14 @@ function buildTerrain(){
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(n,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));g.setAttribute('w0',new THREE.BufferAttribute(a,4));g.setAttribute('w1',new THREE.BufferAttribute(b,4));g.setIndex(ix);
     const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.castShadow=true;terrain.add(m);
   }
-  scene.add(terrain);
+  // 먼 산: 지도 바깥을 성긴 격자로 둘러싸 지평선까지 이어 준다
+  const S=3,EX=84,X0=-MG-EX,Z0=-MG-EX,nx=Math.round((MW+2*MG+2*EX)/S),nz=Math.round((MH+2*MG+2*EX)/S),p=[],c=[],a=[],b=[],ix=[],ins=(x,z)=>x>-MG+1&&x<MW+MG-1&&z>-MG+1&&z<MH+MG-1,D=U.disp.value;U.disp.value=1;
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=X0+i*S,z=Z0+j*S,ex=Math.max(-MG-x,0,x-MW-MG),ez=Math.max(-MG-z,0,z-MH-MG),d=Math.hypot(ex,ez),k=zoneAt(x,z),r=ridge(x*.031,z*.031,261,4),q=ridge(x*.11,z*.11,263,3);
+    const far=1.5+Math.pow(r,1.5)*27*smooth(4,70,d)+q*3.4,h=d?lerp(hAt(x,z),far,smooth(0,24,d)):hAt(x,z)-.4,sn=smooth(12.5,16,h+q*2),g='nc'.includes(k)?smooth(.62,.42,q)*(1-sn):0;p.push(x,h,z);
+    a.push(g,0,k==='a'?.35*(1-sn):0,0);b.push(0,0,(1-g)*(1-sn)*(k==='a'?.65:1),sn);const o=lin(sn>.5?'#f2f6fa':{n:'#7f9258',c:'#567f4c',a:'#c99a6c',k:'#b4bfc2',t:'#6a615c'}[k]);c.push(o.r,o.g,o.b);
+    if(i<nx&&j<nz&&!(ins(x,z)&&ins(x+S,z+S)&&ins(x+S,z)&&ins(x,z+S))){const v=j*(nx+1)+i;ix.push(v,v+nx+1,v+1,v+1,v+nx+1,v+nx+2)}}
+  U.disp.value=D;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));g.setAttribute('w0',new THREE.Float32BufferAttribute(a,4));g.setAttribute('w1',new THREE.Float32BufferAttribute(b,4));g.setIndex(ix);g.computeVertexNormals();
+  const far=new THREE.Mesh(g,mat);far.receiveShadow=true;terrain.add(far);scene.add(terrain);
 }
 
 /* =========================================================
@@ -161,9 +178,15 @@ function waterLook(b){
     default:return ['#3f7d80','#1c4246','#ffffff',0,.82];
   }
 }
-const WU={uS:{value:BODIES.map(()=>V3())},uD:{value:BODIES.map(()=>V3())},uM:{value:BODIES.map(()=>V3())},uK:{value:BODIES.map(()=>new THREE.Vector2())},uRT:{value:null},uRM:{value:new THREE.Matrix4()},uRO:{value:0},uWat:{value:1}};
+const WU={uS:{value:BODIES.map(()=>V3())},uD:{value:BODIES.map(()=>V3())},uM:{value:BODIES.map(()=>V3())},uK:{value:BODIES.map(()=>V3(-1,0,0))},uRT:{value:null},uRM:{value:new THREE.Matrix4()},uRO:{value:0},uWat:{value:1}};
 let water=null,fall=null;
-function syncWater(){BODIES.forEach((b,i)=>{const L=waterLook(b);WU.uK.value[i].set(L?L[3]:-1,L?L[4]:0);if(L)[['uS',0],['uD',1],['uM',2]].forEach(([u,n])=>{const c=lin(L[n]);WU[u].value[i].set(c.r,c.g,c.b)})})}
+// 물이 바뀌면 목표값만 정해 두고 매 프레임 조금씩 다가간다. st: 얼룩이 보이는 정도
+const WGO=BODIES.map(()=>null);let wFirst=1;
+function syncWater(){BODIES.forEach((b,i)=>{const L=waterLook(b),g=WGO[i]={k:L?L[3]:-1,a:L?L[4]:0,c:L?[0,1,2].map(n=>{const c=lin(L[n]);return V3(c.r,c.g,c.b)}):null};
+  if(wFirst){WU.uK.value[i].set(g.k,g.a,1);if(L)['uS','uD','uM'].forEach((u,n)=>WU[u].value[i].copy(g.c[n]))}});wFirst=0}
+function stepWater(dt){const q=1-Math.exp(-dt*(RM.matches?30:.9));WGO.forEach((g,i)=>{if(!g)return;const K=WU.uK.value[i];if(g.k<0){if(K.x>=0){K.y=Math.max(0,K.y-dt*.35);if(!K.y)K.x=-1}return}
+  if(K.x<0){K.set(g.k,0,1);['uS','uD','uM'].forEach((u,n)=>WU[u].value[i].copy(g.c[n]))}
+  K.y=lerp(K.y,g.a,q);if(K.x!==g.k){K.z=Math.max(0,K.z-dt*.4);if(!K.z||!K.x)K.x=g.k}else{K.z=lerp(K.z,1,q);WU.uM.value[i].lerp(g.c[2],q)}WU.uS.value[i].lerp(g.c[0],q);WU.uD.value[i].lerp(g.c[1],q)})}
 function buildWater(){
   const p=[],n=[],f=[],b=[],E=.42;
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
@@ -176,27 +199,28 @@ function buildWater(){
   patch(m,{key:'wat',noise:1,see:false,uni:{...WU,uHT:U.hTex,uHS:U.hSize,uHor:U.horC,uSky:U.skyC},
     vp:'attribute vec2 aF;attribute float aB;varying vec2 vF;varying float vB;varying vec4 vRP;uniform mat4 uRM;uniform float uWat;',
     vert:'vF=aF;vB=aB;float wv=sin(position.x*2.1+uTime*1.6)*cos(position.z*1.7+uTime*1.2);transformed.y+=wv*.022*uWat*uWind;vRP=uRM*vec4(transformed,1.);',
-    fp:`varying vec2 vF;varying float vB;varying vec4 vRP;uniform vec3 uS[10],uD[10],uM[10];uniform vec2 uK[10];uniform sampler2D uHT,uRT;uniform vec4 uHS;uniform vec3 uHor,uSky;uniform float uRO,uWat;float foam;vec3 wN;
+    fp:`varying vec2 vF;varying float vB;varying vec4 vRP;uniform vec3 uS[10],uD[10],uM[10],uK[10];uniform sampler2D uHT,uRT;uniform vec4 uHS;uniform vec3 uHor,uSky;uniform float uRO,uWat;float foam,cau;vec3 wN;
       // 방향이 다른 잔물결 여섯 겹을 더하고, 노이즈로 일그러뜨려 규칙을 지운다
       vec3 wnor(vec2 p){float t=uTime;vec2 g=vec2(0.);p+=vec2(vns(p*.9+vF*t*.3),vns(p*.9+9.-vF*t*.25))*.9-vF*t*.55;float f=2.3,a=.075;vec2 d=normalize(vec2(.8,.6));
         for(int i=0;i<6;i++){float ph=dot(d,p)*f+t*(1.1+float(i)*.35);g+=d*cos(ph)*a*(.6+.4*sin(ph*.37));d=normalize(vec2(d.x*.36-d.y*.93,d.x*.93+d.y*.36)+.12);f*=1.42;a*=.86;}
         return normalize(vec3(-g.x,1.,-g.y));}`,
-    map:`int bi=int(vB+.5);vec2 kk=uK[bi];if(kk.x<-.5)discard;
+    map:`int bi=int(vB+.5);vec3 kk=uK[bi];if(kk.x<-.5)discard;
       vec4 ht=texture2D(uHT,(vWP.xz+uHS.xy)*uHS.zw+.5/vec2(textureSize(uHT,0)));float dep=max(0.,vWP.y-ht.x);
       wN=wnor(vWP.xz);vec3 cS=uS[bi],cD=uD[bi];float dd=smoothstep(.02,.42,dep);vec3 wc=mix(cS,cD,dd);
       float bl=fbs(vWP.xz*.8-vF*uTime*.35+wN.xz*.5);float al=mix(kk.y*.55,min(1.,kk.y+.2),dd);
-      if(kk.x>.5&&kk.x<1.5){wc=mix(wc,uM[bi],smoothstep(.52,.78,bl)*.75);al=max(al,.9);}
-      else if(kk.x>1.5&&kk.x<2.5){float m2=smoothstep(.46,.54,bl);wc=mix(mix(cS,cD,dd),mix(uM[bi]*1.25,uM[bi]*.75,dd),m2);}
-      else if(kk.x>2.5){float m3=smoothstep(5.6,8.2,vWP.z+(bl-.5)*3.);wc=mix(wc,mix(uM[bi]*1.3,uM[bi]*.85,dd),m3);al=mix(al,.86,m3);}
+      if(kk.x>.5&&kk.x<1.5){wc=mix(wc,uM[bi],smoothstep(.52,.78,bl)*.75*kk.z);al=mix(al,max(al,.9),kk.z);}
+      else if(kk.x>1.5&&kk.x<2.5){float m2=smoothstep(.46,.54,bl);wc=mix(wc,mix(uM[bi]*1.25,uM[bi]*.75,dd),m2*kk.z);}
+      else if(kk.x>2.5){float m3=smoothstep(5.6,8.2,vWP.z+(bl-.5)*3.);wc=mix(wc,mix(uM[bi]*1.3,uM[bi]*.85,dd),m3*kk.z);al=mix(al,.86,m3*kk.z);}
       float fe=dep+(fbs(vWP.xz*3.2-vF*uTime*.8)-.5)*.16;foam=smoothstep(.115,.03,fe)*.85;foam=max(foam,smoothstep(.02,.0,abs(fe-.17-.03*sin(uTime*1.3+vWP.x)))*.4);
       foam*=uWat;wc=mix(wc,vec3(1.),foam);al=max(al,foam);
+      {vec2 cq=(vWP.xz-(cameraPosition-vWP).xz/max((cameraPosition-vWP).y,.4)*-dep*.6)*.3+wN.xz*.02;float c1=texture2D(uNz,cq+vF*.02*uTime+uTime*vec2(.011,.007)).g,c2=texture2D(uNz,cq*1.13+.37-uTime*vec2(.009,.012)).g;cau=pow(max(0.,1.-abs(c1-c2)*4.6),6.)*smoothstep(.03,.2,dep)*(1.-al)*(1.-foam)*uWat;}
       if(uWat<.5){wc=vec3(.18,.42,.8);al=1.;if(kk.x<-.5)discard;}
       diffuseColor=vec4(wc,al);rgT=mix(.8,12.,foam);`,
     nor:'normal=normalize((viewMatrix*vec4(mix(vec3(0.,1.,0.),wN,uWat),0.)).xyz);',
     rough:'if(uWat<.5)roughnessFactor=1.;',
     emis:`vec3 vD=normalize(cameraPosition-vWP);float fr=.03+.97*pow(1.-max(dot(vD,normalize(mix(vec3(0.,1.,0.),wN,.6))),0.),5.);
       if(uWat>.5&&uRO>.5){vec2 ru=vRP.xy/vRP.w+wN.xz*.06;vec3 rc=texture2D(uRT,clamp(ru,.002,.998)).rgb;float rk=clamp(fr*2.2+.14,0.,.8)*(1.-foam);diffuseColor.rgb*=1.-rk*.6;totalEmissiveRadiance+=rc*rk;diffuseColor.a=max(diffuseColor.a,rk);}
-      float gl=pow(max(dot(reflect(-uSunD,wN),vD),0.),420.);totalEmissiveRadiance+=uSunC*gl*2.2*uWat*(1.-foam);`});
+      float gl=pow(max(dot(reflect(-uSunD,wN),vD),0.),420.);totalEmissiveRadiance+=uSunC*gl*2.2*uWat*(1.-foam);totalEmissiveRadiance+=uSunC*mix(vec3(.9,1.,.9),diffuseColor.rgb,.5)*cau*1.5*cloudS(vWP);`});
   water=new THREE.Mesh(g,m);water.receiveShadow=true;water.renderOrder=1;water.frustumCulled=false;scene.add(water);
   // 폭포: 절벽 위에서 못으로 떨어지는 곡면
   const pts=[[-3,2.62],[.6,2.6],[2.2,2.58],[2.75,2.5],[2.98,2.2],[3.08,1.5],[3.14,.7],[3.2,-.2]],cu=new THREE.CatmullRomCurve3(pts.map(q=>V3(0,q[1],q[0]))),fp=[],fu=[],SG=36,SX=10;

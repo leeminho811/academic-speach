@@ -4,11 +4,11 @@
 const FU={uGC:{value:V3()},uGR:{value:18}};
 let leafTex=null;
 function makeLeafTex(){ // 잎 다발 한 장을 그려 둔다 (흑백 명암 + 투명)
-  const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');
-  for(let i=0;i<26;i++){const a=i*2.399,d=Math.sqrt(i/26)*42,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,s=11+hash(i,1,71)*7,r=a+hash(i,2,71)*1.4,v=150+hash(i,3,71)*100|0;
-    g.save();g.translate(x,y);g.rotate(r);g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.moveTo(-s,0);g.quadraticCurveTo(0,-s*.75,s,0);g.quadraticCurveTo(0,s*.75,-s,0);g.fill();g.strokeStyle='rgba(60,60,60,.5)';g.lineWidth=1;g.beginPath();g.moveTo(-s,0);g.lineTo(s*.8,0);g.stroke();g.restore()}
-  const d=g.getImageData(0,0,128,128).data,u=new Uint8Array(d.length);for(let i=0;i<d.length;i+=4){const a=d[i+3];u[i]=u[i+1]=u[i+2]=a?d[i]:190;u[i+3]=a}
-  leafTex=new THREE.DataTexture(u,128,128,THREE.RGBAFormat);leafTex.magFilter=THREE.LinearFilter;leafTex.minFilter=THREE.LinearMipmapLinearFilter;leafTex.generateMipmaps=true;leafTex.needsUpdate=true;
+  const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.scale(2,2);
+  for(let i=0;i<34;i++){const a=i*2.399,d=Math.sqrt(1-i/34)*46,x=64+Math.cos(a)*d,y=64+Math.sin(a)*d,s=9+hash(i,1,71)*6,r=a+(hash(i,2,71)-.5)*1.3,v=120+i*2.4+hash(i,3,71)*50|0;
+    g.save();g.translate(x,y);g.rotate(r);g.fillStyle=`rgb(${v},${v},${v})`;g.beginPath();g.moveTo(-s,0);g.bezierCurveTo(-s*.5,-s*.62,s*.45,-s*.5,s*1.1,0);g.bezierCurveTo(s*.45,s*.5,-s*.5,s*.62,-s,0);g.fill();g.fillStyle='rgba(20,20,20,.16)';g.beginPath();g.moveTo(-s,0);g.bezierCurveTo(-s*.5,s*.62,s*.45,s*.5,s*1.1,0);g.fill();g.strokeStyle='rgba(40,40,40,.42)';g.lineWidth=.7;g.beginPath();g.moveTo(-s,0);g.lineTo(s*.95,0);for(let j=-2;j<3;j++){const q=j*s*.34;g.moveTo(q,0);g.lineTo(q+s*.26,-s*.3);g.moveTo(q,0);g.lineTo(q+s*.26,s*.3)}g.stroke();g.restore()}
+  const d=g.getImageData(0,0,256,256).data,u=new Uint8Array(d.length);for(let i=0;i<d.length;i+=4){const a=d[i+3];u[i]=u[i+1]=u[i+2]=a?d[i]:190;u[i+3]=a}
+  leafTex=new THREE.DataTexture(u,256,256,THREE.RGBAFormat);leafTex.magFilter=THREE.LinearFilter;leafTex.minFilter=THREE.LinearMipmapLinearFilter;leafTex.generateMipmaps=true;leafTex.needsUpdate=true;
 }
 let leafMat=null;
 function getLeafMat(){return leafMat||(leafMat=patch(new THREE.MeshStandardMaterial({map:leafTex,alphaTest:.42,side:THREE.DoubleSide,roughness:.72,envMapIntensity:.5}),{key:'leaf',oneSide:1,
@@ -20,7 +20,7 @@ function getLeafMat(){return leafMat||(leafMat=patch(new THREE.MeshStandardMater
 const quad=(()=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([-.5,-.5,0,.5,-.5,0,.5,.5,0,-.5,.5,0],3));g.setAttribute('normal',new THREE.Float32BufferAttribute([0,0,1,0,0,1,0,0,1,0,0,1],3));g.setAttribute('uv',new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);return g})();
 // 잎 덩어리: 중심 c, 반지름 r, 잎다발 n장, 색 고르기 함수
 class Leaves{constructor(){this.l=[]}
-  blob(cx,cy,cz,rx,ry,n,size,col,seed){for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996+seed,k=.78+hash(i,seed*7|0,72)*.3,nx=Math.cos(a)*r,nz=Math.sin(a)*r;this.l.push([cx+nx*rx*k,cy+y*ry*k,cz+nz*rx*k,nx,y,nz,size*(.75+hash(i,seed*5|0,73)*.5),col(i,nx,y,nz)])}}
+  blob(cx,cy,cz,rx,ry,n,size,col,seed){const q=(QL.det>1?2.1:QL.det?1.4:1)*QL.leaf;n=Math.max(5,Math.round(n*q));size*=Math.pow(q,-.44);for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,r=Math.sqrt(1-y*y),a=i*2.39996+seed,k=.78+hash(i,seed*7|0,72)*.3,nx=Math.cos(a)*r,nz=Math.sin(a)*r;this.l.push([cx+nx*rx*k,cy+y*ry*k,cz+nz*rx*k,nx,y,nz,size*(.75+hash(i,seed*5|0,73)*.5),col(i,nx,y,nz)])}}
   build(){const n=this.l.length;if(!n)return null;const g=quad.clone(),m=new THREE.InstancedMesh(g,getLeafMat(),n),N=new Float32Array(n*3),M=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),z=V3(0,0,1),d=V3();
     this.l.forEach(([x,y,z0,nx,ny,nz,s,c],i)=>{d.set(nx+(hash(i,1,74)-.5)*.9,ny*.7+(hash(i,2,74)-.5)*.6,nz+(hash(i,3,74)-.5)*.9).normalize();q.setFromUnitVectors(z,d);e.set(0,0,hash(i,4,74)*6.28);q.multiply(new THREE.Quaternion().setFromEuler(e));M.compose(V3(x,y,z0),q,V3(s,s,s));m.setMatrixAt(i,M);m.setColorAt(i,lin(c));N[i*3]=nx;N[i*3+1]=ny;N[i*3+2]=nz});
     g.setAttribute('aN',new THREE.InstancedBufferAttribute(N,3));m.castShadow=true;m.receiveShadow=true;return m}}
@@ -52,7 +52,7 @@ function makeGrass(){
     vert:`${ringBase}float ck=vns(gp*1.3+iO.zw*.4);float al=step(iO.z*.92,gh.g)*fd;float gl=(.2+.34*ck+iO.w*.14)*al*mix(.6,1.,gh.b);float th=iO.w*6.283;vec2 fw=vec2(cos(th),sin(th));
       float t=position.y;float wd=(vns(gp*.35-uTime*vec2(.7,.35))-.35)*.9+sin(uTime*2.6+gp.x*2.+gp.y*1.4+iO.z*5.)*.12;vec2 lean=fw.yx*vec2(-1.,1.)*(.22+iO.z*.35)+vec2(.85,.45)*wd*uWind;
       vec2 dp=gp-uPl.xz;float dl=length(dp);lean+=dp/max(dl,.05)*smoothstep(.62,.12,dl)*1.6;
-      float wB=.07*(1.+iO.z*.5)*step(.001,al);transformed=vec3(gp.x+fw.x*position.x*wB,gh.x*uDisp-.02+gl*t*(1.-.22*dot(lean,lean)*t),gp.y+fw.y*position.x*wB);transformed.xz+=lean*gl*t*t;
+      float wB=.058*(1.+iO.z*.5)*step(.001,al);transformed=vec3(gp.x+fw.x*position.x*wB,gh.x*uDisp-.02+gl*t*(1.-.22*dot(lean,lean)*t),gp.y+fw.y*position.x*wB);transformed.xz+=lean*gl*t*t;
       vH=t;float zc=gh.a;vec3 cn=mix(vec3(.20,.30,.065),vec3(.40,.42,.10),ck),cc=mix(vec3(.045,.17,.06),vec3(.17,.31,.085),ck),ca=vec3(.42,.36,.12);vTint=zc<1.?mix(cn,cc,zc):mix(cc,ca,zc-1.);vTint*=.82+.36*iO.z;
       vec3 gn=normalize(vec3(fw.y*.35*(position.x*2.),1.,-fw.x*.35*(position.x*2.))+vec3(lean.x,0.,lean.y)*.35);transformedNormal=normalize(normalMatrix*gn);vNormal=transformedNormal;`,
     fp:'varying float vH;varying vec3 vTint;',map:'diffuseColor.rgb=vTint*mix(.34,1.45,vH*vH*.6+vH*.4);rgT=.8;',

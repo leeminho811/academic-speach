@@ -21,7 +21,7 @@ function drawGfx(){
   $('gfxL').querySelectorAll('button').forEach((b,i)=>{b.setAttribute('aria-pressed',!!FX[TECH[i][0]]);b.classList.toggle('cur',i===lvl-1)});
   $('gfxQ').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',autoQ?b.dataset.q==='auto':b.dataset.q===qual));$('gfxNow').textContent=`지금 화질: ${QUAL[qual].name}`+(QL.vol?'':' · 이 화질에서는 빛줄기를 생략한다');
 }
-function setLevel(n){lvl=n;const o={...FX};TECH.forEach(([k],i)=>FX[k]=i<n?1:0);applyFX(o.noise!==FX.noise||o.model!==FX.model?undefined:'x');drawGfx()}
+function setLevel(n){lvl=n;const o={...FX};TECH.forEach(([k],i)=>FX[k]=i<n?1:0);applyFX(o.noise!==FX.noise||o.model!==FX.model||o.foliage!==FX.foliage?undefined:'x');drawGfx()}
 function toggleGfx(){const g=$('gfx');if(!g.hidden){closeGfx();return}if(S.modal)return;g.hidden=false;drawGfx();$('gfxR').focus({preventScroll:true})}
 function closeGfx(){$('gfx').hidden=true;$('gfxB').focus({preventScroll:true});cv.focus?.()}
 $('gfxL').innerHTML=TECH.map(t=>`<button type="button" aria-pressed="true">${t[1]}</button>`).join('');

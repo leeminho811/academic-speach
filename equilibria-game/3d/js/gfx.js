@@ -34,7 +34,7 @@ if(R3&&!R3.capabilities.isWebGL2)R3=null;
 const GL_OK=!!R3;
 if(R3){R3.shadowMap.enabled=true;R3.shadowMap.type=THREE.PCFSoftShadowMap;R3.info.autoReset=false}
 const scene=new THREE.Scene();
-const cam=new THREE.PerspectiveCamera(36,1.5,.3,190);
+const cam=new THREE.PerspectiveCamera(36,1.5,.3,240);
 
 /* ---------- 노이즈 (JS) ---------- */
 const mod=(x,n)=>((x%n)+n)%n;
@@ -81,7 +81,7 @@ function patch(m,o={}){
       float cloudS(vec3 p){if(uCS<.01)return 1.;vec2 q=(p.xz-uSunD.xz/max(uSunD.y,.25)*(9.-p.y))*.0105+vec2(uTime*.0034,uTime*.0012);float c=texture2D(uNz,q).r*.72+texture2D(uNz,q*2.7+.3).g*.28;return 1.-uCS*smoothstep(.5,.68,c);}\n`+(o.noise?GLN:'')+(o.fp||''));
     f=f.replace('#include <shadowmap_pars_fragment>',SHADOW_SRC);
     f=f.replace('#include <clipping_planes_fragment>',`if(uSee>0.){vec3 cd=uPl-cameraPosition;float L=length(cd);cd/=L;vec3 q=vWP-cameraPosition;float tt=dot(q,cd);float rr=length(q-cd*tt);
-      if(tt<L-.95&&vWP.y>.5){float k=smoothstep(.7,2.1,rr)+smoothstep(L-1.7,L-.95,tt)*.5;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>k+.05)discard;}}`);
+      if(tt<L-.95&&vWP.y>.5){float k=smoothstep(.7,2.1,rr)+smoothstep(L-1.7,L-.95,tt)*.5;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>k+.012)discard;}}`);
     f=f.replace('#include <map_fragment>',o.map||'');
     if(o.col)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.col);
     f=f.replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(1.,clamp(roughness*rgT*1.25,.05,1.),uPBR);`+(o.rough||''));
@@ -102,7 +102,7 @@ const KD={win:1,winOff:2,lamp:3,glow:4,glowN:5,sway:6,skin:7};
 const MDEF={
   stone:{t:'block',s:1.5,r:.95,w:1},brick:{t:'brick',s:1.3,r:1,w:1},roof:{t:'roof',s:1.1,r:.8,w:1},wood:{t:'wood',s:1,r:.95,w:1},plank:{t:'plank',s:1.25,r:.95,w:1},plaster:{t:'plaster',s:1.9,r:1,w:1},
   marble:{t:'marble',s:2,r:.8,w:1},quartz:{t:'quartz',s:1.7,r:.8,w:1},metal:{t:'metal',s:1.2,r:.85,m:.85,w:1},gold:{t:'metal',s:1.4,r:.46,m:1},
-  rock:{t:'cobble',s:2.4,r:1,w:1},bark:{t:'bark',s:1.1,r:1,w:1},cloth:{t:'cloth',s:.21,r:1},leather:{t:'leather',s:.42,r:.9},hair:{t:'hair',s:.2,r:.8,k:'skin'},scale:{t:'scale',s:1,r:.9,w:1},clay:{t:'plaster',s:.8,r:.78,w:1},
+  rock:{t:'cobble',s:2.4,r:1,w:1},crag:{t:'crag',s:1.5,r:1,w:1},bark:{t:'bark',s:1.1,r:1,w:1},cloth:{t:'cloth',s:.21,r:1},leather:{t:'leather',s:.42,r:.9},hair:{t:'hair',s:.2,r:.8,k:'skin'},scale:{t:'scale',s:1,r:.9,w:1},clay:{t:'plaster',s:.8,r:.78,w:1},
   paint:{r:.55},leafy:{r:.8,side:1},skin:{r:.62,k:'skin'},gem:{r:.14,sp:1},dark:{r:.9},flag:{t:'cloth',s:.21,r:1,k:'sway',side:1},sheet:{t:'cloth',s:.21,r:1,side:1},
   glass:{r:.1,op:1},
   win:{r:.16,k:'win'},winOff:{r:.12,k:'winOff'},lamp:{r:.4,k:'lamp'},glow:{r:.4,k:'glow'},glowN:{r:.4,k:'glowN'}

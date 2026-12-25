@@ -26,6 +26,7 @@ const PAT={
   cloth:(u,v)=>{const a=Math.sin(u*6.283*40)*.5+.5,b=Math.sin(v*6.283*40)*.5+.5,k=(Math.floor(u*40)+Math.floor(v*40))%2,n=fbm(u*6,v*6,97,4,6);const c=.82+(k?a:b)*.12+(n-.5)*.17;return [(k?a:b)*.7+n*.3,c,c,c,.93]},
   plank:(u,v)=>{const x=u*5,p=Math.floor(x),f=x-p,e=smooth(.0,.09,Math.min(f,1-f)),g=fbm(u*34,v*3+p*5,36+p,4,0)*.0+fbm(u*30,v*3,37,4,30),s=vn(u*170,v*7,38,170),ny=Math.min(Math.abs(v-.1),Math.abs(v-.9)),nl=smooth(.017,.01,Math.hypot((f-.5)*.2,ny));const c=.58+hash(p,1,39)*.22+(g-.5)*.34+(s-.5)*.12-nl*.3;return [e*.8+(g-.5)*.2+.1+nl*.1,c*(.36+.64*e),c*(.35+.63*e),c*(.33+.61*e),.74+g*.12-nl*.3]},
   scale:(u,v)=>{const rows=9,y=v*rows,r=Math.floor(y),x=u*9+(mod(r,2))*.5,fx=x-Math.floor(x)-.5,fy=y-r,arc=Math.sqrt(Math.max(0,.25-fx*fx)),h=smooth(0,.09,fy-(.5-arc)*.75)*(1-fy*.62),id=hash(mod(Math.floor(x),9),mod(r,rows),143),n=fbm(u*18,v*18,144,3,18);const c=.6+id*.2+h*.2+(n-.5)*.1;return [h*.95,c,c,c,.26+id*.16+(1-h)*.24]},
+  crag:(u,v)=>{const q=fbm(u*6,v*6,181,4,6),n=fbm(u*12+q*0,v*12,182,4,12),a=Math.abs(fbm(u*5,v*5,183,4,5)-.5),b2=Math.abs(fbm(u*9,v*9,184,3,9)-.5),ck=smooth(.032,0,a)*.8+smooth(.028,0,b2)*.4,m=vn(u*80,v*80,185,80),st=Math.sin((v*6+q*2.6)*6.283)*.5+.5,li=smooth(.63,.74,fbm(u*8,v*8,186,3,8));const c=.62+(q-.5)*.5+(n-.5)*.34+(m-.5)*.12+st*.07-ck*.3+li*.1;return [q*.4+n*.3+st*.1+m*.07-ck*.32+.1,c*(1-li*.03),c*(.985+li*.02),c*(.95-li*.05),.9-n*.1]},
   leather:(u,v)=>{const [d1,d2]=vor(u,v,22,145,1),n=fbm(u*6,v*6,147,4,6),e=smooth(0,.14,d2-d1);const c=.7+(n-.5)*.34+e*.12;return [e*.6+n*.4,c,c*.98,c*.95,.58+n*.24]},
   hair:(u,v)=>{const w=fbm(u*6,v*3,171,3,6)*.35,a=vn(u*26+w*3,v*3,172,0)*.0+vn(u*30,v*2,173,30),b=vn(u*78,v*4,174,78),g=fbm(u*8,v*2,175,3,8);const c=.62+a*.24+(b-.5)*.24+(g-.5)*.2;return [a*.6+b*.4,c,c,c,.5+b*.2]},
   // 땅 전용
@@ -79,12 +80,12 @@ function winArt(v,s){
 
 /* ---- 굽기 관리 ---- */
 const LAYERS=['grass','dirt','sand','slab','cobble','tile','rock','salt'];
-const WTX=['block','brick','roof','wood','plaster','marble','quartz','metal','cobble','bark','cloth','plank','scale','leather','hair','win0','win1','win2','win3'];
+const WTX=['block','brick','roof','wood','plaster','marble','quartz','metal','cobble','bark','cloth','plank','scale','leather','hair','crag','win0','win1','win2','win3'];
 const PAT_N=LAYERS.length+WTX.filter(n=>PAT[n]).length;
 const WTI=Object.fromEntries(WTX.map((n,i)=>[n,i]));
-const BUMP={block:2.1,brick:1.9,roof:2.6,wood:1,plaster:.62,marble:.34,quartz:1,metal:.3,cobble:2.3,bark:3,cloth:.32,plank:1.3,scale:1.7,leather:.7,hair:.9,grass:1.5,dirt:1.6,sand:1.2,slab:1.8,tile:.5,rock:2.5,salt:1.2};
+const BUMP={block:2.1,brick:1.9,roof:2.6,wood:1,plaster:.62,marble:.34,quartz:1,metal:.3,cobble:2.3,bark:3,cloth:.32,plank:1.3,scale:1.7,leather:.7,hair:.9,crag:2.6,grass:1.5,dirt:1.6,sand:1.2,slab:1.8,tile:.5,rock:2.5,salt:1.2};
 // 벽 재질별 시차(깊이) 정도
-const PARD=[.05,.03,.045,.014,0,0,.02,0,.055,.05,0,.016,.03,0,0,0,0,0,0];
+const PARD=[.05,.03,.045,.014,0,0,.02,0,.055,.05,0,.016,.03,0,0,.03,0,0,0,0];
 let TA=null,TN=null,WA=null,WN=null;               // 땅·벽 텍스처 배열
 const NZ=new THREE.DataTexture(new Uint8Array([128,128,128,128]),1,1,THREE.RGBAFormat);NZ.needsUpdate=true;U.nz.value=NZ;
 function workerSrc(){
