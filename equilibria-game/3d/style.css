@@ -66,6 +66,8 @@ kbd{font:600 14px/1 var(--body);border:1px solid #6d7c7e;border-radius:5px;paddi
 #stick{position:absolute;left:18px;bottom:22px;width:132px;height:132px;border-radius:50%;background:rgba(13,21,23,.42);border:1px solid rgba(243,234,215,.35);touch-action:none;display:grid;place-items:center}
 #knob{width:56px;height:56px;border-radius:50%;background:rgba(243,234,215,.82);display:block;pointer-events:none}
 #btnA{position:absolute;right:20px;bottom:44px;width:84px;height:84px;border-radius:50%;background:rgba(63,179,165,.9);color:#06201d;font-weight:600;font-size:17px;touch-action:none}
+#btnR{position:absolute;right:33px;bottom:142px;width:58px;height:58px;padding:0;border-radius:50%;background:rgba(13,21,23,.72);color:#f3ead7;font-weight:600;font-size:14px;touch-action:none}
+#btnR[aria-pressed=true]{background:#e2b95f;color:#1a1510}
 #toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:12;background:rgba(13,21,23,.92);border-radius:8px;padding:9px 18px;font-size:16px;text-align:center;width:max-content;max-width:min(560px,86%);pointer-events:none;box-shadow:0 6px 24px rgba(0,0,0,.35)}
 
 #app:has(#talk:not([hidden])) :is(#inv,.keys,#pad,#mm,.tl,.tr){visibility:hidden}

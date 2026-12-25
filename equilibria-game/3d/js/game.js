@@ -47,7 +47,7 @@ function blockedWhy(x,y){
   return '';
 }
 const passable=(x,y)=>!blockedWhy(x,y);
-const held=[],stick={x:0,y:0};let shift=false;
+const held=[],stick={x:0,y:0};let shift=false,dash=false;        // dash: 휴대폰의 달리기 버튼
 const busy=()=>S.modal||!!S.talk||!S.role;
 let bumpT=0;
 // 반지름 .26칸짜리 몸으로 칸 지도 위를 자유롭게 걷는다. 이미 걸쳐 있는 칸은 막지 않아 끼지 않는다
@@ -76,7 +76,7 @@ function update(dt){
   if(!busy()){for(const d of held){ix+=DIRS[d][0];iz+=DIRS[d][1]}}else ix=iz=0;
   const m=Math.min(1,Math.hypot(ix,iz));
   if(m>.12){
-    const a=Math.atan2(ix,iz)+CAM.yaw,sp=(shift||Math.hypot(stick.x,stick.y)>.93?6.6:4.4)*m;
+    const a=Math.atan2(ix,iz)+CAM.yaw,sp=(shift||(dash&&(stick.x||stick.y))?6.6:4.4)*m;
     P.ang=a;P.dir=Object.keys(YAW).reduce((b,k)=>Math.cos(YAW[k]-a)>Math.cos(YAW[b]-a)+1e-6?k:b,'down');
     let why;[moved,why]=moveBy(Math.sin(a)*sp*dt,Math.cos(a)*sp*dt);
     if(why&&moved<sp*dt*.5&&performance.now()-bumpT>2500){
@@ -176,9 +176,9 @@ addEventListener('keydown',e=>{
 });
 addEventListener('keyup',e=>{shift=e.shiftKey;const d=KEY[e.code];if(d){const i=held.indexOf(d);if(i>=0)held.splice(i,1)}});
 addEventListener('blur',()=>{held.length=0;shift=false;stick.x=stick.y=0});
-// 폰: 왼쪽 원판을 끌어 걷고(끝까지 밀면 달리기), 화면을 끌면 시점이 돈다
+// 폰: 왼쪽 원판을 끌어 걷고(끝까지 밀어도 키보드와 같은 속도), 달리기는 버튼으로 켠다. 화면을 끌면 시점이 돈다
 {const st=$('stick'),kn=$('knob');let id=null;
-  const mv=e=>{const r=st.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/(R*.72),y=(e.clientY-r.top-R)/(R*.72);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;kn.style.transform=`translate(${x*R*.55}px,${y*R*.55}px)`};
+  const mv=e=>{const r=st.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/(R*.85),y=(e.clientY-r.top-R)/(R*.85);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;kn.style.transform=`translate(${x*R*.55}px,${y*R*.55}px)`};
   const up=()=>{id=null;stick.x=stick.y=0;kn.style.transform=''};
   st.addEventListener('pointerdown',e=>{e.preventDefault();id=e.pointerId;st.setPointerCapture?.(id);mv(e)});
   st.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>st.addEventListener(ev,up))}
@@ -186,11 +186,14 @@ addEventListener('blur',()=>{held.length=0;shift=false;stick.x=stick.y=0});
   cv.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture?.(e.pointerId);mvd=0;pinch=0});
   cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);
     if(pt.size>1){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)CAM.dist=clamp(CAM.dist*pinch/d,5.5,17);pinch=d;return}
-    CAM.yaw-=dx*.0062;CAM.pitch=clamp(CAM.pitch+dy*.0045,.18,1.25)});
+    CAM.yaw-=dx*.0042;CAM.pitch=clamp(CAM.pitch+dy*.0032,.18,1.25)});
   ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{pt.delete(e.pointerId);pinch=0}));
   cv.addEventListener('wheel',e=>{e.preventDefault();CAM.dist=clamp(CAM.dist*Math.exp(e.deltaY*.0011),5.5,17)},{passive:false})}
 $('act').addEventListener('click',()=>{if(!S.talk)action()});
 $('btnA').addEventListener('pointerdown',e=>{e.preventDefault();action()});
+// 원판을 누른 채 다른 손가락으로도 눌리도록 pointerdown으로 받는다 (click은 키보드·보조 기기용)
+const toggleDash=()=>$('btnR').setAttribute('aria-pressed',dash=!dash);
+$('btnR').addEventListener('pointerdown',e=>{e.preventDefault();toggleDash()});$('btnR').addEventListener('click',e=>{if(!e.detail)toggleDash()});
 $('skip').addEventListener('click',skipCine);$('mm').addEventListener('click',()=>toggleGuide());
 $('talk').addEventListener('click',e=>{if(S.talk&&!S.talk.ask&&!e.target.closest('button'))nextLine()});
 $('book').addEventListener('click',()=>{if(!S.talk&&S.role)book()});
