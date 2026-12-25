@@ -126,7 +126,7 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw),tm=now/1000;last=now;U.time.value=tm%3600;
   update(dt);
   stepChunks(dt);if((syncT-=dt)<0&&!lazyB){syncT=.25;const k=worldKey();if(k!==frame.k||chunks.some(c=>c.key!==chunkKey(c))){syncWorld();frame.k=worldKey()}}
-  stepCam(dt,tm);updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
+  stepCam(dt,tm);updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepLife(dt,tm);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
   renderFrame(dt);overlay(tm);watchPerf(raw);
 }
 

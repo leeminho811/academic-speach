@@ -110,7 +110,7 @@ const WNAME={alake:'아시디아 호수',ariver:'아시디아 청록 강',amurk:
 const SNAP=fsm({t:{value:null},e:{value:1},op:{value:0}},'uniform sampler2D t;uniform float e,op;void main(){vec4 c=texture2D(t,vU);float a=op>.5?1.:c.a;vec3 x=c.rgb*e;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);gl_FragColor=vec4(pow(x,vec3(1./2.2)),a);}');
 SNAP.blending=THREE.NoBlending;
 function snap(camera,w,h,e,op){
-  const a=mkRT(w,h,{depthBuffer:true,samples:4}),b=new THREE.WebGLRenderTarget(w,h),d=new Uint8Array(w*h*4),hid=[grass,flowers,pts,sky].filter(Boolean),v=hid.map(o=>o.visible),au=R3.shadowMap.autoUpdate,se=U.see.value;
+  const a=mkRT(w,h,{depthBuffer:true,samples:4}),b=new THREE.WebGLRenderTarget(w,h),d=new Uint8Array(w*h*4),hid=[grass,flowers,pts,sky,flies].filter(Boolean),v=hid.map(o=>o.visible),au=R3.shadowMap.autoUpdate,se=U.see.value;
   hid.forEach(o=>o.visible=false);R3.shadowMap.autoUpdate=false;U.see.value=0;const ca=R3.getClearAlpha();R3.setClearColor(0,0);R3.setRenderTarget(a);R3.render(scene,camera);SNAP.uniforms.t.value=a.texture;SNAP.uniforms.e.value=e;SNAP.uniforms.op.value=op?1:0;pass(SNAP,b);R3.readRenderTargetPixels(b,0,0,w,h,d);
   R3.setRenderTarget(null);R3.setClearColor(0,ca);R3.shadowMap.autoUpdate=au;U.see.value=se;hid.forEach((o,i)=>o.visible=v[i]);a.dispose();b.dispose();
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)im.data.set(d.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);g.putImageData(im,0,0);return c}

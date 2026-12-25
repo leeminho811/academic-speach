@@ -99,6 +99,7 @@ O({k:'astall',v:0,name:'향신료 노점',use:'stall',x:8,y:34,w:2,h:1});
 O({k:'astall',v:1,name:'천막 노점',use:'stall',x:12,y:36,w:1,h:1});
 O({k:'amine',name:'화강암 광산 입구',use:'mine',x:4,y:42,w:3,h:2});
 O({k:'apipe',name:'숨겨진 유입관',use:'apipe',x:21,y:20});
+O({k:'acamel',name:'짐 낙타',x:20,y:32,w:2,h:1});
 // 알칼리아
 O({k:'khub',name:'알칼리아 기술 허브',use:'hub',x:65,y:18,w:5,h:3});
 O({k:'ktower',v:0,name:'대리석 연구탑',use:'house',x:59,y:19,w:3,h:2});

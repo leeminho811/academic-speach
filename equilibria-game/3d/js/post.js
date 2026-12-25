@@ -61,7 +61,7 @@ function pass(m,rt){FS.material=m;R3.setRenderTarget(rt);R3.render(fsS,fsC)}
 // 물에 비친 모습: 수면 아래로 뒤집은 카메라로 한 번 더 그린다
 const _clip=new THREE.Plane(),_c4=new THREE.Vector4(),_qv=new THREE.Vector4();
 function renderReflection(){
-  const hide=[water,grass,flowers,pts,fall];hide.forEach(o=>{o.userData.v=o.visible;o.visible=false});
+  const hide=[water,grass,flowers,pts,fall,flies];hide.forEach(o=>{o.userData.v=o.visible;o.visible=false});
   reflCam.projectionMatrix.copy(cam.projectionMatrix);const p=V3().setFromMatrixPosition(cam.matrixWorld),t=V3(0,0,-1).applyQuaternion(cam.quaternion).add(p);
   reflCam.position.set(p.x,2*WL-p.y,p.z);reflCam.up.set(0,-1,0).applyQuaternion(new THREE.Quaternion());reflCam.up.set(0,1,0).applyQuaternion(cam.quaternion);reflCam.up.y*=-1;reflCam.lookAt(t.x,2*WL-t.y,t.z);reflCam.updateMatrixWorld();
   WU.uRM.value.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(reflCam.projectionMatrix).multiply(reflCam.matrixWorldInverse);

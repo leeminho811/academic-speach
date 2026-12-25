@@ -49,9 +49,9 @@ async function load3D(){
     bar(.47,'산과 모래언덕을 빚는 중');await rest();buildTerrain();makeLeafTex();
     bar(.58,'강과 호수에 물을 채우는 중');await rest();buildWater();syncWater();initChunks();
     for(let i=0;i<chunks.length;i++){buildChunk(chunks[i]);if(i%3===2){bar(.6+.28*i/chunks.length,'다섯 왕국을 세우는 중');await rest()}}
-    bar(.9,'하늘과 등불을 켜는 중');await rest();setShadowSize();bakeEnvs();makeGrass();makeParticles();makePointLights();makeTrain();makeGem();rebuildLamps();
+    bar(.9,'하늘과 등불을 켜는 중');await rest();setShadowSize();bakeEnvs();makeGrass();makeParticles();makePointLights();makeTrain();makeGem();makeLife();rebuildLamps();
     P.gy=walkH(P.wx,P.wz);resize();addEventListener('resize',resize);applyFX('x');envKey='';frame.k=worldKey();
-    bar(.95,'빛을 계산하는 중');await rest();stepCam(0,0);updateLight();stepChars(.016,0);stepTrain(0);stepGem(0);renderFrame(.016);
+    bar(.95,'빛을 계산하는 중');await rest();stepCam(0,0);updateLight();stepChars(.016,0);stepTrain(0);stepGem(0);stepLife(0,0);renderFrame(.016);
     if(!S.role)title();bar(1,'준비 완료');await rest();$('load').classList.add('done');setTimeout(()=>$('load').hidden=true,700);$('hud').hidden=false;
     last=performance.now();warmL=npcs.slice().reverse();requestAnimationFrame(frame);
   }catch(e){console.error(e);$('ldT').textContent='3D 장면을 불러오지 못했다. 새로 고침해도 같으면 2D판을 이용해 줘. ('+(e?.message||e)+')'}
