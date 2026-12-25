@@ -9,9 +9,9 @@ const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 /* ---------- 화질 ----------
    det 모델 정밀도, ao 구석 그늘 표본 수, par 요철 깊이, dof 대화할 때 배경 흐림, leaf 잎 밀도, fine 잔디테일이 보이는 거리 */
 const QUAL={
-  ult:{name:'최상',px:2,msaa:4,shadow:4096,sr:21,grass:105000,gseg:4,gr:21,vol:28,refl:1,lights:7,tex:512,part:1,det:2,ao:14,par:1,dof:1,leaf:1.25,fine:15,aniso:8,deco:1},
-  hi:{name:'상',px:1.5,msaa:4,shadow:3072,sr:20,grass:62000,gseg:3,gr:19,vol:20,refl:1,lights:6,tex:512,part:1,det:2,ao:10,par:1,dof:1,leaf:1,fine:12,aniso:4,deco:1},
-  mid:{name:'중',px:1.15,msaa:2,shadow:2048,sr:19,grass:30000,gseg:2,gr:17,vol:12,refl:0,lights:4,tex:512,part:.7,det:1,ao:7,par:0,dof:0,leaf:.8,fine:9,aniso:4,deco:.6},
+  ult:{name:'최상',px:2,msaa:4,shadow:4096,sr:21,grass:105000,gseg:4,gr:21,vol:28,refl:1,lights:7,tex:512,part:1,det:2,ao:14,par:1,dof:1,leaf:1.25,fine:13,aniso:8,deco:1},
+  hi:{name:'상',px:1.5,msaa:4,shadow:3072,sr:20,grass:62000,gseg:3,gr:19,vol:20,refl:1,lights:6,tex:512,part:1,det:2,ao:10,par:1,dof:1,leaf:1,fine:8.5,aniso:4,deco:1},
+  mid:{name:'중',px:1.15,msaa:2,shadow:2048,sr:19,grass:30000,gseg:2,gr:17,vol:12,refl:0,lights:4,tex:512,part:.7,det:1,ao:7,par:0,dof:0,leaf:.8,fine:5.5,aniso:4,deco:.6},
   lo:{name:'하',px:.8,msaa:0,shadow:1024,sr:18,grass:9000,gseg:1,gr:15,vol:0,refl:0,lights:2,tex:256,part:.4,det:0,ao:0,par:0,dof:0,leaf:.6,fine:0,aniso:1,deco:.3}
 };
 let qual='hi',QL=QUAL.hi,autoQ=true,resScale=1;
@@ -164,13 +164,19 @@ function matOf(g,solid){ // g: m 기본, d 양면, g 유리
    fine 안에서 만든 부품은 가까이 갔을 때만 보이는 잔디테일이 된다
    ========================================================= */
 const _v=V3(),_n=V3(),_q=new THREE.Quaternion(),_e=new THREE.Euler(),_nm=new THREE.Matrix3(),_m4=new THREE.Matrix4(),_pa=V3(),_pb=V3(),NOO={};
+// 화질이 낮으면 둥근 도형의 각 수를 줄인다
+const seg=n=>QL.det>1?n:QL.det?Math.min(n,Math.max(12,Math.ceil(n*.75))):Math.min(n,Math.max(6,Math.ceil(n*.45)));
 const colC={};const lin=h=>colC[h]||(colC[h]=C3(h));
 class Kit{
   constructor(){this.b={};this.m=new THREE.Matrix4();this.ao=1;this.y0=0;this.wz=0;this.pre='';this.bn=null}
   at(x,y,z,f,o={}){const s=this.m;_e.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');const k=o.s||1;
     this.m=s.clone().multiply(new THREE.Matrix4().compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(_e),Array.isArray(k)?V3(...k):V3(k,k,k)));f(this);this.m=s;return this}
   fine(f){if(!QL.det)return this;const p=this.pre;this.pre='f';f(this);this.pre=p;return this}
+  // 그림자를 만들지 않는 부품 (기와, 잎: 밑판이 대신 그림자를 드리운다)
+  quiet(f){const p=this.pre;this.pre=p||'n';f(this);this.pre=p;return this}
   if(d,f,g){if(QL.det>=d)f(this);else g&&g(this);return this}
+  // 따로 도는 부품(톱니바퀴, 시곗바늘, 환풍기). sp: 1초에 도는 각도, fn: 각도를 돌려주는 함수
+  spin(x,y,z,f,o={}){const K=new Kit(),p=new THREE.Group();K.ao=0;K.y0=-9;K.wz=this.wz;K.solid=this.solid;f(K);p.matrixAutoUpdate=false;_e.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');p.matrix.compose(V3(x,y,z),new THREE.Quaternion().setFromEuler(_e),V3(1,1,1)).premultiply(this.m);const g=K.build({cast:false});p.add(g);(this.sp||(this.sp=[])).push({p,g,ax:o.ax||'z',sp:o.sp||0,fn:o.fn,far:o.far?60:22});return this}
   // g: 도형, k: 재질, c: 색, o:{rx,ry,rz,s,c2:위쪽 색, ly:무늬 번호, sw:흔들림 함수}
   put(g,k,c,x=0,y=0,z=0,o=NOO){
     const D=MDEF[k],s=o.s||1;_e.set(o.rx||0,o.ry||0,o.rz||0,'YXZ');_pa.set(x,y,z);Array.isArray(s)?_pb.set(s[0],s[1],s[2]):_pb.set(s,s,s);
@@ -179,6 +185,8 @@ class Kit{
     const keep=!!ix&&!!(own||g.userData.flat),n=keep?P0.length/3:ix?ix.length:P0.length/3;
     const P=new Float32Array(n*3),N=new Int16Array(n*4),C=new Uint8Array(n*4),Q=new Float32Array(n*2),M=new Uint8Array(n*4),bn=this.bn,S=bn!==null?new Uint8Array(n*4):null,W=S?new Uint8Array(n*4):null;
     const sc=1/(D.s||1),A=lin(c),Z=o.c2?lin(o.c2):null,ly=o.ly??(D.t?WTI[D.t]:-1),code=ly+1+32*(KD[D.k]||0),rg=clamp((o.r??D.r)*255,0,255),mt=(o.m??D.m??0)*255,wz=D.w?this.wz*63.75:0,sway=D.k==='sway';
+    // 손톱만 한 부품은 그림자를 만들지 않는다
+    let tiny='';if(!this.pre&&bn===null&&ly<21){let q=0;const kx=Math.hypot(E[0],E[1],E[2]);let a0=1e9,a1=-1e9,b0=1e9,b1=-1e9,c0=1e9,c1=-1e9;for(let i=0;i<P0.length;i+=3){const u=P0[i],v=P0[i+1],w=P0[i+2];if(u<a0)a0=u;if(u>a1)a1=u;if(v<b0)b0=v;if(v>b1)b1=v;if(w<c0)c0=w;if(w>c1)c1=w}q=Math.max((a1-a0)*kx,(b1-b0)*Math.hypot(E[4],E[5],E[6]),(c1-c0)*Math.hypot(E[8],E[9],E[10]));if(q<.17)tiny='n'}
     let yA=1e9,yB=-1e9;if(Z)for(let i=1;i<P0.length;i+=3){if(P0[i]<yA)yA=P0[i];if(P0[i]>yB)yB=P0[i]}const yr=yB-yA||1;
     const vert=(i,j,ax)=>{ // 원본 i번 점을 j번 자리에
       const lx=P0[i*3],lY=P0[i*3+1],lz=P0[i*3+2],a=N0[i*3],b=N0[i*3+1],e=N0[i*3+2];
@@ -198,15 +206,15 @@ class Kit{
     else{I=null;for(let t=0;t<n;t+=3){let i0=ix?ix[t]:t,i1=ix?ix[t+1]:t+1,i2=ix?ix[t+2]:t+2;if(flip){const q=i0;i0=i2;i2=q}let ax=0;
       if(!own){const X=Math.abs(N0[i0*3]+N0[i1*3]+N0[i2*3]),Y=Math.abs(N0[i0*3+1]+N0[i1*3+1]+N0[i2*3+1]),q=Math.abs(N0[i0*3+2]+N0[i1*3+2]+N0[i2*3+2]);ax=Y>=X&&Y>=q?1:X>q?0:2}
       vert(i0,t,ax);vert(i1,t+1,ax);vert(i2,t+2,ax)}}
-    const key=this.pre+(D.op?'g':D.side?'d':'m');(this.b[key]||(this.b[key]=[])).push({n,P,N,C,Q,M,I,S,W});
+    const key=(this.pre||tiny)+(D.op?'g':D.side?'d':'m');(this.b[key]||(this.b[key]=[])).push({n,P,N,C,Q,M,I,S,W});
     return this;
   }
   // 모서리를 살짝 깎은 상자 (y는 바닥)
-  box(k,c,w,h,d,x=0,y=0,z=0,o={}){return this.put(cbox(w,h,d,o.b??Math.min(.045,Math.min(w,h,d)*.16)),k,c,x,y+h/2,z,o)}
-  cyl(k,c,r0,r1,h,x=0,y=0,z=0,o={}){const g=new THREE.CylinderGeometry(r1,r0,h,o.n||18,1,!!o.open);g.userData.uv=[6.283*Math.max(r0,r1),h];return this.put(g,k,c,x,y+h/2,z,o)}
+  box(k,c,w,h,d,x=0,y=0,z=0,o={}){const e=Math.min(w,h,d),b=!QL.det||e<(QL.det>1?.02:.06)?0:o.b??Math.min(.045,e*.16);return this.put(cbox(w,h,d,b),k,c,x,y+h/2,z,o)}
+  cyl(k,c,r0,r1,h,x=0,y=0,z=0,o={}){const g=new THREE.CylinderGeometry(r1,r0,h,seg(o.n||18),1,!!o.open);g.userData.uv=[6.283*Math.max(r0,r1),h];return this.put(g,k,c,x,y+h/2,z,o)}
   lathe(k,c,pts,x=0,y=0,z=0,o={}){let L=0;for(let i=1;i<pts.length;i++)L+=Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
-    const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(Math.max(p[0],1e-4),p[1])),o.n||24,o.a0||0,o.al||Math.PI*2);g.userData.uv=[6.283*Math.max(...pts.map(p=>p[0])),L];return this.put(g,k,c,x,y,z,o)}
-  ball(k,c,r,x=0,y=0,z=0,o={}){const g=new THREE.SphereGeometry(r,o.n||14,Math.ceil((o.n||14)*.7));g.userData.uv=[6.283*r,3.14*r];return this.put(g,k,c,x,y,z,o)}
+    const g=new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(Math.max(p[0],1e-4),p[1])),seg(o.n||24),o.a0||0,o.al||Math.PI*2);g.userData.uv=[6.283*Math.max(...pts.map(p=>p[0])),L];return this.put(g,k,c,x,y,z,o)}
+  ball(k,c,r,x=0,y=0,z=0,o={}){const n=seg(o.n||14),g=new THREE.SphereGeometry(r,n,Math.ceil(n*.7));g.userData.uv=[6.283*r,3.14*r];return this.put(g,k,c,x,y,z,o)}
   dome(k,c,r,h,x=0,y=0,z=0,o={}){const p=[],q=QL.det?14:9;for(let i=0;i<=q;i++){const a=i/q*Math.PI/2;p.push([Math.cos(a)*r,Math.sin(a)*h])}return this.lathe(k,c,p,x,y,z,o)}
   onion(k,c,r,h,x=0,y=0,z=0,o={}){return this.lathe(k,c,[[.72,0],[.9,.08],[1.0,.16],[1.045,.25],[1.03,.35],[.96,.45],[.86,.53],[.72,.61],[.52,.7],[.36,.77],[.22,.83],[.13,.88],[.05,.95],[0,1]].map(p=>[p[0]*r,p[1]*h]),x,y,z,o)}
   // 박공지붕 (용마루가 x방향)
@@ -216,8 +224,8 @@ class Kit{
   arch(k,c,w,h,d,x=0,y=0,z=0,o={}){const g=new THREE.ExtrudeGeometry(archShape(w,h,o.pt),{depth:d,bevelEnabled:false,curveSegments:QL.det?10:6});return this.put(g,k,c,x,y,z-d/2,o)}
   // 임의의 윤곽을 두께 d로 밀어낸 판 (정면 +z)
   ext(k,c,pts,d,x=0,y=0,z=0,o={}){const s=pts instanceof THREE.Shape?pts:new THREE.Shape(pts.map(p=>new THREE.Vector2(...p)));const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:!!o.bv,bevelSize:o.bv||0,bevelThickness:o.bv||0,bevelSegments:1,curveSegments:o.cs||8});return this.put(g,k,c,x,y,z-d/2,o)}
-  tube(k,c,pts,r,o={}){const cu=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),!!o.loop),g=new THREE.TubeGeometry(cu,o.seg||Math.max(6,pts.length*4),r,o.n||8,!!o.loop);g.userData.uv=[cu.getLength(),6.283*r,1];return this.put(g,k,c,0,0,0,o)}
-  torus(k,c,R,r,x=0,y=0,z=0,o={}){const g=new THREE.TorusGeometry(R,r,o.m2||8,o.n||22,o.arc||Math.PI*2);g.userData.uv=[6.283*R,6.283*r];return this.put(g,k,c,x,y,z,o)}
+  tube(k,c,pts,r,o={}){const cu=new THREE.CatmullRomCurve3(pts.map(p=>V3(...p)),!!o.loop),g=new THREE.TubeGeometry(cu,seg(o.seg||Math.max(6,pts.length*4)),r,QL.det?o.n||8:Math.min(o.n||8,5),!!o.loop);g.userData.uv=[cu.getLength(),6.283*r,1];return this.put(g,k,c,0,0,0,o)}
+  torus(k,c,R,r,x=0,y=0,z=0,o={}){const g=new THREE.TorusGeometry(R,r,Math.min(o.m2||8,QL.det>1?8:QL.det?6:4),seg(o.n||22),o.arc||Math.PI*2);g.userData.uv=[6.283*R,6.283*r];return this.put(g,k,c,x,y,z,o)}
   // 노이즈로 일그러뜨린 바위
   rock(k,c,r,x=0,y=0,z=0,seed=1,o={}){const g=new THREE.IcosahedronGeometry(r,o.d??2),p=g.attributes.position;
     for(let i=0;i<p.count;i++){_v.fromBufferAttribute(p,i);const u=_v.clone().normalize(),q=.72+fbm(u.x*1.7+seed*3.1+9,u.y*1.7+u.z*1.3+seed+9,seed,3)*.62;_v.multiplyScalar(q);p.setXYZ(i,_v.x,_v.y*(o.fl||.8),_v.z)}
@@ -235,8 +243,9 @@ class Kit{
     const g=new THREE.BufferGeometry(),A=THREE.BufferAttribute;g.setAttribute('position',new A(P,3));g.setAttribute('normal',new A(N,4,true));g.setAttribute('uv',new A(Q,2));g.setAttribute('aC',new A(C,4,true));g.setAttribute('aM',new A(M,4,true));
     if(sk){g.setAttribute('skinIndex',new A(S,4));g.setAttribute('skinWeight',new A(W,4,true))}g.setIndex(new A(I,1));return g}
   build(o={}){const G=new THREE.Group();G.userData.fine=[];
-    for(const k in this.b){const t=k.slice(-1),fine=k.length>1,g=this.gather(this.b[k]),m=o.skel?new THREE.SkinnedMesh(g,matOf(t,this.solid)):new THREE.Mesh(g,matOf(t,this.solid));
-      m.castShadow=t!=='g'&&!fine&&o.cast!==false;m.receiveShadow=true;if(t==='g')m.renderOrder=3;if(fine)G.userData.fine.push(m);if(o.skel){m.bind(o.skel,new THREE.Matrix4());m.frustumCulled=false}G.add(m)}
+    for(const k in this.b){const t=k.slice(-1),fine=k[0]==='f',g=this.gather(this.b[k]),m=o.skel?new THREE.SkinnedMesh(g,matOf(t,this.solid)):new THREE.Mesh(g,matOf(t,this.solid));
+      m.castShadow=t!=='g'&&k.length<2&&o.cast!==false;m.receiveShadow=true;if(t==='g')m.renderOrder=3;if(fine)G.userData.fine.push(m);if(o.skel){m.bind(o.skel,new THREE.Matrix4());m.frustumCulled=false}G.add(m)}
+    if(this.sp){for(const s of this.sp)G.add(s.p);G.userData.spin=this.sp;this.sp=null}
     this.b={};return G}
 }
 /* ---- 도형 만들기 ---- */

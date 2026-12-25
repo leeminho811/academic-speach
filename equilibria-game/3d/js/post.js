@@ -55,12 +55,13 @@ function renderReflection(){
 }
 const GR3={n:[[1.03,1.0,.95],1.08,[.006,.006,.016]],c:[[.98,1.01,.98],1.08,[0,.014,.02]],a:[[1.04,1.0,.94],1.06,[.014,.008,.014]],k:[[.96,1.01,1.05],1.02,[.0,.012,.02]],t:[[1.05,.99,.93],1.0,[.018,.008,.004]]};
 const gz={t:V3(1,1,1),s:1.1,l:V3()};
-let visWater=true;
+let visWater=true,shN=0;
 function renderFrame(dt){
   R3.info.reset();cam.updateMatrixWorld();
   const g=GR3[S.zone]||GR3.n,k=1-Math.exp(-dt*1.6);gz.t.lerp(_v.set(...g[0]),k);gz.s=lerp(gz.s,g[1],k);gz.l.lerp(_n.set(...g[2]),k);
-  const n=LIT.night,refl=QL.refl&&FX.water&&rtR&&visWater&&bodyNear();WU.uRO.value=refl?1:0;if(refl){sun.shadow.needsUpdate=true;R3.shadowMap.autoUpdate=true;if(!sun.shadow.map){R3.setRenderTarget(rtM);R3.render(scene,cam)}renderReflection()}
-  R3.setRenderTarget(rtM);R3.render(scene,cam);
+  const n=LIT.night,refl=QL.refl&&FX.water&&rtR&&visWater&&bodyNear();WU.uRO.value=refl?1:0;if(refl){if(!sun.shadow.map){R3.shadowMap.needsUpdate=true;R3.setRenderTarget(rtM);R3.render(scene,cam)}renderReflection()}
+  // 그림자 지도는 두 프레임에 한 번만 새로 그린다 (최상 화질은 매번)
+  R3.shadowMap.autoUpdate=false;R3.shadowMap.needsUpdate=qual==='ult'||!sun.shadow.map||!(shN=(shN+1)&1);R3.setRenderTarget(rtM);R3.render(scene,cam);
   const iv=COMP.uniforms.uIV.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse),vol=FX.vol&&QL.vol&&sun.shadow.map;
   if(vol){const u=VOL.uniforms;if(VOL.defines?.STEPS!==QL.vol){VOL.defines={STEPS:QL.vol};VOL.needsUpdate=true}u.tD.value=rtM.depthTexture;u.tS.value=sun.shadow.map.texture;u.uIV.value.copy(iv);u.uSM.value.copy(sun.shadow.matrix);u.uCP.value.copy(cam.position);u.uSC.value.copy(sun.color).multiplyScalar(sun.intensity*.5);u.uAC.value.copy(U.horC.value);
     const h=LIT.hour,gold=Math.max(smooth(8.6,6.6,h)*smooth(5.2,6,h),smooth(16,18,h)*smooth(19.9,19,h));u.uDen.value=({n:.011,c:.017,a:.012,k:.009,t:.015}[S.zone]||.014)*(1+gold*.8+n*.45);u.uAmb.value=.05+.08*n;pass(VOL,rtV)}

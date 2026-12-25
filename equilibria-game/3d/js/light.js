@@ -12,8 +12,8 @@ const skyScene=new THREE.Scene();
 const sky=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),skyMat);sky.frustumCulled=false;sky.renderOrder=-10;scene.add(sky);
 const sun=new THREE.DirectionalLight('#ffffff',3),hemi=new THREE.HemisphereLight('#bcd8f0','#8a7a5a',.8);
 sun.castShadow=true;sun.shadow.bias=-.0006;sun.shadow.normalBias=.035;sun.shadow.radius=1.6;scene.add(sun,sun.target,hemi);
-{const c=sun.shadow.camera;c.left=c.bottom=-19;c.right=c.top=19;c.near=1;c.far=90}
-function setShadowSize(){sun.shadow.mapSize.set(QL.shadow,QL.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
+{const c=sun.shadow.camera;c.near=1;c.far=90}
+function setShadowSize(){const c=sun.shadow.camera,r=QL.sr;c.left=c.bottom=-r;c.right=c.top=r;c.updateProjectionMatrix();sun.shadow.mapSize.set(QL.shadow,QL.shadow);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
 // 시각(시)별 하늘: [위, 지평선, 해 주변, 햇빛색, 햇빛 세기, 하늘빛 세기, 노출]
 const TOD=[[0,'#070d22','#16233f','#7f9fd8','#9fb8ff',.75,.34,1.25],[4.6,'#0a1230','#22304f','#8fa8d8','#9fb8ff',.7,.34,1.25],[5.8,'#3d5a92','#e8b09a','#ffa56a','#ffc090',1.6,.8,1.12],[7.4,'#4c86c6','#f0d3ae','#ffd08a','#ffd4a0',3.1,.75,1.0],[10,'#3f82cc','#cfe4f0','#ffe8c0','#fff0d8',3.7,.9,.95],[14.5,'#3f82cc','#d2e4ee','#ffe4b8','#ffeecf',3.7,.9,.95],[16.8,'#4a78b8','#f2d6ac','#ffcb86','#ffd6a4',3.3,.82,1.0],[18.3,'#4a5a9c','#f2ad86','#ff9a5e','#ffb887',2.5,.95,1.08],[19.4,'#26346a','#b0708e','#ff7f70','#d498a8',1.0,.72,1.2],[20.3,'#0a1230','#25305a','#8098d0','#9fb4f4',.7,.35,1.25],[24,'#070d22','#16233f','#7f9fd8','#9fb8ff',.75,.34,1.25]].map(a=>[a[0],C3(a[1]),C3(a[2]),C3(a[3]),C3(a[4]),a[5],a[6],a[7]]);
 const LIT={exp:1,night:0,hour:8,cz:{n:0,c:0,a:0,k:0,t:0}};
@@ -34,12 +34,12 @@ function bakeEnvs(){ // 낮·노을·밤 하늘을 반사용 환경맵으로 굽
 }
 const _ld=V3(),_lm=new THREE.Matrix4(),_lt=V3();
 function updateLight(){
-  const h=curMin()/60,L=skyAt(h),n=nightF();LIT.hour=h;LIT.night=n;LIT.exp=L.exp;U.night.value=n;SKYU.star.value=n;SKYU.sg.value=h>5.2&&h<19.9?1:.5;
+  const h=curMin()/60,L=skyAt(h),n=nightF();LIT.hour=h;LIT.night=n;LIT.exp=L.exp;U.night.value=n;U.cs.value=FX.shadow&&S.role?lerp(.5,.0,n):0;SKYU.star.value=n;SKYU.sg.value=h>5.2&&h<19.9?1:.5;
   const key=n>.6?'night':(h<7||h>16.9)?'dusk':'day';if(envs&&key!==envKey){envKey=key;scene.environment=envs[key]}
   sun.intensity=L.sun;hemi.intensity=L.hem*(FX.pbr?.62:1.4);hemi.color.copy(SKYU.top.value).lerp(SKYU.hor.value,.55);hemi.groundColor.set('#8d7c5e').multiplyScalar(.55+.45*(1-n));
   U.sun.value.copy(SKYU.sd.value);U.sunC.value.copy(sun.color).multiplyScalar(L.sun*.33);U.skyC.value.copy(SKYU.top.value);U.horC.value.copy(SKYU.hor.value);
   // 그림자 카메라는 주인공을 따라가되 텍셀 단위로만 움직여 떨림을 막는다
-  const f=U.pl.value,D=SKYU.sd.value;_lm.lookAt(D,V3(),V3(0,1,0));const R=new THREE.Matrix4().copy(_lm).invert(),tx=38/QL.shadow;_lt.set(f.x,0,f.z-3).applyMatrix4(R);_lt.x=Math.round(_lt.x/tx)*tx;_lt.y=Math.round(_lt.y/tx)*tx;_lt.applyMatrix4(_lm);
+  const f=U.pl.value,D=SKYU.sd.value;_lm.lookAt(D,V3(),V3(0,1,0));const R=new THREE.Matrix4().copy(_lm).invert(),tx=2*QL.sr/QL.shadow;_lt.set(f.x,0,f.z-3).applyMatrix4(R);_lt.x=Math.round(_lt.x/tx)*tx;_lt.y=Math.round(_lt.y/tx)*tx;_lt.applyMatrix4(_lm);
   sun.target.position.copy(_lt);sun.position.copy(_lt).addScaledVector(D,42);sun.target.updateMatrixWorld();
 }
 

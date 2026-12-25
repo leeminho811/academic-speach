@@ -5,7 +5,7 @@ const balCol=()=>S.I>0?'#e2c52c':S.I<0?'#2f6fc4':'#3fa34d';
 const CH=12,chunks=[];
 function initChunks(){tops();for(let y=0;y<MH;y+=CH)for(let x=0;x<MW;x+=CH){const c={x,y,objs:[],tiles:[],g:null,key:null};for(let j=y;j<Math.min(MH,y+CH);j++)for(let i=x;i<Math.min(MW,x+CH);i++)if('WQbf'.includes(map[j][i]))c.tiles.push([i,j,map[j][i]]);chunks.push(c)}
   for(const o of objs)chunks[Math.floor(o.y/CH)*Math.ceil(MW/CH)+Math.floor(o.x/CH)].objs.push(o)}
-const chunkKey=c=>c.objs.map(o=>(o.hide&&o.hide()?'x':'')+(KEYOF[o.k]?KEYOF[o.k](o):'')+(o.k==='clitmus'?S.q.c>=2:'')).join()+(c.tiles.some(t=>t[2]==='f')?S.q.s2>=2:'')+FX.noise+FX.model;
+const chunkKey=c=>QL.det+'_'+QL.leaf+c.objs.map(o=>(o.hide&&o.hide()?'x':'')+(KEYOF[o.k]?KEYOF[o.k](o):'')+(o.k==='clitmus'?S.q.c>=2:'')).join()+(c.tiles.some(t=>t[2]==='f')?S.q.s2>=2:'')+FX.noise+FX.model;
 const WZ={n:2,c:2,a:3,k:1,t:4};
 const NOBASE={ctree:1,ncypress:1,apalm:1};
 function buildChunk(c){
@@ -15,9 +15,17 @@ function buildChunk(c){
     if(!FX.model&&!o.deco){K.at(x,y,z,K=>K.box('dark','#b9b6ae',o.w*.86,(TOPH[o.k]||1.2)*.72,o.h*.86,0,0,0,{b:0}));continue}
     K.ao=1;K.y0=y;K.wz=WZ[zoneAt(x,z)]||1;K.at(x,y,z,K=>MODEL[o.k]?.(K,o),{ry:o.deco&&!'nlamptlamp'.includes(o.k)?hash(o.x,o.y,81)*6.28:0});if(hasLeaves(o))objLeaves(L,o)}
   K.y0=0;for(const [x,y,t] of c.tiles){K.wz=WZ[zoneAt(x,y)]||1;t==='b'?bridge(K,x,y):t==='f'?crops(K,x,y):FX.model?cityWall(K,x,y,t):K.box('dark','#b9b6ae',.98,1.7,.98,x+.5,0,y+.5,{b:0})}
-  if(c.x===24&&c.y===36){K.ao=0;rails(K)}
-  c.g=K.build();c.lv=L.build();if(c.lv){c.lv.visible=!!FX.foliage;c.g.add(c.lv)}scene.add(c.g);c.key=chunkKey(c)
+  if(c.x===24&&c.y===36){K.ao=0;K.wz=4;rails(K)}
+  c.g=K.build();c.lv=L.build();if(c.lv){c.lv.visible=!!FX.foliage;c.g.add(c.lv)}scene.add(c.g);c.key=chunkKey(c);c.near=null
 }
+const chunkDist=c=>Math.hypot(Math.max(c.x-P.wx,0,P.wx-c.x-CH),Math.max(c.y-P.wz,0,P.wz-c.y-CH));
+// 잔디테일은 가까운 묶음만 그리고, 화질을 바꾸면 가까운 곳부터 한 묶음씩 다시 짓는다
+let lazyB=0,warmL=[],warmT=0;
+function stepChunks(dt){for(const c of chunks){const n=chunkDist(c)<QL.fine;if(c.g&&c.near!==n){c.near=n;for(const m of c.g.userData.fine)m.visible=n}}
+  if(lazyB){let b=null,d=1e9;for(const c of chunks)if(c.key!==chunkKey(c)){const e=chunkDist(c);if(e<d){d=e;b=c}}b?buildChunk(b):lazyB=0;return}
+  if(warmL.length&&(warmT-=dt)<0){warmT=.15;const n=warmL.pop();if(!bodies[n.id]){charOf(n.id,n.look).g.visible=false}}}
+// 가까운 톱니바퀴·시곗바늘·환풍기를 돌린다
+function stepSpin(dt){for(const c of chunks){const L=c.g&&c.g.userData.spin;if(!L)continue;const d=chunkDist(c);for(const s of L){s.p.visible=d<s.far;if(!s.p.visible)continue;if(s.fn)s.g.rotation[s.ax]=s.fn();else if(s.sp&&!RM.matches)s.g.rotation[s.ax]+=s.sp*dt}}}
 function syncWorld(){for(const c of chunks)if(c.key!==chunkKey(c))buildChunk(c);syncWater();rebuildLamps()}
 
 /* ---- 인물 ---- */
@@ -29,12 +37,13 @@ const wrapA=d=>((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
 // 몸의 방향을 기준으로 상대를 바라보는 각도 [좌우, 위아래]
 const lookAng=(b,x,y,z,tx,ty,tz)=>[wrapA(Math.atan2(tx-x,tz-z)-b.ang),Math.atan2(y-ty,Math.max(.5,Math.hypot(tx-x,tz-z)))];
 const turn=(a,b,k)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k};
-function stepChars(dt,tm){
+const camF=new THREE.Frustum(),_ps=new THREE.Matrix4(),_sp=new THREE.Sphere(V3(),2.8);
+function stepChars(dt,tm){cam.updateMatrixWorld();camF.setFromProjectionMatrix(_ps.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
   const kt=1-Math.exp(-dt*12);
   const sp=S.talk&&S.role?S.talk.lines[S.talk.i][0]:null,at=S.talk&&S.talk.at;
   if(S.role){const b=charOf('me',S.role);b.g.visible=true;b.ang=turn(b.ang,P.ang,kt);b.mv=lerp(b.mv,Math.min(1,P.spd/2.6),kt);b.run=lerp(b.run,smooth(2.8,6.4,P.spd),kt);b.g.position.set(P.wx,P.gy,P.wz);b.g.rotation.y=b.ang;
     const tg=P.target,q=at?[at[0],1.15,at[1]]:tg&&b.mv<.3?[tg.cx,tg.n?1.15:tg.w?.1:.8,tg.cz]:null;poseChar(b,P.step,b.mv,tm,0,{dt,run:b.run,talk:sp==='me'?1:0,look:q&&lookAng(b,P.wx,P.gy+1.15,P.wz,q[0],q[1],q[2])})}else if(bodies.me)bodies.me.g.visible=false;
-  for(const n of npcs){const wx=n.px/T+.5,wz=n.py/T+.5,vis=npcShown(n)&&Math.abs(wx-U.pl.value.x)<20&&Math.abs(wz-U.pl.value.z)<18;if(!vis){if(bodies[n.id])bodies[n.id].g.visible=false;continue}
+  for(const n of npcs){const wx=n.px/T+.5,wz=n.py/T+.5,vis=npcShown(n)&&Math.abs(wx-U.pl.value.x)<20&&Math.abs(wz-U.pl.value.z)<18&&(_sp.center.set(wx,1,wz),camF.intersectsSphere(_sp));if(!vis){if(bodies[n.id])bodies[n.id].g.visible=false;continue}
     const b=charOf(n.id,n.look);b.g.visible=true;const ta=n.mv||n.face===undefined?YAW[n.dir]:n.face;if(n.mv)n.face=undefined;b.ang=turn(b.ang,ta,kt*.6);b.mv=lerp(b.mv,n.mv?1:0,kt);const gy=walkH(wx,wz),d=Math.hypot(wx-P.wx,wz-P.wz);b.g.position.set(wx,gy,wz);b.g.rotation.y=b.ang;
     setLod(b,cam.position.distanceTo(b.g.position)>(b.far?9.5:10.5)?1:0);
     // 가까이 온 사람을 눈으로 따라가고, 말할 차례가 되면 입과 손을 움직인다
@@ -126,7 +135,7 @@ function applyFX(k){
   if(!FX.pbr){scene.environment=null;envKey=''}else envKey='';
   if(U.disp.value!==FX.noise){U.disp.value=FX.noise}if(!k||k==='noise'||k==='model'){syncWorld();P.gy=walkH(P.wx,P.wz)}
   if(!FX.pbr)scene.environment=null}
-function setQuality(k,keep){if(!QUAL[k])return;qual=k;QL=QUAL[k];if(!keep)resScale=1;if(!grass)return;setShadowSize();makeGrass();makePointLights();rtM&&(vw=0);resize();applyFX('q')}
+function setQuality(k,keep){if(!QUAL[k])return;const od=QL.det;qual=k;QL=QUAL[k];U.par.value=QL.par;if(!keep)resScale=1;if(!grass)return;lazyB=1;if(od!==QL.det){for(const id in bodies){scene.remove(bodies[id].g);dispose(bodies[id].g);delete bodies[id]}warmL=[...npcs]}setShadowSize();makeGrass();makePointLights();rtM&&(vw=0);resize();applyFX('q')}
 const perf={t:0,n:0,low:0,wait:4};
 function watchPerf(dt){ // 느리면 해상도 → 화질 순서로 낮춘다
-  if(!autoQ||document.hidden)return;perf.t+=dt;perf.n++;if(perf.t<2.5)return;const f=perf.n/perf.t;perf.t=perf.n=0;if(perf.wait-->0&&f>14)return;if(f<27){if(++perf.low>1||f<14){perf.low=0;perf.wait=1;if(resScale>.8&&f>=14){resScale=.75;resize()}else if(qual==='hi')setQuality('mid');else if(qual==='mid')setQuality('lo');else if(resScale>.6){resScale=.6;resize()}}}else perf.low=0}
+  if(!autoQ||document.hidden)return;perf.t+=dt;perf.n++;if(perf.t<2.5)return;const f=perf.n/perf.t;perf.t=perf.n=0;if(perf.wait-->0&&f>14)return;if(f<27){if(++perf.low>1||f<14){perf.low=0;perf.wait=1;if(resScale>.8&&f>=14){resScale=.75;resize()}else if(qual==='ult')setQuality('hi');else if(qual==='hi')setQuality('mid');else if(qual==='mid')setQuality('lo');else if(resScale>.6){resScale=.6;resize()}}}else perf.low=0}

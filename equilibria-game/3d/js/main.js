@@ -36,14 +36,14 @@ function guessQuality(){
   let r='';try{const g=R3.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');r=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch{}
   if(/swiftshader|llvmpipe|software|basic render/i.test(r))return 'lo';
   if(matchMedia('(pointer:coarse)').matches)return 'mid';
-  if(/intel(?!.*arc)|mali|adreno|radeon\(tm\) graphics|vega \d\b/i.test(r))return 'mid';return 'hi';
+  if(/intel(?!.*arc)|mali|adreno|radeon\(tm\) graphics|vega \d\b/i.test(r))return 'mid';if(/rtx|rx [67]\d{3}|arc.*[ab]\d{3}|apple m\d+ (pro|max|ultra)/i.test(r))return 'ult';return 'hi';
 }
 async function load3D(){
   const bar=(k,t)=>{$('ldF').style.width=Math.round(k*100)+'%';$('ldP').setAttribute('aria-valuenow',Math.round(k*100));$('ldT').textContent=t};
   const rest=()=>new Promise(r=>setTimeout(r,0));
   if(!GL_OK){$('ldT').innerHTML='이 브라우저에서는 3D(WebGL 2)를 쓸 수 없다. 최신 크롬이나 엣지에서 열거나 2D판을 이용해 줘.';$('ldP').hidden=true;return}
   try{
-    qual=guessQuality();QL=QUAL[qual];let n=0;
+    qual=guessQuality();QL=QUAL[qual];U.par.value=QL.par;let n=0;
     bar(.02,'돌과 나무, 풀의 무늬를 만드는 중');await rest();
     await makeTextures(()=>bar(.02+.43*(++n)/(PAT_N+1),'돌과 나무, 풀의 무늬를 만드는 중'));
     bar(.47,'산과 모래언덕을 빚는 중');await rest();buildTerrain();makeLeafTex();
@@ -53,7 +53,7 @@ async function load3D(){
     P.gy=walkH(P.wx,P.wz);resize();addEventListener('resize',resize);applyFX('x');envKey='';frame.k=worldKey();
     bar(.95,'빛을 계산하는 중');await rest();stepCam(0,0);updateLight();stepChars(.016,0);stepTrain(0);stepGem(0);renderFrame(.016);
     if(!S.role)title();bar(1,'준비 완료');await rest();$('load').classList.add('done');setTimeout(()=>$('load').hidden=true,700);$('hud').hidden=false;
-    last=performance.now();requestAnimationFrame(frame);
+    last=performance.now();warmL=npcs.slice().reverse();requestAnimationFrame(frame);
   }catch(e){console.error(e);$('ldT').textContent='3D 장면을 불러오지 못했다. 새로 고침해도 같으면 2D판을 이용해 줘. ('+(e?.message||e)+')'}
 }
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();toast('그래픽 장치 연결이 끊겼다. 새로 고침해 줘.')});
