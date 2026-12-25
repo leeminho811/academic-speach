@@ -71,7 +71,7 @@ function renderReflection(){
 }
 const GR3={n:[[1.015,1.0,.97],1.1,[.004,.006,.014]],c:[[.98,1.01,.98],1.08,[0,.014,.02]],a:[[1.03,1.0,.955],1.07,[.014,.008,.014]],k:[[.96,1.01,1.05],1.02,[.0,.012,.02]],t:[[1.035,.995,.95],1.03,[.018,.008,.004]]};
 const gz={t:V3(1,1,1),s:1.1,l:V3()};
-let visWater=true,shN=0,dofK=0;const FOC={on:0,d:9};             // 연출용 초점 거리
+let visWater=true,shN=0,dofK=0,eyeK=1;const FOC={on:0,d:9};             // 연출용 초점 거리
 function renderFrame(dt){
   R3.info.reset();cam.updateMatrixWorld();
   const g=GR3[S.zone]||GR3.n,k=1-Math.exp(-dt*1.6);gz.t.lerp(_v.set(...g[0]),k);gz.s=lerp(gz.s,g[1],k);gz.l.lerp(_n.set(...g[2]),k);
@@ -85,7 +85,9 @@ function renderFrame(dt){
   const ao=FX.shadow&&QL.ao&&rtA;
   if(ao){if(AOP.defines?.NS!==QL.ao){AOP.defines={NS:QL.ao,TURN:QL.ao>9?'5.':'3.'};AOP.needsUpdate=true}const a=AOP.uniforms;a.tD.value=rtM.depthTexture;a.uIP.value.copy(cam.projectionMatrixInverse);a.uPx.value.set(1/rtA.width,1/rtA.height);a.uPr.value.set(cam.projectionMatrix.elements[0]*.5,cam.projectionMatrix.elements[5]*.5);pass(AOP,rtA);AOB.uniforms.t.value=rtA.texture;AOB.uniforms.px.value.set(1/rtA.width,1/rtA.height);pass(AOB,rtO)}
   dofK=lerp(dofK,QL.dof&&(S.talk||FOC.on)?1:0,1-Math.exp(-dt*4));if(!FX.grade)dofK=0;
-  const u=COMP.uniforms;u.tO.value=ao?rtO.texture:null;u.uAO.value=ao?.92:0;u.uDof.value=dofK<.02?0:dofK;u.uFoc.value=lerp(u.uFoc.value,FOC.on?FOC.d:CAM.d,1-Math.exp(-dt*6));u.uAsp.value=vw/vh;u.uShp.value=FX.grade&&QL.px*resScale<1.4?.5:.18;u.uPx.value.set(1/vw,1/vh);u.tC.value=rtM.texture;u.tD.value=rtM.depthTexture;u.tV.value=rtV.texture;u.tB.value=rtB[0].texture;u.uCP.value.copy(cam.position);u.uExp.value=LIT.exp;u.uG.value=FX.grade;u.uVol.value=vol?1:0;u.uBl.value=FX.grade;u.uBS.value=.11+n*.09;u.uTint.value.copy(gz.t).lerp(_v.set(.86,.95,1.14),n*.55);u.uSat.value=gz.s-.14*(envKey==='dusk'?1:0);u.uLift.value.copy(gz.l).multiplyScalar(1+n);u.uFog.value=S.zone==='t'?.02:.0165;u.uVpx.value.set(.75/rtV.width,.75/rtV.height);
+  // 등불이 없는 밤길에서는 눈이 어둠에 적응하듯 서서히 밝아진다
+  const glow=pls.reduce((a,l)=>a+l.intensity/(1+l.position.distanceToSquared(U.pl.value)*.06),0);eyeK=lerp(eyeK,1+n*.75*smooth(9,0,glow),1-Math.exp(-dt*(eyeK<1.01?3:.9)));
+  const u=COMP.uniforms;u.tO.value=ao?rtO.texture:null;u.uAO.value=ao?.92:0;u.uDof.value=dofK<.02?0:dofK;u.uFoc.value=lerp(u.uFoc.value,FOC.on?FOC.d:CAM.d,1-Math.exp(-dt*6));u.uAsp.value=vw/vh;u.uShp.value=FX.grade&&QL.px*resScale<1.4?.5:.18;u.uPx.value.set(1/vw,1/vh);u.tC.value=rtM.texture;u.tD.value=rtM.depthTexture;u.tV.value=rtV.texture;u.tB.value=rtB[0].texture;u.uCP.value.copy(cam.position);u.uExp.value=LIT.exp*eyeK;u.uG.value=FX.grade;u.uVol.value=vol?1:0;u.uBl.value=FX.grade;u.uBS.value=.11+n*.09;u.uTint.value.copy(gz.t).lerp(_v.set(.86,.95,1.14),n*.55);u.uSat.value=gz.s-.14*(envKey==='dusk'?1:0);u.uLift.value.copy(gz.l).multiplyScalar(1+n);u.uFog.value=S.zone==='t'?.02:.0165;u.uVpx.value.set(.75/rtV.width,.75/rtV.height);
   pass(COMP,null);
 }
 const bodyNear=()=>{const p=U.pl.value;for(let y=-9;y<8;y+=2)for(let x=-10;x<=10;x+=2){const b=bodyAt(p.x+x,p.z+y);if(b&&waterLook(b))return true}return false};

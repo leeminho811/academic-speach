@@ -241,6 +241,7 @@ select{font:inherit;min-height:44px;border:1px solid var(--line);border-radius:8
   .keys{display:none}#toast{top:196px;font-size:15px}
   #mm{right:10px;top:196px;bottom:auto;width:108px}#mmc{width:108px;height:108px}
   #talk{bottom:12px;padding:12px 14px 16px 12px;gap:12px;max-height:58%}#face{width:64px;height:64px}#who{font-size:16px}#line{font-size:16px;line-height:1.55}
+  #app:has(#gfx:not([hidden])) #snd{visibility:hidden}
   #gfx{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:56%}#gfxD{min-height:0}
   #panel{padding:20px 18px 22px}#panel h2{font-size:22px}
   .labw{grid-template-columns:minmax(0,1fr);gap:16px}.tc,.tc:has(.wet){width:33.33%}

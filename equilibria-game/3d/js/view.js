@@ -108,7 +108,7 @@ const WNAME={alake:'아시디아 호수',ariver:'아시디아 청록 강',amurk:
 const SNAP=fsm({t:{value:null},e:{value:1},op:{value:0}},'uniform sampler2D t;uniform float e,op;void main(){vec4 c=texture2D(t,vU);float a=op>.5?1.:c.a;vec3 x=c.rgb*e;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);gl_FragColor=vec4(pow(x,vec3(1./2.2)),a);}');
 SNAP.blending=THREE.NoBlending;
 function snap(camera,w,h,e,op){
-  const a=mkRT(w,h,{depthBuffer:true,samples:4}),b=new THREE.WebGLRenderTarget(w,h),d=new Uint8Array(w*h*4),hid=[grass,flowers,pts,sky,flies].filter(Boolean),v=hid.map(o=>o.visible),au=R3.shadowMap.autoUpdate,se=U.see.value;
+  const a=mkRT(w,h,{depthBuffer:true,samples:op?QL.msaa:4}),b=new THREE.WebGLRenderTarget(w,h),d=new Uint8Array(w*h*4),hid=[grass,flowers,pts,sky,flies].filter(Boolean),v=hid.map(o=>o.visible),au=R3.shadowMap.autoUpdate,se=U.see.value;
   hid.forEach(o=>o.visible=false);R3.shadowMap.autoUpdate=false;U.see.value=0;const ca=R3.getClearAlpha();R3.setClearColor(0,0);R3.setRenderTarget(a);R3.render(scene,camera);SNAP.uniforms.t.value=a.texture;SNAP.uniforms.e.value=e;SNAP.uniforms.op.value=op?1:0;pass(SNAP,b);R3.readRenderTargetPixels(b,0,0,w,h,d);
   R3.setRenderTarget(null);R3.setClearColor(0,ca);R3.shadowMap.autoUpdate=au;U.see.value=se;hid.forEach((o,i)=>o.visible=v[i]);a.dispose();b.dispose();
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)im.data.set(d.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);g.putImageData(im,0,0);return c}
@@ -125,7 +125,7 @@ let mapImg=null,mapKey='';
 const worldKey=()=>chunks.map(c=>c.key).join('|')+[S.q.a1>=3,S.q.n>=3,S.q.k>=3,S.rv.btb,S.rv.phe,S.rv.mo].join();
 function worldMap(){const k=worldKey();if(mapImg&&mapKey===k)return mapImg;mapKey=k;const c=new THREE.OrthographicCamera(-MW/2,MW/2,MH/2,-MH/2,1,120);c.position.set(MW/2,60,MH/2);c.up.set(0,0,-1);c.lookAt(MW/2,0,MH/2);c.updateMatrixWorld();
   const L=[sun.color.clone(),sun.intensity,hemi.intensity,scene.environment,U.sh.value,sun.position.clone()],o=[WU.uRO.value],lv=chunks.map(c=>c.g.visible);U.sh.value=0;WU.uRO.value=0;sun.color.set('#fff2dc');sun.intensity=3;sun.position.copy(sun.target.position).add(V3(-14,34,16));hemi.intensity=1;if(envs)scene.environment=envs.day;
-  mapImg=snap(c,1216,960,1,1);sun.color.copy(L[0]);sun.intensity=L[1];hemi.intensity=L[2];scene.environment=L[3];U.sh.value=L[4];sun.position.copy(L[5]);WU.uRO.value=o[0];return mapImg}
+  const mk=QL.det?16:10;mapImg=snap(c,MW*mk,MH*mk,1,1);sun.color.copy(L[0]);sun.intensity=L[1];hemi.intensity=L[2];scene.environment=L[3];U.sh.value=L[4];sun.position.copy(L[5]);WU.uRO.value=o[0];return mapImg}
 
 /* ---- 그래픽 기법 켜고 끄기 · 화질 ---- */
 function applyFX(k){
@@ -133,7 +133,21 @@ function applyFX(k){
   if(!FX.pbr){scene.environment=null;envKey=''}else envKey='';
   if(U.disp.value!==FX.noise){U.disp.value=FX.noise}if(!k||k==='noise'||k==='model'||k==='foliage'){syncWorld();P.gy=walkH(P.wx,P.wz)}
   if(!FX.pbr)scene.environment=null}
-function setQuality(k,keep){if(!QUAL[k])return;const od=QL.det;qual=k;QL=QUAL[k];U.par.value=QL.par;if(!keep)resScale=1;if(!grass)return;lazyB=1;if(od!==QL.det){for(const id in bodies){scene.remove(bodies[id].g);dispose(bodies[id].g);delete bodies[id]}warmL=[...npcs]}setShadowSize();makeGrass();makePointLights();rtM&&(vw=0);resize();applyFX('q')}
-const perf={t:0,n:0,low:0,wait:4};
+function setQuality(k,keep){if(!QUAL[k])return;const od=QL.det;qual=k;QL=QUAL[k];U.par.value=QL.par;if(!keep)resScale=1;if(!grass)return;lazyB=1;if(od!==QL.det){for(const id in bodies){scene.remove(bodies[id].g);dispose(bodies[id].g);delete bodies[id]}warmL=[...npcs]}setShadowSize();makeGrass();makePointLights();rtM&&(vw=0);resize();applyFX('q');updateLight();warmShaders()}
+/* ---- 셰이더 준비 ----
+   그래픽카드용 번역(컴파일)을 한꺼번에 맡기고, 다 될 때까지 화면을 멈추지 않고 기다린다.
+   게임 중 화질이 바뀔 때는 준비가 끝날 때까지 마지막 그림을 그대로 둔다 */
+let warming=0;
+async function warmShaders(tick){
+  const L=new Set(),id=++warmShaders.id,take=(s,c,rt)=>{R3.setRenderTarget(rt);R3.compile(s,c).forEach(m=>L.add(m))};warming=1;
+  try{
+    take(scene,cam,rtM);if(QL.vol&&VOL.defines?.STEPS!==QL.vol){VOL.defines={STEPS:QL.vol};VOL.needsUpdate=true}if(QL.ao&&AOP.defines?.NS!==QL.ao){AOP.defines={NS:QL.ao,TURN:QL.ao>9?'5.':'3.'};AOP.needsUpdate=true}
+    for(const x of [QL.vol&&[VOL,rtV],rtA&&[AOP,rtA],rtA&&[AOB,rtO],[DOWN,rtB[0]],[UP,rtB[0]],[SNAP,rtB[0]],[COMP,null]])if(x){FS.material=x[0];take(fsS,fsC,x[1])}
+  }catch(e){console.warn(e)}
+  R3.setRenderTarget(null);const n=L.size||1,t0=performance.now();
+  while(L.size&&performance.now()-t0<4e4&&id===warmShaders.id){L.forEach(m=>{const p=R3.properties.get(m).currentProgram;if(!p||p.isReady())L.delete(m)});tick&&tick(1-L.size/n);await new Promise(r=>setTimeout(r,20))}
+  if(id===warmShaders.id)warming=0}
+warmShaders.id=0;
+const perf={t:0,n:0,low:0,wait:2};
 function watchPerf(dt){ // 느리면 해상도 → 화질 순서로 낮춘다
-  if(!autoQ||document.hidden)return;perf.t+=dt;perf.n++;if(perf.t<2.5)return;const f=perf.n/perf.t;perf.t=perf.n=0;if(perf.wait-->0&&f>14)return;if(f<27){if(++perf.low>1||f<14){perf.low=0;perf.wait=1;if(resScale>.8&&f>=14){resScale=.75;resize()}else if(qual==='ult')setQuality('hi');else if(qual==='hi')setQuality('mid');else if(qual==='mid')setQuality('lo');else if(resScale>.6){resScale=.6;resize()}}}else perf.low=0}
+  if(!autoQ||document.hidden||warming){perf.t=perf.n=0;return}perf.t+=dt;perf.n++;if(perf.t<2.5)return;const f=perf.n/perf.t;perf.t=perf.n=0;if(perf.wait-->0&&f>14)return;if(f<27){if(++perf.low>1||f<14){perf.low=0;perf.wait=1;if(resScale>.8&&f>=14){resScale=.75;resize()}else if(qual==='ult')setQuality('hi');else if(qual==='hi')setQuality('mid');else if(qual==='mid')setQuality('lo');else if(resScale>.6){resScale=.6;resize()}}}else perf.low=0}

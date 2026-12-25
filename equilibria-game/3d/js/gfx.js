@@ -81,7 +81,7 @@ function patch(m,o={}){
       float cloudS(vec3 p){if(uCS<.01)return 1.;vec2 q=(p.xz-uSunD.xz/max(uSunD.y,.25)*(9.-p.y))*.0105+vec2(uTime*.0034,uTime*.0012);float c=texture2D(uNz,q).r*.72+texture2D(uNz,q*2.7+.3).g*.28;return 1.-uCS*smoothstep(.5,.68,c);}\n`+(o.noise?GLN:'')+(o.fp||''));
     f=f.replace('#include <shadowmap_pars_fragment>',SHADOW_SRC);
     f=f.replace('#include <clipping_planes_fragment>',`if(uSee>0.){vec3 cd=uPl-cameraPosition;float L=length(cd);cd/=L;vec3 q=vWP-cameraPosition;float tt=dot(q,cd);float rr=length(q-cd*tt);
-      if(tt<L-.95&&vWP.y>.5){float k=smoothstep(.7,2.1,rr)+smoothstep(L-1.7,L-.95,tt)*.5;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>k+.012)discard;}}`);
+      if(tt<L-.95&&vWP.y>.5){float k=smoothstep(.7,2.1,rr)+smoothstep(L-1.7,L-.95,tt)*.5;if(fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))))>k*1.02-.01)discard;}}`);
     f=f.replace('#include <map_fragment>',o.map||'');
     if(o.col)f=f.replace('#include <color_fragment>','#include <color_fragment>\n'+o.col);
     f=f.replace('#include <roughnessmap_fragment>',`float roughnessFactor=mix(1.,clamp(roughness*rgT*1.25,.05,1.),uPBR);`+(o.rough||''));

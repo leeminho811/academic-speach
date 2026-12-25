@@ -127,8 +127,8 @@ function frame(now){
   update(dt);
   stepChunks(dt);if((syncT-=dt)<0&&!lazyB){syncT=.25;const k=worldKey();if(k!==frame.k||chunks.some(c=>c.key!==chunkKey(c))){syncWorld();frame.k=worldKey()}}
   stepTalk(dt);stepCam(dt,tm);stepBeam(dt);stepGuide(dt,tm);stepAudio();updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepLife(dt,tm);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
-  if(!S.modal||!S.role||!((frame.n=(frame.n||0)+1)%3)){renderFrame(dt);overlay(tm)}   // 창이 떠 있는 동안 뒤쪽 3D는 천천히 그린다
-  if(!S.modal)watchPerf(raw);
+  if(!warming&&(!S.modal||!S.role||!((frame.n=(frame.n||0)+1)%3))){renderFrame(dt);overlay(tm)}   // 창이 떠 있는 동안 뒤쪽 3D는 천천히 그린다
+  if(!S.modal||!S.role)watchPerf(raw);
 }
 
 /* =========================================================
