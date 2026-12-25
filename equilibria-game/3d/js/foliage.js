@@ -59,11 +59,11 @@ function makeGrass(){
     emis:'float bk=pow(max(dot(normalize(vWP-cameraPosition),uSunD),0.),3.);totalEmissiveRadiance+=vTint*uSunC*bk*.5*vH;'}));
   // 꽃: 줄기 + 꽃잎 5장 + 꽃술
   const K=new Kit();K.ao=0;K.cyl('paint','#3f7a30',.05,.04,.8,0,0,0,{n:4});for(let i=0;i<5;i++){const a=i*1.2566;K.put(poly([[0,.82,0],[Math.cos(a-.45)*.3,.92,Math.sin(a-.45)*.3],[Math.cos(a)*.44,.86,Math.sin(a)*.44],[Math.cos(a+.45)*.3,.92,Math.sin(a+.45)*.3]],[[0,2,1],[0,3,2]]),'paint','#ffffff')}K.ball('paint','#ffd040',.11,0,.86,0,{n:6,s:[1,.6,1]});
-  const fg=K.build().children[0].geometry,fN=Math.round(QL.grass*.075);
-  flowers=new THREE.Mesh(ringGeo(fg,fN,77),patch(new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.7,envMapIntensity:.5}),{key:'flw',oneSide:1,uni,vp:RINGV,
-    vert:`${ringBase}float pt=fbs(gp*.42);float al=step(.55,gh.g)*step(gh.a,1.4)*smoothstep(.5,.62,pt+iO.z*.1)*fd;float th=iO.w*6.283,cs=cos(th),sn=sin(th);float sc=(.2+iO.z*.14)*al;vec3 q=position*sc;q.y*=1.35;q.xz=mat2(cs,-sn,sn,cs)*q.xz;
+  const fg=K.gather(K.b.m),fN=Math.round(QL.grass*.075);
+  flowers=new THREE.Mesh(ringGeo(fg,fN,77),patch(new THREE.MeshStandardMaterial({side:THREE.DoubleSide,roughness:.7,envMapIntensity:.5}),{key:'flw',oneSide:1,uni,vp:RINGV+'attribute vec4 aC;varying vec3 vFc;',
+    vert:`${ringBase}vFc=aC.rgb*aC.rgb;float pt=fbs(gp*.42);float al=step(.55,gh.g)*step(gh.a,1.4)*smoothstep(.5,.62,pt+iO.z*.1)*fd;float th=iO.w*6.283,cs=cos(th),sn=sin(th);float sc=(.2+iO.z*.14)*al;vec3 q=position*sc;q.y*=1.35;q.xz=mat2(cs,-sn,sn,cs)*q.xz;
       float wd=sin(uTime*2.1+gp.x*1.7+gp.y)*.05*uWind;transformed=vec3(gp.x+q.x+wd*position.y,gh.x*uDisp+q.y,gp.y+q.z);float kk=fract(iO.w*7.3+floor(gp.x*.4)*.31+floor(gp.y*.4)*.17);
       vTint=kk<.28?vec3(.95,.93,.86):kk<.5?vec3(.95,.35,.5):kk<.7?vec3(.98,.72,.16):kk<.87?vec3(.45,.42,.95):vec3(.78,.42,.92);vH=position.y;transformedNormal=normalize(normalMatrix*vec3(0.,1.,.15));vNormal=transformedNormal;`,
-    fp:'varying float vH;varying vec3 vTint;',map:'diffuseColor.rgb*=1.;rgT=.8;',col:'if(vH>.8&&vColor.b>.6)diffuseColor.rgb=vTint;'}));
+    fp:'varying float vH;varying vec3 vTint,vFc;',map:'diffuseColor.rgb=vH>.8&&vFc.b>.6?vTint:vFc;rgT=.8;'}));
   for(const m of [grass,flowers]){m.frustumCulled=false;m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m)}
 }

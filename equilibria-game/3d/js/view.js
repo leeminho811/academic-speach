@@ -6,14 +6,15 @@ const CH=12,chunks=[];
 function initChunks(){tops();for(let y=0;y<MH;y+=CH)for(let x=0;x<MW;x+=CH){const c={x,y,objs:[],tiles:[],g:null,key:null};for(let j=y;j<Math.min(MH,y+CH);j++)for(let i=x;i<Math.min(MW,x+CH);i++)if('WQbf'.includes(map[j][i]))c.tiles.push([i,j,map[j][i]]);chunks.push(c)}
   for(const o of objs)chunks[Math.floor(o.y/CH)*Math.ceil(MW/CH)+Math.floor(o.x/CH)].objs.push(o)}
 const chunkKey=c=>c.objs.map(o=>(o.hide&&o.hide()?'x':'')+(KEYOF[o.k]?KEYOF[o.k](o):'')+(o.k==='clitmus'?S.q.c>=2:'')).join()+(c.tiles.some(t=>t[2]==='f')?S.q.s2>=2:'')+FX.noise+FX.model;
+const WZ={n:2,c:2,a:3,k:1,t:4};
 const NOBASE={ctree:1,ncypress:1,apalm:1};
 function buildChunk(c){
   if(c.g){scene.remove(c.g);dispose(c.g);c.lv&&c.lv.dispose()}
   const K=new Kit(),L=new Leaves();
   for(const o of c.objs){if(o.hide&&o.hide())continue;const x=o.x+o.w/2,z=o.y+o.h/2,y=hAt(x,z)-(NOBASE[o.k]?.02:0);
     if(!FX.model&&!o.deco){K.at(x,y,z,K=>K.box('dark','#b9b6ae',o.w*.86,(TOPH[o.k]||1.2)*.72,o.h*.86,0,0,0,{b:0}));continue}
-    K.ao=1;K.y0=y;K.at(x,y,z,K=>MODEL[o.k]?.(K,o),{ry:o.deco&&!'nlamptlamp'.includes(o.k)?hash(o.x,o.y,81)*6.28:0});if(hasLeaves(o))objLeaves(L,o)}
-  for(const [x,y,t] of c.tiles)t==='b'?bridge(K,x,y):t==='f'?crops(K,x,y):FX.model?cityWall(K,x,y,t):K.box('dark','#b9b6ae',.98,1.7,.98,x+.5,0,y+.5,{b:0});
+    K.ao=1;K.y0=y;K.wz=WZ[zoneAt(x,z)]||1;K.at(x,y,z,K=>MODEL[o.k]?.(K,o),{ry:o.deco&&!'nlamptlamp'.includes(o.k)?hash(o.x,o.y,81)*6.28:0});if(hasLeaves(o))objLeaves(L,o)}
+  K.y0=0;for(const [x,y,t] of c.tiles){K.wz=WZ[zoneAt(x,y)]||1;t==='b'?bridge(K,x,y):t==='f'?crops(K,x,y):FX.model?cityWall(K,x,y,t):K.box('dark','#b9b6ae',.98,1.7,.98,x+.5,0,y+.5,{b:0})}
   if(c.x===24&&c.y===36){K.ao=0;rails(K)}
   c.g=K.build();c.lv=L.build();if(c.lv){c.lv.visible=!!FX.foliage;c.g.add(c.lv)}scene.add(c.g);c.key=chunkKey(c)
 }
@@ -23,12 +24,22 @@ function syncWorld(){for(const c of chunks)if(c.key!==chunkKey(c))buildChunk(c);
 const YAW={down:0,up:Math.PI,left:-Math.PI/2,right:Math.PI/2};
 const bodies={};
 function charOf(id,look){let b=bodies[id];if(b&&b.look!==look){scene.remove(b.g);dispose(b.g);b=null}if(!b){b=bodies[id]=buildChar(look);b.look=look;b.mv=0;b.ang=0;scene.add(b.g)}return b}
+const setLod=(b,far)=>{if(b.far===far||!b.lod[1].length)return;b.far=far;b.lod[0].forEach(m=>m.visible=!far);b.lod[1].forEach(m=>m.visible=!!far)};
+const wrapA=d=>((d+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+// 몸의 방향을 기준으로 상대를 바라보는 각도 [좌우, 위아래]
+const lookAng=(b,x,y,z,tx,ty,tz)=>[wrapA(Math.atan2(tx-x,tz-z)-b.ang),Math.atan2(y-ty,Math.max(.5,Math.hypot(tx-x,tz-z)))];
 const turn=(a,b,k)=>{let d=((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;return a+d*k};
 function stepChars(dt,tm){
   const kt=1-Math.exp(-dt*12);
-  if(S.role){const b=charOf('me',S.role);b.g.visible=true;b.ang=turn(b.ang,P.ang,kt);b.mv=lerp(b.mv,Math.min(1,P.spd/3),kt);b.g.position.set(P.wx,P.gy,P.wz);b.g.rotation.y=b.ang;poseChar(b,P.step,b.mv,tm)}else if(bodies.me)bodies.me.g.visible=false;
+  const sp=S.talk&&S.role?S.talk.lines[S.talk.i][0]:null,at=S.talk&&S.talk.at;
+  if(S.role){const b=charOf('me',S.role);b.g.visible=true;b.ang=turn(b.ang,P.ang,kt);b.mv=lerp(b.mv,Math.min(1,P.spd/2.6),kt);b.run=lerp(b.run,smooth(2.8,6.4,P.spd),kt);b.g.position.set(P.wx,P.gy,P.wz);b.g.rotation.y=b.ang;
+    const tg=P.target,q=at?[at[0],1.15,at[1]]:tg&&b.mv<.3?[tg.cx,tg.n?1.15:tg.w?.1:.8,tg.cz]:null;poseChar(b,P.step,b.mv,tm,0,{dt,run:b.run,talk:sp==='me'?1:0,look:q&&lookAng(b,P.wx,P.gy+1.15,P.wz,q[0],q[1],q[2])})}else if(bodies.me)bodies.me.g.visible=false;
   for(const n of npcs){const wx=n.px/T+.5,wz=n.py/T+.5,vis=npcShown(n)&&Math.abs(wx-U.pl.value.x)<20&&Math.abs(wz-U.pl.value.z)<18;if(!vis){if(bodies[n.id])bodies[n.id].g.visible=false;continue}
-    const b=charOf(n.id,n.look);b.g.visible=true;const ta=n.mv||n.face===undefined?YAW[n.dir]:n.face;if(n.mv)n.face=undefined;b.ang=turn(b.ang,ta,kt*.6);b.mv=lerp(b.mv,n.mv?.8:0,kt);b.g.position.set(wx,walkH(wx,wz),wz);b.g.rotation.y=b.ang;poseChar(b,(n.step||0)*1.3,b.mv,tm,n.x*.7+n.y)}
+    const b=charOf(n.id,n.look);b.g.visible=true;const ta=n.mv||n.face===undefined?YAW[n.dir]:n.face;if(n.mv)n.face=undefined;b.ang=turn(b.ang,ta,kt*.6);b.mv=lerp(b.mv,n.mv?1:0,kt);const gy=walkH(wx,wz),d=Math.hypot(wx-P.wx,wz-P.wz);b.g.position.set(wx,gy,wz);b.g.rotation.y=b.ang;
+    setLod(b,cam.position.distanceTo(b.g.position)>(b.far?9.5:10.5)?1:0);
+    // 가까이 온 사람을 눈으로 따라가고, 말할 차례가 되면 입과 손을 움직인다
+    let look=null;if(S.role&&d<3.4&&!n.mv){look=lookAng(b,wx,gy+1.15*b.g.scale.x,wz,P.wx,P.gy+1.15,P.wz);if(Math.abs(look[0])>1.5&&!at)look=null}
+    poseChar(b,(n.step||0)*1.5,b.mv,tm,n.home[0]*.7+n.home[1],{dt,look,talk:sp===n.id?1:0})}
 }
 /* ---- 증기 기차 ---- */
 let cars=[];
@@ -97,12 +108,12 @@ function snap(camera,w,h,e,op){
 const pcache={};
 function portrait(look,full){
   const key=look+(full?'F':'');if(pcache[key])return pcache[key];
-  const b=buildChar(look),px=600;b.g.position.set(px,-60,0);poseChar(b,0,0,0);b.g.rotation.y=full?.32:.22;scene.add(b.g);
+  const b=buildChar(look,1),px=600,ry=full?.34:.3;b.g.position.set(px,-60,0);b.g.rotation.y=ry;poseChar(b,0,0,.6,0,{snap:1,look:[-ry*.8,0]});scene.add(b.g);
   const L=[sun.position.clone(),sun.target.position.clone(),sun.color.clone(),sun.intensity,hemi.intensity,hemi.color.clone(),scene.environment],n=LIT.night,ps=pls.map(l=>l.intensity);pls.forEach(l=>l.intensity=0);
-  sun.target.position.set(px,-59,0);sun.position.set(px+2.4,-56.4,3.4);sun.target.updateMatrixWorld();sun.color.set('#fff0dc');sun.intensity=3;hemi.intensity=1.1;hemi.color.set('#cfe0f0');if(envs)scene.environment=envs.day;updateMats(.35);
-  const s=b.g.scale.x,c=full?new THREE.PerspectiveCamera(20,2/3,.1,20):new THREE.PerspectiveCamera(20,1,.1,20);full?(c.position.set(px,-60+.9*s,4.5*s),c.lookAt(px,-60+.66*s,0)):(c.position.set(px,-60+1.08*s,2.35*s),c.lookAt(px,-60+1.02*s,0));c.updateMatrixWorld();
+  sun.target.position.set(px,-59,0);sun.position.set(px+2.4,-56.4,3.4);sun.target.updateMatrixWorld();sun.color.set('#fff0dc');sun.intensity=3;hemi.intensity=1.1;hemi.color.set('#cfe0f0');if(envs)scene.environment=envs.day;U.night.value=.35;U.cs.value=0;
+  const s=b.g.scale.x,c=full?new THREE.PerspectiveCamera(20,2/3,.1,20):new THREE.PerspectiveCamera(20,1,.1,20);const hh=full?b.h+.12:clamp(b.h-.84,.58,.72),yc=full?b.h/2+.01:Math.min(b.h+.03,1.6)-hh/2,cd=hh/.353;c.position.set(px,-60+(yc+(full?.3:.02))*s,cd*s);c.lookAt(px,-60+yc*s,0);c.updateMatrixWorld();
   const im=full?snap(c,160,240,.95):snap(c,192,192,.95);scene.remove(b.g);dispose(b.g);
-  sun.position.copy(L[0]);sun.target.position.copy(L[1]);sun.target.updateMatrixWorld();sun.color.copy(L[2]);sun.intensity=L[3];hemi.intensity=L[4];hemi.color.copy(L[5]);scene.environment=L[6];updateMats(n);pls.forEach((l,i)=>l.intensity=ps[i]);return pcache[key]=im}
+  sun.position.copy(L[0]);sun.target.position.copy(L[1]);sun.target.updateMatrixWorld();sun.color.copy(L[2]);sun.intensity=L[3];hemi.intensity=L[4];hemi.color.copy(L[5]);scene.environment=L[6];U.night.value=n;pls.forEach((l,i)=>l.intensity=ps[i]);return pcache[key]=im}
 let mapImg=null,mapKey='';
 const worldKey=()=>chunks.map(c=>c.key).join('|')+[S.q.a1>=3,S.q.n>=3,S.q.k>=3,S.rv.btb,S.rv.phe,S.rv.mo].join();
 function worldMap(){const k=worldKey();if(mapImg&&mapKey===k)return mapImg;mapKey=k;const c=new THREE.OrthographicCamera(-MW/2,MW/2,MH/2,-MH/2,1,120);c.position.set(MW/2,60,MH/2);c.up.set(0,0,-1);c.lookAt(MW/2,0,MH/2);c.updateMatrixWorld();

@@ -41,7 +41,6 @@ function updateLight(){
   // 그림자 카메라는 주인공을 따라가되 텍셀 단위로만 움직여 떨림을 막는다
   const f=U.pl.value,D=SKYU.sd.value;_lm.lookAt(D,V3(),V3(0,1,0));const R=new THREE.Matrix4().copy(_lm).invert(),tx=38/QL.shadow;_lt.set(f.x,0,f.z-3).applyMatrix4(R);_lt.x=Math.round(_lt.x/tx)*tx;_lt.y=Math.round(_lt.y/tx)*tx;_lt.applyMatrix4(_lm);
   sun.target.position.copy(_lt);sun.position.copy(_lt).addScaledVector(D,42);sun.target.updateMatrixWorld();
-  updateMats(n);
 }
 
 /* ---- 점광원: 가까운 등불 몇 개만 실제 빛을 낸다 ---- */

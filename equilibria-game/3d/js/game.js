@@ -84,7 +84,7 @@ function update(dt){
       else if(why==='ban'){bumpT=performance.now();toast(`아시디아 성문 경비가 막아선다 · 출입 금지 (${S.banUntil}일차부터 가능)`)}
     }
   }
-  P.spd=lerp(P.spd,dt?moved/dt:0,1-Math.exp(-dt*14));P.step+=moved*1.55;
+  P.spd=lerp(P.spd,dt?moved/dt:0,1-Math.exp(-dt*14));P.step+=moved*lerp(1.5,.86,smooth(2.4,6.4,P.spd));
   P.gy=lerp(P.gy,walkH(P.wx,P.wz),1-Math.exp(-dt*16));
   P.target=busy()?null:findTarget();
   const tl=P.target?(P.target.n?'대화하기':P.target.w?'물 살펴보기':'조사하기'):'';
@@ -107,7 +107,7 @@ function findTarget(){
 function wander(dt){
   for(const n of npcs){
     if(!n.wander||!npcShown(n))continue;
-    if(n.mv){n.mv.t+=dt*3;const k=Math.min(1,n.mv.t);n.px=(n.mv.fx+(n.x-n.mv.fx)*k)*T;n.py=(n.mv.fy+(n.y-n.mv.fy)*k)*T;n.step=(n.step||0)+dt*3;if(k>=1)n.mv=null;continue}
+    if(n.mv){n.mv.t+=dt*1.5;const k=Math.min(1,n.mv.t);n.px=(n.mv.fx+(n.x-n.mv.fx)*k)*T;n.py=(n.mv.fy+(n.y-n.mv.fy)*k)*T;n.step=(n.step||0)+dt*1.5;if(k>=1)n.mv=null;continue}
     if(busy())continue;
     n.wt=(n.wt??(1+Math.random()*2))-dt;
     if(n.wt>0)continue;

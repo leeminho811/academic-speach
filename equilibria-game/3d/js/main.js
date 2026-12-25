@@ -45,7 +45,7 @@ async function load3D(){
   try{
     qual=guessQuality();QL=QUAL[qual];let n=0;
     bar(.02,'돌과 나무, 풀의 무늬를 만드는 중');await rest();
-    await makeTextures(async()=>{bar(.02+.43*(++n)/(WALLTEX.length+LAYERS.length),'돌과 나무, 풀의 무늬를 만드는 중');await rest()});
+    await makeTextures(()=>bar(.02+.43*(++n)/(PAT_N+1),'돌과 나무, 풀의 무늬를 만드는 중'));
     bar(.47,'산과 모래언덕을 빚는 중');await rest();buildTerrain();makeLeafTex();
     bar(.58,'강과 호수에 물을 채우는 중');await rest();buildWater();syncWater();initChunks();
     for(let i=0;i<chunks.length;i++){buildChunk(chunks[i]);if(i%3===2){bar(.6+.28*i/chunks.length,'다섯 왕국을 세우는 중');await rest()}}
