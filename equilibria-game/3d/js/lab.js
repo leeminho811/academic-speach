@@ -134,8 +134,8 @@ class Lab{
   out(q){const x=this.nz[q.i],s=this.side?(q.i?-1:1):0;
     this.P.push({k:q.k,x:x+(Math.random()-.5)*8,y:this.b.y0+(this.side?16:-2),vx:s*(70+Math.random()*50)+(Math.random()-.5)*26,vy:s?20:90,in:0,t:0,a:Math.random()*7,pop:0})}
   recount(){this.V=this.count();this.on(this.V)}
-  react(o,h){ // OH⁻에 H⁺가 붙어 물이 된다
-    this.P.splice(this.P.indexOf(h),1);o.k='w';o.m=null;o.pop=1;o.x=(o.x*2+h.x)/3;o.y=(o.y*2+h.y)/3;this.fx.push({x:o.x,y:o.y,t:0});this.glow=Math.min(1.4,this.glow+.4);this.recount();
+  react(o,h,mute){ // OH⁻에 H⁺가 붙어 물이 된다
+    if(!mute)SFX('tink',this.nk=(this.nk||0)+1);this.P.splice(this.P.indexOf(h),1);o.k='w';o.m=null;o.pop=1;o.x=(o.x*2+h.x)/3;o.y=(o.y*2+h.y)/3;this.fx.push({x:o.x,y:o.y,t:0});this.glow=Math.min(1.4,this.glow+.4);this.recount();
   }
   push(dt){ // 이온 움직임: 흔들림, 서로 밀어내기, 벽
     const b=this.b,P=this.P,s=this.s,top=this.sy(),hot=1+clamp(this.temp-20,0,20)*.05,tw=this.cfg.thermo?46:0,cx=(b.x0+b.x1-tw)/2,cy=(top+b.y1)/2;
@@ -174,8 +174,8 @@ class Lab{
   }
   busy(){return this.Q.length>0||this.P.some(p=>!p.in||p.m)||(this.V.h>0&&this.V.oh>0)}
   settle(){ // 남은 반응을 한꺼번에 끝낸다
-    for(const q of this.Q)this.put(q.k);this.Q=[];this.pour=[0,0];for(const p of this.P){p.m=null;if(!p.in){p.in=1;p.y=Math.max(p.y,this.sy()+20)}}
-    const h=this.P.filter(p=>p.k==='h'),o=this.P.filter(p=>p.k==='oh');for(let i=0;i<Math.min(h.length,o.length);i++)this.react(o[i],h[i]);
+    this.nk=0;for(const q of this.Q)this.put(q.k);this.Q=[];this.pour=[0,0];for(const p of this.P){p.m=null;if(!p.in){p.in=1;p.y=Math.max(p.y,this.sy()+20)}}
+    const h=this.P.filter(p=>p.k==='h'),o=this.P.filter(p=>p.k==='oh');for(let i=0;i<Math.min(h.length,o.length);i++)this.react(o[i],h[i],1);
     if(this.goal!=null)this.tg=this.temp=this.goal;this.recount();this.lv=this.level();
     if(RM.matches){this.col=rgbOf(this.want());this.fx=[];this.valve=[0,0];for(const p of this.P)p.pop=0;for(let i=0;i<60;i++)this.push(.03);this.draw()}
   }

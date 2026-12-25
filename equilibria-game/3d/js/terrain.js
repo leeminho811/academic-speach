@@ -178,7 +178,7 @@ function waterLook(b){
     default:return ['#3f7d80','#1c4246','#ffffff',0,.82];
   }
 }
-const WU={uS:{value:BODIES.map(()=>V3())},uD:{value:BODIES.map(()=>V3())},uM:{value:BODIES.map(()=>V3())},uK:{value:BODIES.map(()=>V3(-1,0,0))},uRT:{value:null},uRM:{value:new THREE.Matrix4()},uRO:{value:0},uWat:{value:1},uF:{value:[...Array(10)].map(()=>new THREE.Vector4(0,0,0,0))}};
+const WU={uS:{value:BODIES.map(()=>V3())},uD:{value:BODIES.map(()=>V3())},uM:{value:BODIES.map(()=>V3())},uK:{value:BODIES.map(()=>V3(-1,0,0))},uRT:{value:null},uRM:{value:new THREE.Matrix4()},uRO:{value:0},uWat:{value:1}};
 let water=null,fall=null;
 // 물이 바뀌면 목표값만 정해 두고 매 프레임 조금씩 다가간다. st: 얼룩이 보이는 정도
 const WGO=BODIES.map(()=>null);let wFirst=1;
@@ -195,11 +195,11 @@ function buildWater(){
     for(let j=0;j<D;j++)for(let i=0;i<D;i++){const q=(a,c)=>{p.push(lerp(x0,x1,a/D),WL,lerp(y0,y1,c/D));n.push(0,1,0);f.push(...fl);b.push(id)};q(i,j);q(i,j+1);q(i+1,j+1);q(i,j);q(i+1,j+1);q(i+1,j)}
   }
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('aF',new THREE.Float32BufferAttribute(f,2));g.setAttribute('aB',new THREE.Float32BufferAttribute(b,1));
-  const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.1,metalness:0,transparent:true,envMapIntensity:.9});
+  const m=new THREE.MeshStandardMaterial({color:'#ffffff',roughness:.1,metalness:0,transparent:true,depthWrite:false,envMapIntensity:.9});
   patch(m,{key:'wat',noise:1,see:false,uni:{...WU,uHT:U.hTex,uHS:U.hSize,uHor:U.horC,uSky:U.skyC},
     vp:'attribute vec2 aF;attribute float aB;varying vec2 vF;varying float vB;varying vec4 vRP;uniform mat4 uRM;uniform float uWat;',
     vert:'vF=aF;vB=aB;float wv=sin(position.x*2.1+uTime*1.6)*cos(position.z*1.7+uTime*1.2);transformed.y+=wv*.022*uWat*uWind;vRP=uRM*vec4(transformed,1.);',
-    fp:`varying vec2 vF;varying float vB;varying vec4 vRP;uniform vec3 uS[10],uD[10],uM[10],uK[10];uniform sampler2D uHT,uRT;uniform vec4 uHS;uniform vec3 uHor,uSky;uniform float uRO,uWat;uniform vec4 uF[10];float foam,cau;vec3 wN;
+    fp:`varying vec2 vF;varying float vB;varying vec4 vRP;uniform vec3 uS[10],uD[10],uM[10],uK[10];uniform sampler2D uHT,uRT;uniform vec4 uHS;uniform vec3 uHor,uSky;uniform float uRO,uWat;float foam,cau;vec3 wN;
       // 방향이 다른 잔물결 여섯 겹을 더하고, 노이즈로 일그러뜨려 규칙을 지운다
       vec3 wnor(vec2 p){float t=uTime;vec2 g=vec2(0.);p+=vec2(vns(p*.9+vF*t*.3),vns(p*.9+9.-vF*t*.25))*.9-vF*t*.55;float f=2.3,a=.075;vec2 d=normalize(vec2(.8,.6));
         for(int i=0;i<6;i++){float ph=dot(d,p)*f+t*(1.1+float(i)*.35);g+=d*cos(ph)*a*(.6+.4*sin(ph*.37));d=normalize(vec2(d.x*.36-d.y*.93,d.x*.93+d.y*.36)+.12);f*=1.42;a*=.86;}
@@ -214,7 +214,6 @@ function buildWater(){
       float fe=dep+(fbs(vWP.xz*3.2-vF*uTime*.8)-.5)*.16;foam=smoothstep(.115,.03,fe)*.85;foam=max(foam,smoothstep(.02,.0,abs(fe-.17-.03*sin(uTime*1.3+vWP.x)))*.4);
       foam*=uWat;wc=mix(wc,vec3(1.),foam);al=max(al,foam);
       {vec2 cq=(vWP.xz-(cameraPosition-vWP).xz/max((cameraPosition-vWP).y,.4)*-dep*.6)*.3+wN.xz*.02;float c1=texture2D(uNz,cq+vF*.02*uTime+uTime*vec2(.011,.007)).g,c2=texture2D(uNz,cq*1.13+.37-uTime*vec2(.009,.012)).g;cau=pow(max(0.,1.-abs(c1-c2)*4.6),6.)*smoothstep(.03,.2,dep)*(1.-al)*(1.-foam)*uWat;}
-      if(foam<.5)for(int i=0;i<10;i++){vec4 q=uF[i];if(q.w<.01)continue;vec2 e=vWP.xz-q.xy+wN.xz*.05;if(abs(e.x)+abs(e.y)>.5)continue;vec2 h=vec2(sin(q.z),cos(q.z));float a=clamp(dot(e,h),-.15*q.w,.1*q.w);al*=1.-.7*smoothstep(.052,.022,length(e-h*a)/q.w);}
       if(uWat<.5){wc=vec3(.18,.42,.8);al=1.;if(kk.x<-.5)discard;}
       diffuseColor=vec4(wc,al);rgT=mix(.8,12.,foam);`,
     nor:'normal=normalize((viewMatrix*vec4(mix(vec3(0.,1.,0.),wN,uWat),0.)).xyz);',
@@ -231,7 +230,10 @@ function buildWater(){
   const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.computeVertexNormals();
   const fm=patch(new THREE.MeshStandardMaterial({roughness:.25,transparent:true,side:THREE.DoubleSide,envMapIntensity:1.2}),{key:'fall',noise:1,see:false,uni:WU,vp:'varying vec2 vFu;',vert:'vFu=uv;',
     fp:'varying vec2 vFu;uniform vec3 uS[10],uD[10];uniform float uWat;',
-    map:`float sp=uTime*(.5+vFu.y*.9)*1.3;float s1=fbs(vec2(vFu.x*16.,vFu.y*7.-sp*3.)),s2=vns(vec2(vFu.x*34.,vFu.y*5.-sp*4.5));float ed=smoothstep(0.,.12,vFu.x)*smoothstep(1.,.88,vFu.x);
-      float ff=smoothstep(.5,.85,s1*.7+s2*.45+vFu.y*.12);diffuseColor=vec4(mix(mix(uS[8],uD[8],s1),vec3(1.),ff*.75*uWat),ed*(.72+ff*.28));if(diffuseColor.a<.03)discard;rgT=.8;`});
+    // 세로로 길게 늘인 물줄기 세 겹을 빠르기를 달리해 흘려보낸다. 아래로 갈수록 하얗게 부서진다
+    map:`float fv=vFu.y,fx=vFu.x+(vns(vec2(vFu.x*5.,fv*2.2-uTime*.9))-.5)*.07;
+      float s1=vns(vec2(fx*44.,fv*1.5-uTime*1.9)),s2=vns(vec2(fx*18.+7.,fv*.8-uTime*1.3)),s3=vns(vec2(fx*90.,fv*3.-uTime*3.3)),sq=s1*.42+s2*.4+s3*.22;
+      float ed=smoothstep(0.,.1,vFu.x+(s1-.5)*.06)*smoothstep(1.,.9,vFu.x+(s2-.5)*.06),ff=smoothstep(.56,.88,sq+fv*.06+smoothstep(.8,1.,fv)*.34);
+      diffuseColor=vec4(mix(mix(uS[8],uD[8],smoothstep(.25,.75,s2))*(.82+s1*.3),vec3(1.),ff*.7*uWat),ed*(.78+ff*.22));if(diffuseColor.a<.03)discard;rgT=.8;`});
   fall=new THREE.Mesh(fg,fm);fall.renderOrder=2;fall.receiveShadow=true;scene.add(fall);
 }

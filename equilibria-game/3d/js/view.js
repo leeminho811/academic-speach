@@ -18,7 +18,7 @@ function buildChunk(c){
   if(c.x===24&&c.y===36){K.ao=0;K.wz=4;rails(K)}
   scatter(K,L,c);c.g=K.build();c.lv=L.build();if(c.lv){c.lv.visible=!!FX.foliage;c.g.add(c.lv)}scene.add(c.g);c.key=chunkKey(c);c.near=null
 }
-const chunkDist=c=>Math.hypot(Math.max(c.x-P.wx,0,P.wx-c.x-CH),Math.max(c.y-P.wz,0,P.wz-c.y-CH));
+const chunkDist=c=>Math.hypot(Math.max(c.x-EYE.x,0,EYE.x-c.x-CH),Math.max(c.y-EYE.z,0,EYE.z-c.y-CH));
 // 잔디테일은 가까운 묶음만 그리고, 화질을 바꾸면 가까운 곳부터 한 묶음씩 다시 짓는다
 let lazyB=0,warmL=[],warmT=0;
 function stepChunks(dt){for(const c of chunks){const n=chunkDist(c)<QL.fine;if(c.g&&c.near!==n){c.near=n;for(const m of c.g.userData.fine)m.visible=n}}
@@ -73,17 +73,15 @@ let topMap=null;
 function tops(){topMap=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)topMap[y*MW+x]='WQ'.includes(map[y][x])?2:0;const big={apalace:5.4,ktower:3.6,tfactory:3.1,treactor:2.8};
   for(const o of objs){if(o.deco||o.k==='sub'||o.k==='clitmus'||o.k==='barr')continue;const h=big[o.k]||(o.w*o.h>2?Math.min(TOPH[o.k]||0,3.2):0);for(let y=o.y;y<o.y+o.h;y++)for(let x=o.x;x<o.x+o.w;x++)topMap[y*MW+x]=h}}
 function clearPitch(x,y,z,yaw,d){let m=0;const s=Math.sin(yaw),c=Math.cos(yaw);for(let t=.8;t<d*.95;t+=.4){const a=x+s*t,b=z+c*t,i=Math.floor(a),j=Math.floor(b),h=(inB(i,j)?topMap[j*MW+i]:0)+Math.min(hAt(a,b)*.6,2.6)-y;if(h>.4)m=Math.max(m,Math.atan2(h*.92,t))}return Math.min(m,1.12)}
-function stepCam(dt,tm){
-  const talk=S.talk&&S.role?1:0,k=CAM.init?1-Math.exp(-dt*7):1,ks=CAM.init?1-Math.exp(-dt*3.2):1;
+function followCam(dt){
+  const talk=S.talk?1:0,k=CAM.init?1-Math.exp(-dt*7):1,ks=CAM.init?1-Math.exp(-dt*3.2):1;
   let tx=P.wx,tz=P.wz,ty=P.gy+.75,d=CAM.dist,p=CAM.pitch,y=CAM.yaw;const port=cam.aspect<1;if(port)d*=1.12;
-  if(!S.role){tx=38.5;tz=29.5;ty=1.9;d=port?19:15;p=.3;y=(RM.matches?.5:tm*.045)+.5}
-  else if(talk){const t=S.talk.at;if(t){tx=lerp(tx,t[0],.5);tz=lerp(tz,t[1],.5)}d=Math.min(d,port?8.4:7.2);p=Math.min(p,.5);ty-=port?.95:.55}
-  if(S.role)p=Math.max(p,clearPitch(tx,ty,tz,y,d));
+  if(talk){const t=S.talk.at;if(t){tx=lerp(tx,t[0],.5);tz=lerp(tz,t[1],.5)}d=Math.min(d,port?8.4:7.2);p=Math.min(p,.5);ty-=port?.95:.55}
+  p=Math.max(p,clearPitch(tx,ty,tz,y,d));
   CAM.tx=lerp(CAM.tx,tx,k);CAM.ty=lerp(CAM.ty,ty,k);CAM.tz=lerp(CAM.tz,tz,k);CAM.d=lerp(CAM.d,d,ks);CAM.p=lerp(CAM.p,p,ks);CAM.y=turn(CAM.y,y,CAM.init?1-Math.exp(-dt*14):1);CAM.init=1;
   const h=Math.cos(CAM.p)*CAM.d;cam.position.set(CAM.tx+Math.sin(CAM.y)*h,CAM.ty+Math.sin(CAM.p)*CAM.d,CAM.tz+Math.cos(CAM.y)*h);cam.position.y=Math.max(cam.position.y,Math.min(hAt(cam.position.x,cam.position.z),1.2)+.9);
   cam.lookAt(CAM.tx,CAM.ty,CAM.tz);
-  U.pl.value.set(S.role?P.wx:38.5,S.role?P.gy+.7:1.5,S.role?P.wz:29.5);U.see.value=S.role?1:0;FU.uGC.value.set(CAM.tx-Math.sin(CAM.y)*3.4,0,CAM.tz-Math.cos(CAM.y)*3.4);
-  PU.uSc.value=vh/(2*Math.tan(cam.fov*Math.PI/360));
+  U.pl.value.set(P.wx,P.gy+.7,P.wz);U.see.value=1;FU.uGC.value.set(CAM.tx-Math.sin(CAM.y)*3.4,0,CAM.tz-Math.cos(CAM.y)*3.4);
 }
 
 /* ---- 이름표와 표시 (2D 캔버스) ---- */
@@ -121,7 +119,7 @@ function portrait(look,full){
   const L=[sun.position.clone(),sun.target.position.clone(),sun.color.clone(),sun.intensity,hemi.intensity,hemi.color.clone(),scene.environment],n=LIT.night,ps=pls.map(l=>l.intensity);pls.forEach(l=>l.intensity=0);
   sun.target.position.set(px,-59,0);sun.position.set(px+2.4,-56.4,3.4);sun.target.updateMatrixWorld();sun.color.set('#fff0dc');sun.intensity=3;hemi.intensity=1.1;hemi.color.set('#cfe0f0');if(envs)scene.environment=envs.day;U.night.value=.35;U.cs.value=0;
   const s=b.g.scale.x,c=full?new THREE.PerspectiveCamera(20,2/3,.1,20):new THREE.PerspectiveCamera(20,1,.1,20);const hh=full?b.h+.12:clamp(b.h-.84,.58,.72),yc=full?b.h/2+.01:Math.min(b.h+.03,1.6)-hh/2,cd=hh/.353;c.position.set(px,-60+(yc+(full?.3:.02))*s,cd*s);c.lookAt(px,-60+yc*s,0);c.updateMatrixWorld();
-  const im=full?snap(c,160,240,.95):snap(c,192,192,.95);scene.remove(b.g);dispose(b.g);
+  const im=full?snap(c,320,480,.95):snap(c,192,192,.95);scene.remove(b.g);dispose(b.g);
   sun.position.copy(L[0]);sun.target.position.copy(L[1]);sun.target.updateMatrixWorld();sun.color.copy(L[2]);sun.intensity=L[3];hemi.intensity=L[4];hemi.color.copy(L[5]);scene.environment=L[6];U.night.value=n;pls.forEach((l,i)=>l.intensity=ps[i]);return pcache[key]=im}
 let mapImg=null,mapKey='';
 const worldKey=()=>chunks.map(c=>c.key).join('|')+[S.q.a1>=3,S.q.n>=3,S.q.k>=3,S.rv.btb,S.rv.phe,S.rv.mo].join();

@@ -71,7 +71,7 @@ function update(dt){
   pendingCheck();
   if(!busy())advance(dt*6);
   const z=zg[P.y]?.[P.x];
-  if(z&&z!==S.zone&&S.role){S.zone=z;toast(`${ZONES[z].name} — ${ZONES[z].sub}`)}
+  if(z&&z!==S.zone&&S.role){S.zone=z;zoneTitle(z)}
   let ix=stick.x,iz=stick.y,moved=0;
   if(!busy()){for(const d of held){ix+=DIRS[d][0];iz+=DIRS[d][1]}}else ix=iz=0;
   const m=Math.min(1,Math.hypot(ix,iz));
@@ -126,8 +126,8 @@ function frame(now){
   const raw=(now-last)/1000,dt=Math.min(.05,raw),tm=now/1000;last=now;U.time.value=tm%3600;
   update(dt);
   stepChunks(dt);if((syncT-=dt)<0&&!lazyB){syncT=.25;const k=worldKey();if(k!==frame.k||chunks.some(c=>c.key!==chunkKey(c))){syncWorld();frame.k=worldKey()}}
-  stepCam(dt,tm);updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepLife(dt,tm);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
-  if(!S.modal||!((frame.n=(frame.n||0)+1)%3)){renderFrame(dt);overlay(tm)}   // 창이 떠 있는 동안 뒤쪽 3D는 천천히 그린다
+  stepTalk(dt);stepCam(dt,tm);stepBeam(dt);stepGuide(dt,tm);stepAudio();updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepLife(dt,tm);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
+  if(!S.modal||!S.role||!((frame.n=(frame.n||0)+1)%3)){renderFrame(dt);overlay(tm)}   // 창이 떠 있는 동안 뒤쪽 3D는 천천히 그린다
   if(!S.modal)watchPerf(raw);
 }
 
@@ -170,6 +170,8 @@ addEventListener('keydown',e=>{
   if(['Space','Enter','KeyE','KeyZ'].includes(e.code)){e.preventDefault();if(!e.repeat)action()}
   if(e.code==='KeyQ'&&!S.talk&&S.role)book();
   if(e.code==='KeyG'&&!S.talk)toggleGfx();
+  if(e.code==='KeyF'&&!S.talk&&S.role&&!e.repeat)toggleGuide();
+  if(e.code==='Escape'&&S.talk)skipCine();
   if(e.code==='KeyV')Object.assign(CAM,{yaw:0,pitch:.6,dist:11});
 });
 addEventListener('keyup',e=>{shift=e.shiftKey;const d=KEY[e.code];if(d){const i=held.indexOf(d);if(i>=0)held.splice(i,1)}});
@@ -189,6 +191,7 @@ addEventListener('blur',()=>{held.length=0;shift=false;stick.x=stick.y=0});
   cv.addEventListener('wheel',e=>{e.preventDefault();CAM.dist=clamp(CAM.dist*Math.exp(e.deltaY*.0011),5.5,17)},{passive:false})}
 $('act').addEventListener('click',()=>{if(!S.talk)action()});
 $('btnA').addEventListener('pointerdown',e=>{e.preventDefault();action()});
+$('skip').addEventListener('click',skipCine);$('mm').addEventListener('click',()=>toggleGuide());
 $('talk').addEventListener('click',e=>{if(S.talk&&!S.talk.ask&&!e.target.closest('button'))nextLine()});
 $('book').addEventListener('click',()=>{if(!S.talk&&S.role)book()});
 
@@ -201,22 +204,25 @@ function whoOf(w){
   if(!w)return {name:'',look:null};
   const n=NPCI[w];return n?{name:n.name,look:n.look}:{name:w,look:null};
 }
-function say(lines,cb){S.talk={lines,i:0,cb,at:talkAt};talkAt=null;held.length=0;showLine()}
+// cam: {대사 번호: 장면 이름}. 0을 주면 원래 카메라로 돌아온다
+function say(lines,cb,cam,o){S.talk={lines,i:0,cb,at:talkAt,cam,...o};talkAt=null;held.length=0;showLine()}
 function showLine(){
   const L=S.talk.lines[S.talk.i],[w,t,ask]=L,info=whoOf(w);
-  $('who').textContent=info.name;$('who').hidden=!info.name;$('line').textContent=t;
-  $('talk').classList.toggle('nf',!info.look);
+  $('who').textContent=info.name;$('who').hidden=!info.name;typeLine(t,w);
+  $('talk').classList.toggle('nf',!info.look);$('talk').classList.toggle('sub',!w&&!!cineKey());$('skip').hidden=!(S.talk.skip>S.talk.i);
   if(info.look){const im=portrait(info.look);fc.clearRect(0,0,192,192);fc.drawImage(im,0,0)}
   const ch=$('choices');ch.innerHTML='';S.talk.ask=ask||null;S.talk.sel=0;
   if(ask){ask.forEach(([lab],i)=>{const b=document.createElement('button');b.textContent=lab;b.className=i?'':'sel';b.onclick=ev=>{ev.stopPropagation();pick(i)};ch.appendChild(b)})}
   $('more').hidden=!!ask;$('talk').hidden=false;
 }
 function moveChoice(dv){const a=S.talk.ask;S.talk.sel=(S.talk.sel+dv+a.length)%a.length;[...$('choices').children].forEach((b,i)=>b.classList.toggle('sel',i===S.talk.sel))}
-function pick(i){const f=S.talk.ask[i][1];S.talk=null;$('talk').hidden=true;f&&f()}
+function endTalk(){S.talk=null;TYP.on=false;$('talk').hidden=true;$('skip').hidden=true}
+function pick(i){const f=S.talk.ask[i][1];SFX('pick');endTalk();f&&f()}
 function nextLine(){
+  if(TYP.on){typeEnd();return}
   if(S.talk.ask){pick(S.talk.sel);return}
   S.talk.i++;
-  if(S.talk.i>=S.talk.lines.length){const cb=S.talk.cb;S.talk=null;$('talk').hidden=true;cb&&cb()}
+  if(S.talk.i>=S.talk.lines.length){const cb=S.talk.cb;endTalk();cb&&cb()}
   else showLine();
 }
 

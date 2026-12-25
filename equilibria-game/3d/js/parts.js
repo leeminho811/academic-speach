@@ -73,7 +73,10 @@ const finial=(K,x,y,z,s=1,c=GOLD)=>K.lathe('gold',c,[[.05,0],[.03,.05],[.022,.12
 
 /* ---------------- 창과 문 ---------------- */
 // 아치 테두리: 바깥 아치에서 안쪽 아치를 뺀 띠
-function archBand(w,h,t,pt){const f=(a,b)=>{const p=archShape(a,b,pt).getPoints(QL.det>1?9:5);return p.slice(1,p[p.length-1].distanceTo(p[0])<1e-6?-1:undefined).concat([p[0]])};return new THREE.Shape([...f(w+t*2,h+t),...f(w,h).reverse()])}
+const archLine=(a,b,pt)=>{const p=archShape(a,b,pt).getPoints(QL.det>1?9:5);return p.slice(1,p[p.length-1].distanceTo(p[0])<1e-6?-1:undefined).concat([p[0]])};
+const archBand=(w,h,t,pt)=>new THREE.Shape([...archLine(w+t*2,h+t,pt),...archLine(w,h,pt).reverse()]);
+// 네모난 벽에 아치 구멍을 뚫은 모양
+const archWall=(W,H,w,h,pt)=>new THREE.Shape([[W/2,0],[W/2,H],[-W/2,H],[-W/2,0]].map(p=>new THREE.Vector2(...p)).concat(archLine(w,h,pt).reverse()));
 // 아치 안쪽의 천장 높이. q는 가운데에서 옆으로 떨어진 거리
 const archTop=(q,w,h,pt)=>{const r=w/2,x=Math.min(1,Math.abs(q)/r),t=Math.sqrt(1-x);return pt?h-r*(1.35*(1-t)*(1-t)+.7*t*(1-t)):h-r+r*Math.sqrt(1-x*x)};
 // 창 모양 안에 딱 맞게 끊은 빗살

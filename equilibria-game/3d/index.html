@@ -27,11 +27,17 @@
       <div class="gauge"><div class="gw"><small>H⁺</small><div class="g"><i id="gfill"></i><b></b></div><small>OH⁻</small></div><em>대륙 균형 <span id="gtext"></span></em></div>
       <div class="bt"><button id="book">도감</button><button id="gfxB">그래픽</button></div>
     </div>
-    <div id="inv"></div>
+    <button id="mm" aria-pressed="true" aria-label="작은 지도. 누르면 길 안내를 켜거나 끈다"><canvas id="mmc"></canvas><span id="mmd"></span></button>
     <button id="act" hidden><kbd>E</kbd><span id="actT"></span></button>
     <div id="pad"><div id="stick" aria-label="이동 원판"><i id="knob"></i></div><button id="btnA" aria-label="대화하기·조사하기">조사</button></div>
-    <p class="keys">이동 WASD·방향키, 달리기 Shift, 시점 드래그·휠, 도감 Q, 그래픽 G</p>
+    <div class="bl"><div id="inv"></div><p class="keys"><span>이동 WASD·방향키, 달리기 Shift, 시점 드래그·휠</span> <span>도감 Q, 길 안내 F, 그래픽 G, 소리 M</span></p></div>
   </div>
+  <div id="veil" aria-hidden="true"></div>
+  <div class="lb top" aria-hidden="true"></div><div class="lb bot" aria-hidden="true"></div>
+  <button id="snd" aria-pressed="true" aria-label="소리"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.4L12 18.6V5.4L7.4 9.5z" fill="currentColor"/><g class="wv"><path d="M15.2 9.2a4 4 0 0 1 0 5.6"/><path d="M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/></g><path class="no" d="m15.6 9.6 5 5m0-5-5 5"/></svg></button>
+  <button id="skip" hidden>건너뛰기</button>
+  <div id="zoneT" role="status" hidden></div>
+  <div id="shardT" role="status" hidden></div>
   <div id="toast" role="status" hidden></div>
   <div id="talk" hidden><canvas id="face" width="192" height="192"></canvas><div class="tk"><span id="who"></span><p id="line"></p><div id="choices"></div></div><i id="more" aria-hidden="true"></i></div>
   <section id="gfx" aria-label="그래픽 단계 보기" hidden>
@@ -60,9 +66,11 @@
 <script src="js/post.js"></script>
 <script src="js/view.js"></script>
 <script src="js/life.js"></script>
+<script src="js/cine.js"></script>
 <script src="js/game.js"></script>
 <script src="js/lab.js"></script>
 <script src="js/quest.js"></script>
+<script src="js/guide.js"></script>
 <script src="js/main.js"></script>
 </body>
 </html>

@@ -7,12 +7,13 @@
 function joinParts(L){let n=0,m=0;const G=L.map(([K,c,w])=>{const g=K.gather(Object.values(K.b).flat()),p=g.attributes.position,a=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){a[i*2]=c;a[i*2+1]=w?w(p.getX(i),p.getY(i),p.getZ(i)):1}g.setAttribute('aW',new THREE.BufferAttribute(a,2));n+=p.count;m+=g.index.count;return g});
   const o=new THREE.BufferGeometry(),I=new Uint32Array(m);for(const k in G[0].attributes){const A=G[0].attributes[k],d=new A.array.constructor(n*A.itemSize);let q=0;for(const g of G){d.set(g.attributes[k].array,q);q+=g.attributes[k].array.length}o.setAttribute(k,new THREE.BufferAttribute(d,A.itemSize,A.normalized))}
   let v=0,q=0;for(const g of G){for(let i=0;i<g.index.count;i++)I[q++]=g.index.array[i]+v;v+=g.attributes.position.count}o.setIndex(new THREE.BufferAttribute(I,1));return o}
-let wildMat=null;
-const getWildMat=()=>wildMat||(wildMat=patch(new THREE.MeshStandardMaterial({roughness:1,envMapIntensity:.6,side:THREE.DoubleSide}),{...UBER,fp:UBER.fp(),key:'wild',see:false,uni:{uWA:U.wA,uWN:U.wN,uPar:U.par},vp:UBER.vp+'attribute vec2 aW;attribute vec4 iS;',
+const wildMat={};
+// 물고기는 물을 그린 다음에 반투명하게 얹어 물빛이 배어들게 한다. 물 위로 뛰어오른 부분은 또렷하다
+const getWildMat=f=>wildMat[f]||(wildMat[f]=patch(new THREE.MeshStandardMaterial({roughness:1,envMapIntensity:.6,side:THREE.DoubleSide,...(f?{transparent:true,depthWrite:false}:{})}),{...UBER,...(f?{map:UBER.map+`diffuseColor.a=mix(.66,1.,smoothstep(${(WL-.01).toFixed(3)},${(WL+.05).toFixed(3)},vWP.y));`}:{}),fp:UBER.fp(),key:f?'fish':'wild',see:false,uni:{uWA:U.wA,uWN:U.wN,uPar:U.par},vp:UBER.vp+'attribute vec2 aW;attribute vec4 iS;',
   vert:UBER.vert+`if(aW.x>.5&&aW.x<2.5){float sd=aW.x<1.5?-1.:1.,fo=iS.w,an=mix(iS.x*(.55+aW.y*.6),-1.25,fo);vec2 q=vec2((transformed.x*sd-.03)*mix(1.,.34,fo),0.);float y0=transformed.y;transformed.x=sd*(.03+q.x*cos(an));transformed.y=y0+q.x*sin(an);transformed.z-=q.x*.55*fo;}
     else if(aW.x>2.5&&aW.x<3.5)transformed.x+=sin(iS.y+position.z*9.)*aW.y*.05;
     else if(aW.x>3.5){transformed.y-=iS.z*.075;transformed.z+=iS.z*.035;}`}));
-class Herd{constructor(geo,n,o={}){this.m=new THREE.InstancedMesh(geo,getWildMat(),n);this.s=new Float32Array(n*4);geo.setAttribute('iS',new THREE.InstancedBufferAttribute(this.s,4).setUsage(THREE.DynamicDrawUsage));this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.m.frustumCulled=false;this.m.castShadow=!!o.cast;this.m.receiveShadow=true;this.m.count=0;this.i=0;scene.add(this.m)}
+class Herd{constructor(geo,n,o={}){this.m=new THREE.InstancedMesh(geo,getWildMat(o.fish?1:0),n);if(o.fish)this.m.renderOrder=2;this.s=new Float32Array(n*4);geo.setAttribute('iS',new THREE.InstancedBufferAttribute(this.s,4).setUsage(THREE.DynamicDrawUsage));this.m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);this.m.frustumCulled=false;this.m.castShadow=!!o.cast;this.m.receiveShadow=true;this.m.count=0;this.i=0;scene.add(this.m)}
   begin(){this.i=0}
   put(x,y,z,ang,pitch,s,a,b,c,d,col){_e.set(-pitch,ang,0,'YXZ');_pa.set(x,y,z);_pb.set(s,s,s);this.m.setMatrixAt(this.i,_m4.compose(_pa,_q.setFromEuler(_e),_pb));if(col)this.m.setColorAt(this.i,lin(col));this.s.set([a,b,c,d],this.i*4);this.i++}
   end(){this.m.count=this.i;this.m.visible=this.i>0;this.m.instanceMatrix.needsUpdate=true;this.m.geometry.attributes.iS.needsUpdate=true;if(this.m.instanceColor)this.m.instanceColor.needsUpdate=true}}
@@ -54,7 +55,7 @@ function stepBirds(dt,tm){
 /* ---- 물고기: 중화된 물에만 산다 ---- */
 const SHOAL=[{b:'nW',n:13,x:33.5,z:37,on:()=>1,c:['#f07a32','#f8e6cc','#e8a03c','#d8dde4']},{b:'nE',n:11,x:46,z:37,on:()=>S.q.n>=3,c:['#f07a32','#f8e6cc','#e8a03c','#d8dde4']},{b:'alake',n:15,x:7.5,z:21.8,on:()=>S.q.a1>=3,c:['#3fb8a8','#e8d06a','#dfe8ea','#6a8fd8']},{b:'cbtb',n:8,x:26,z:6,on:()=>S.rv.btb,c:['#f6f0dc','#f0b040']}];
 function stepFish(dt,tm){
-  fishH.begin();const p=U.pl.value,vis=FX.water,Q=[];
+  fishH.begin();const p=U.pl.value,vis=FX.water;
   for(const H of SHOAL){if(!vis||!H.on()||Math.hypot(H.x-p.x,H.z-p.z)>22)continue;
     if(!H.f){H.f=[];for(let i=0;i<H.n*3&&H.f.length<H.n;i++){const x=H.x+(hash(i,1,881)-.5)*7,z=H.z+(hash(i,2,881)-.5)*(H.b==='cbtb'?9:2.6);if(bodyAt(x,z)===H.b&&dNear(dWa,x,z)>.25)H.f.push({x,z,a:hash(i,3,881)*6.28,s:.8+hash(i,4,881)*.75,v:.35,ph:i*1.9,c:H.c[i%H.c.length],j:0})}}
     for(const f of H.f){
@@ -65,8 +66,8 @@ function stepFish(dt,tm){
       f.a=turn(f.a,ta,1-Math.exp(-dt*3.4));const nx=f.x+Math.sin(f.a)*f.v*dt,nz=f.z+Math.cos(f.a)*f.v*dt;if(bodyAt(nx,nz)&&dNear(dWa,nx,nz)>.12){f.x=nx;f.z=nz}else f.a+=dt*4;
       // 가끔 물 위로 튀어 오른다
       let y=WL-.09-.03*Math.sin(tm*.7+f.ph)-.04*(f.s-1),pi=0;if(!f.j&&!RM.matches&&Math.random()<dt*.012)f.j=.001;if(f.j){f.j+=dt*1.5;const u=f.j;y=WL-.15+Math.sin(Math.min(1,u)*Math.PI)*.62;pi=Math.cos(Math.min(1,u)*Math.PI)*1.1;if((u-dt*1.5<.13&&u>=.13)||(u-dt*1.5<.88&&u>=.88)){splash(f.x,f.z);if(near<6)SFX('plop')}f.x+=Math.sin(f.a)*dt*.8*(bodyAt(f.x+Math.sin(f.a)*.3,f.z+Math.cos(f.a)*.3)?1:0);if(u>=1)f.j=0}
-      f.ph+=dt*f.v*5;fishH.put(f.x,y,f.z,f.a,pi,f.s*1.3,0,tm*4+f.ph*2.6,0,0,f.c);const kv=(WL-y)/Math.max(1,cam.position.y-y);if(!f.j)Q.push([(f.x-p.x)**2+(f.z-p.z)**2,f,f.x+(cam.position.x-f.x)*kv,f.z+(cam.position.z-f.z)*kv])}}
-  fishH.end();Q.sort((a,b)=>a[0]-b[0]);WU.uF.value.forEach((v,i)=>Q[i]?v.set(Q[i][2],Q[i][3],Q[i][1].a,Q[i][1].s*1.3):v.set(0,0,0,0))}
+      f.ph+=dt*f.v*5;fishH.put(f.x,y,f.z,f.a,pi,f.s*1.3,0,tm*4+f.ph*2.6,0,0,f.c)}}
+  fishH.end()}
 function splash(x,z){for(let i=0;i<12;i++){const a=R(0,6.28),v=R(.2,.7);emit({x,y:WL+.03,z,vx:Math.cos(a)*v,vz:Math.sin(a)*v,vy:R(.7,1.5),l:R(.35,.6),s0:.045,s1:.02,c:'#eaf8ff',em:1.2,a:.9,g:4.6})}}
 
 /* ---- 나비: 풀밭처럼 주인공 둘레를 따라다니며 풀이 있는 곳에만 나타난다 ---- */
@@ -127,5 +128,5 @@ function stepRest(dt,tm){const p=U.pl.value,ok=!!FX.model,near=(x,z,r)=>Math.abs
   if(near(CAMX,CAMZ,18)){if(!camel)makeCamel();camel.g.visible=ok;const {B,N,L,T}=camel;B.position.y=.92+Math.sin(tm*1.3)*.006*mv;const d=Math.hypot(P.wx-CAMX,P.wz-CAMZ),ly=d<4&&S.role?clamp(wrapA(Math.atan2(P.wx-CAMX,P.wz-CAMZ)-CAMA),-.8,.8):Math.sin(tm*.23)*.35*mv;camel.y=lerp(camel.y||0,ly,1-Math.exp(-dt*2));N.rotation.set(Math.sin(tm*.5)*.05*mv,camel.y,Math.sin(tm*5.2)*.012*(Math.sin(tm*.3)>0?1:0)*mv);T.rotation.z=Math.sin(tm*2.1)*.35*mv*(Math.sin(tm*.4)>.2?1:.2);L.forEach(q=>q.rotation.x=0)}else if(camel)camel.g.visible=false;
   if(near(65,28,26)){if(!drones.length&&QL.deco>.5)makeDrones();for(const o of drones){o.g.visible=ok;o.k=(o.k+dt*1.15*mv)%o.l;let s=o.k,i=0;const Q=o.p;for(;i<4;i++){const l=Math.hypot(Q[(i+1)%4][0]-Q[i][0],Q[(i+1)%4][1]-Q[i][1]);if(s<l)break;s-=l}i%=4;const a=Q[i],b=Q[(i+1)%4],l=Math.hypot(b[0]-a[0],b[1]-a[1]),x=lerp(a[0],b[0],s/l)+.5,z=lerp(a[1],b[1],s/l)+.5;o.a=turn(o.a??0,Math.atan2(b[0]-a[0],b[1]-a[1]),1-Math.exp(-dt*2.2));o.g.position.set(x,o.h+Math.sin(tm*1.6+o.h*5)*.07*mv,z);o.g.rotation.set(.12,o.a,Math.sin(tm*1.1+o.h)*.05*mv,'YXZ');for(const s of o.g.userData.spin)s.g.rotation.y+=s.sp*dt*mv}}else for(const o of drones)o.g.visible=false;
   const a=tm*.02*mv+.6,x=38+Math.cos(a)*19,z=44+Math.sin(a)*12;if(S.q.t>=2||!S.role){if(!ship&&QL.deco>.5)makeShip();if(ship){ship.g.visible=ok&&near(x,z,48);ship.g.position.set(x,9.6+Math.sin(tm*.4)*.18*mv,z);ship.g.rotation.set(0,Math.atan2(-Math.sin(a)*19,Math.cos(a)*12),Math.sin(tm*.3)*.03*mv);for(const s of ship.g.userData.spin)s.g.rotation.z+=s.sp*dt*mv}}else if(ship)ship.g.visible=false}
-function makeLife(){bird=new Herd(birdGeo(0),40,{cast:1});crow=new Herd(birdGeo(1),12,{cast:1});fishH=new Herd(fishGeo(),52);makeFlies()}
+function makeLife(){bird=new Herd(birdGeo(0),40,{cast:1});crow=new Herd(birdGeo(1),12,{cast:1});fishH=new Herd(fishGeo(),52,{fish:1});makeFlies()}
 function stepLife(dt,tm){const on=!!FX.model;stepCats(dt,tm);stepRest(dt,tm);if(on){stepBirds(dt,tm);stepFish(dt,tm)}bird.m.visible=on&&bird.i>0;crow.m.visible=on&&crow.i>0;fishH.m.visible=on&&fishH.i>0;flies.visible=on&&!!FX.foliage&&!RM.matches}
