@@ -127,7 +127,8 @@ function frame(now){
   update(dt);
   stepChunks(dt);if((syncT-=dt)<0&&!lazyB){syncT=.25;const k=worldKey();if(k!==frame.k||chunks.some(c=>c.key!==chunkKey(c))){syncWorld();frame.k=worldKey()}}
   stepCam(dt,tm);updateLight();stepChars(dt,tm);stepTrain(dt);stepSpin(dt);stepWater(dt);stepLife(dt,tm);stepGem(tm);updateLamps(tm);emitWorld(dt,tm);stepParticles(dt,tm);
-  renderFrame(dt);overlay(tm);watchPerf(raw);
+  if(!S.modal||!((frame.n=(frame.n||0)+1)%3)){renderFrame(dt);overlay(tm)}   // 창이 떠 있는 동안 뒤쪽 3D는 천천히 그린다
+  if(!S.modal)watchPerf(raw);
 }
 
 /* =========================================================

@@ -240,14 +240,14 @@ function lakeAct(){
    지시약 시험 (물질 조사 · 호수 조사)
    ========================================================= */
 function testUI({head,ph,strong,q,onRight}){
-  openModal(head+`<p class="q">어떤 지시약을 써 볼까?</p><div class="ctrl sm" id="inds"></div><div id="res" class="res"></div>
+  openModal(head+`<p class="q">어떤 지시약을 써 볼까?</p><div class="ctrl sm" id="inds"></div><div id="res" class="rack">${tubeCell(null,null,"시료")}</div>
   <p class="q">${q||'이 물질의 액성은?'}</p><div class="ctrl" id="ans">${ALLPH.map(p=>`<button data-p="${p}">${PH[p]}</button>`).join('')}</div><div id="fb" class="fb" hidden></div>`);
   let tests=0,poss=ALLPH.slice(),done=false;
   const inds=()=>{
     $('inds').innerHTML=INDS.map(k=>`<button data-k="${k}" ${S.inv[k]&&!done?'':'disabled'}>${ISH[k]} (${S.inv[k]})</button>`).join('');
     $('inds').querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const k=b.dataset.k;S.inv[k]--;tests++;const r=indResult(k,ph,strong);poss=poss.filter(p=>r.set.includes(p));
-      $('res').insertAdjacentHTML('beforeend',`<div>${r.sw.map(swatch).join('')}<span>${r.t}</span></div>`);$('fb').hidden=true;inds();hudKey='';
+      SFX('drop');$('res').insertAdjacentHTML('beforeend',tubeCell(k,r,tubeTxt(k,r)));$('fb').hidden=true;inds();hudKey='';
     });
     if(!INDS.some(k=>S.inv[k])&&!tests)$('res').innerHTML='<p class="cap">지시약이 하나도 없다. 크로마의 지시약 정원, 밤의 상인, 마을 사람들의 부탁으로 얻을 수 있다.</p>';
   };
@@ -260,7 +260,7 @@ function testUI({head,ph,strong,q,onRight}){
       const why=poss.join()==='acid,neutral'?'페놀프탈레인 용액은 산성과 중성에서 모두 무색이야.':poss.join()==='neutral,base'?'메틸 오렌지 용액은 중성과 염기성에서 모두 노란색이야.':'';
       fb.className='fb bad';fb.innerHTML=`<b>아직 확신할 수 없어.</b> 지금까지의 결과로는 ${poss.map(x=>PH[x]).join(' 또는 ')} 모두 가능해. ${why} 다른 지시약으로도 확인해 보자.`;return}
     if(p!==poss[0]){fb.className='fb bad';fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
-    done=true;fb.className='fb good';onRight(fb);
+    done=true;fb.className='fb good';SFX('good');onRight(fb);
     document.querySelectorAll('#ans button,#inds button').forEach(x=>x.disabled=true);
   });
 }
@@ -313,7 +313,7 @@ function bottles(){
   <div class="ctrl sm">${'ABC'.split('').map((L,i)=>`<label>병 ${L} <select id="s${i}"><option value="">고르기</option>${Object.entries(nm).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`).join('')}</div>
   <div class="ctrl"><button id="chk" class="main">라벨 확정</button></div><div id="fb" class="fb" hidden></div>`);
   $('panel').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,p=b.dataset.p,r=indResult(S.bottles[i],p);seen[i+p]=1;
-    $('t'+i+p).innerHTML=`${swatch(r.sw[0])}<span>${r.t.split('→ ')[1].replace(' (변화 없음)','')}</span>`});
+    SFX('drop');$('t'+i+p).innerHTML=`${tubeSvg(S.bottles[i],r,1)}<span>${r.t.split('→ ')[1].replace(' (변화 없음)','')}</span>`});
   $('chk').onclick=()=>{
     const fb=$('fb'),pick=[0,1,2].map(i=>$('s'+i).value);fb.hidden=false;
     if(pick.some(v=>!v)){fb.className='fb bad';fb.innerHTML='세 병 모두 라벨을 골라 줘.';return}
@@ -335,7 +335,7 @@ function cabbage(){
   openModal(`<h2>요리사의 실험 · 붉은 양배추즙</h2><p class="cap">재료마다 양배추즙을 떨어뜨리고 색을 보고 액성을 맞히자.</p>
   ${items.map(([n],i)=>`<h3>${n}</h3><div class="ctrl sm"><button data-c="${i}">양배추즙 떨어뜨리기</button><span id="cr${i}" class="res"></span></div><div class="ctrl sm" id="ca${i}">${ALLPH.map(p=>`<button data-a="${i}" data-p="${p}" disabled>${PH[p]}</button>`).join('')}</div>`).join('')}
   <div id="fb" class="fb" hidden></div>`);
-  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,r=indResult('cab',items[i][1]);$('cr'+i).innerHTML=`<div>${swatch(r.sw[0])}<span>${r.t}</span></div>`;b.disabled=true;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=false)});
+  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,r=indResult('cab',items[i][1]);SFX('drop');$('cr'+i).innerHTML=`<div>${tubeSvg('cab',r)}<span>${r.t}</span></div>`;b.disabled=true;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=false)});
   $('panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.a,fb=$('fb');fb.hidden=false;
     if(b.dataset.p!==items[i][1]){fb.className='fb bad';fb.innerHTML=`<b>${items[i][0]}</b>: 양배추즙 색을 다시 봐. 붉은색은 산성, 보라색은 중성, 초록색은 염기성이야.`;return}
     got[i]=1;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('main');
@@ -364,7 +364,7 @@ function river(k){
   if(S.rv[k])return say([['',`${R.n}. ${k==='mo'?'노란 물이 쏟아져 내린다.':k==='btb'?'초록빛 시냇물이 흐른다.':'맑고 투명한 강이 흐른다.'}`]]);
   if(S.q.c<1)return say([['',`${R.n}. 물빛이 이상하다.`],['','크로마의 지시약 마스터 이리스에게 물어보자.']]);
   openModal(`<h2>${R.n}</h2><p class="cap">이 물줄기는 그 자체가 지시약이다. ${R.was}</p>
-  <div class="res">${R.sw.map(([c,t])=>`<div>${swatch(c)}<span>${t}</span></div>`).join('')}</div>
+  ${riverArt(k)}<div class="res rr">${R.sw.map(([c,t])=>`<div>${swatch(c)}<span>${t}</span></div>`).join('')}</div>
   <p class="q">무엇이 섞여 들었을까?</p><div class="ctrl" id="q1">${[['acid','산성 물질'],['base','염기성 물질'],['both','산성과 염기성 물질 둘 다']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div>
   <div id="q2wrap" hidden><p class="q">어떻게 되돌릴까?</p><div class="ctrl" id="q2">${R.fix.map(([t],i)=>`<button data-f="${i}">${t}</button>`).join('')}</div></div><div id="fb" class="fb" hidden></div>`);
   $('q1').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb');fb.hidden=false;
@@ -372,7 +372,7 @@ function river(k){
     addNote(R.note);fb.className='fb good';fb.innerHTML='<b>맞아.</b> 색이 그렇게 말해 주고 있어. 이제 되돌릴 방법을 고르자.';$('q1').querySelectorAll('button').forEach(x=>x.disabled=true);$('q2wrap').hidden=false});
   $('q2').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb'),f=R.fix[+b.dataset.f];fb.hidden=false;
     if(!f[1]){worsen(1,'잘못된 처치 · 대륙 균형 악화');fb.className='fb bad';fb.innerHTML=`<b>앗.</b> ${f[2]}`;return}
-    S.rv[k]=1;fb.className='fb good';fb.innerHTML=`<b>성공!</b> ${R.ok} (지도 조각 ${Object.values(S.rv).filter(Boolean).length}/3)<button id="go" class="main">완료 ▶︎</button>`;
+    S.rv[k]=1;SFX('good');$('panel').querySelector('.rv').classList.add('ok');fb.className='fb good';fb.innerHTML=`<b>성공!</b> ${R.ok} (지도 조각 ${Object.values(S.rv).filter(Boolean).length}/3)<button id="go" class="main">완료 ▶︎</button>`;
     $('q2').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=()=>{closeModal();if(Object.values(S.rv).every(Boolean))toast('세 물줄기를 모두 되돌렸다 · 이리스에게 알리자')}});
 }
 
@@ -410,51 +410,69 @@ const RG={hcl1:{label:'묽은 염산 · H⁺ 1개',ion:'h',n:1,c:'cl',cn:1},hcl2
   na1:{label:'묽은 NaOH · OH⁻ 1개',ion:'oh',n:1,c:'na',cn:1},na3:{label:'진한 NaOH · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3},ca:{label:'Ca(OH)₂ · OH⁻ 2개',ion:'oh',n:2,c:'ca',cn:1},
   aq:{label:'아시디아 수로 열기 · H⁺ 2개',ion:'h',n:2,c:'cl',cn:2},kq:{label:'알칼리아 수로 열기 · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3}};
 const MIXES={
-  acidia:()=>({title:'아시디아 호수 · 수질 조절 탱크',goal:'a',min:3,max:5,start:S.aState==='base'?{oh:3,na:3}:{na:2,cl:2,w:2},reag:[RG.hcl1,RG.hcl2],
+  acidia:()=>({th:'a',title:'아시디아 호수 · 수질 조절 탱크',goal:'a',min:3,max:5,start:S.aState==='base'?{oh:3,na:3}:{na:2,cl:2,w:2},reag:[RG.hcl1,RG.hcl2],
     text:'목표: 호수를 원래의 산성 범위(H⁺ 3~5개, OH⁻ 0개)로 되돌리기. 중성이 목표가 아니다!',
     log:S.aState==='base'?'호수 물 시료: 흘러든 NaOH 때문에 OH⁻ 3개와 Na⁺ 3개가 있다.':'호수 물 시료: 흘러든 염기가 원래 있던 산을 모두 중화해 중성이 됐다 (Na⁺ 2개, Cl⁻ 2개, 물 2개).',
     done:()=>{S.q.a1=3;letterCheck();say([['elder','호수가 원래의 청록빛으로 돌아왔어! 들어온 OH⁻만큼 중화하고, 산성 범위만큼 H⁺를 남긴 거로군.'],['elder','모든 물이 중성일 필요는 없다네. 우리 호수의 생물들은 산성 물에 맞춰 살아왔거든.']])}}),
-  alkaria:()=>({title:'알칼리아 락스 운하 · 시료 탱크',goal:'b',min:2,max:4,start:{h:2,cl:2},reag:[RG.na1,RG.ca],
+  alkaria:()=>({th:'k',title:'알칼리아 락스 운하 · 시료 탱크',goal:'b',min:2,max:4,start:{h:2,cl:2},reag:[RG.na1,RG.ca],
     text:'목표: 운하를 원래의 염기성 범위(OH⁻ 2~4개, H⁺ 0개)로 되돌리기',log:'운하 물 시료: 흘러든 염산 때문에 H⁺ 2개와 Cl⁻ 2개가 있다.',
     done:()=>{S.q.k=3;grantShard('k');say([['albe','운하가 원래의 염기성으로 돌아왔어! 노란 안개도 걷히고 있어.'],['albe','알칼리아의 균형의 파편이야. 그리고 꼭 기억해. 락스와 산은 절대 섞으면 안 돼.']])}}),
-  sluice:()=>({title:'뉴트랄리스 합류 수문',goal:'n',wmin:6,start:{},reag:[RG.aq,RG.kq],
+  sluice:()=>({th:'n',title:'뉴트랄리스 합류 수문',goal:'n',wmin:6,start:{},reag:[RG.aq,RG.kq],
     text:'목표: 물(H₂O)이 6개 이상 생기면서 H⁺와 OH⁻가 남지 않도록(중성) 두 수로를 여는 횟수 정하기',log:'수문이 비어 있다.',
     done:()=>{S.q.n=3;grantShard('n');say([['orten','강이 다시 흐른다! 아시디아 수로 3번(H⁺ 6개), 알칼리아 수로 2번(OH⁻ 6개).'],['orten','여는 횟수가 같아야 하는 게 아니라, H⁺와 OH⁻의 개수가 1 : 1이어야 했던 거야.'],['','다리 위의 바리케이드가 치워졌다. 두 연합 단장이 머쓱하게 웃으며 손을 맞잡았다.'],['orten','뉴트랄리스의 균형의 파편이야. 받아.']])}}),
-  thermion:()=>({title:'테르미온 반응로 · 반응 탱크',goal:'n',start:{h:6,cl:6},reag:[RG.na1,RG.na3],thermo:true,
+  thermion:()=>({th:'t',title:'테르미온 반응로 · 반응 탱크',goal:'n',start:{h:6,cl:6},reag:[RG.na1,RG.na3],thermo:true,
     text:'목표: H⁺와 OH⁻를 1 : 1로 맞춰 완전 중화하기 (온도가 가장 높아지는 순간)',log:'반응 탱크: 염산이 채워져 있다 (H⁺ 6개, Cl⁻ 6개).',
     done:()=>{S.q.t=2;grantShard('t');say([['heron','온도가 최고점이야! 중화열로 증기 터빈이 돈다!'],['heron','H⁺와 OH⁻가 정확히 1 : 1로 만날 때 열이 가장 많이 나와. 테르미온의 균형의 파편이야.'],['','멈춰 있던 기차가 다시 달리기 시작했다. 가스등과 뉴트랄리스 동쪽 구역에도 불이 들어온다.']])}}),
-  tower:()=>{const I=S.I;return {title:'균형의 탑 · 대륙 균형 장치',goal:'n',start:I>0?{h:I,cl:I}:{oh:-I,na:-I},reag:I>0?[RG.na1,RG.na3]:[RG.hcl1,RG.hcl3],thermo:true,
+  tower:()=>{const I=S.I;return {th:'z',title:'균형의 탑 · 대륙 균형 장치',goal:'n',start:I>0?{h:I,cl:I}:{oh:-I,na:-I},reag:I>0?[RG.na1,RG.na3]:[RG.hcl1,RG.hcl3],thermo:true,
     text:'목표: 각 왕국의 액성은 그대로 두고, 대륙 전체의 H⁺와 OH⁻를 1 : 1로 맞추기',log:`대륙 전체의 균형: ${balText()}`,
     done:()=>{S.I=0;S.q.tower=2;S.bossOn=false;say([['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.'],['','백색의 수장은 투구를 벗고, 말없이 탑을 떠났다.']],ending)}}}
 };
 let M,MC;
 function mix(cfg){
-  MC=cfg;M=Object.assign({h:0,oh:0,cl:0,na:0,ca:0,w:0,temp:20},cfg.start);M.log=cfg.log;MC.span=Math.max(15,1.6*Math.max(M.h,M.oh,6)+10);
+  MC=cfg;M=Object.assign({h:0,oh:0,cl:0,na:0,ca:0,w:0,temp:20},cfg.start);M.log=cfg.log;
+  const n0=Math.max(M.h,M.oh,6);MC.span=Math.max(15,1.6*n0+10);
+  const at=x=>({x,h:M.h,oh:M.oh,cl:M.cl,na:M.na,ca:M.ca,w:M.w,temp:M.temp});M.at=at;M.hist=[at(0)];M.from=0;M.mark=0;M.react=M.h||M.oh;
+  MC.keys=IONK.filter(k=>k==='h'||k==='oh'||k==='w'||M[k]||cfg.reag.some(r=>r.c===k));MC.two=cfg.reag[0].ion!==cfg.reag[1].ion;
   openModal(`<h2>${cfg.title}</h2><p class="cap">${cfg.text}</p>
-  <div class="tankwrap"><div id="tank" class="tank"><div id="chips" class="chips"></div><span id="btb" class="btb"></span></div>
-  <div class="side">${cfg.thermo?'<div class="therm"><div class="thermo"><div id="tfill"></div></div><b id="tval"></b></div>':''}<div id="bars" class="bars"></div></div></div>
-  <p id="tlog" class="cap"></p>${S.role==='tech'?'<p id="calc" class="note"></p>':''}
-  <div class="ctrl">${cfg.reag.map((r,i)=>`<button data-r="${i}" class="${i?'':'main'}">${r.label}</button>`).join('')}</div>
-  <div class="ctrl"><button id="drain">처음부터</button><button id="open">결과 확정</button></div><div id="fb" class="fb" hidden></div>`);
-  $('panel').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>addR(cfg.reag[+b.dataset.r]));
-  $('drain').onclick=()=>mix(cfg);$('open').onclick=judge;renderMix();
+  <div class="labw"><div><div id="tank" class="tank"><canvas id="labc" aria-hidden="true"></canvas><span id="btb" class="btb"></span></div>
+  <p id="tlog" class="cap" role="status"></p>
+  <div class="ctrl sm">${cfg.reag.map((r,i)=>`<button data-r="${i}" class="main">${r.label.replace(/ (\d개)$/,"\u00a0$1")}</button>`).join('')}</div></div>
+  <div class="labr"><div id="bars" class="bars"></div><figure id="g1" class="gr"></figure>${cfg.thermo?'<figure id="g2" class="gr"></figure>':''}</div></div>
+  ${S.role==='tech'?'<p id="calc" class="note"></p>':''}
+  <div class="ctrl"><button id="drain">처음부터</button><button id="spec" aria-pressed="false">구경꾼 이온 흐리게</button><button id="open" class="main">결과 확정</button></div><div id="fb" class="fb" hidden></div>`,true,'lab');
+  LB=new Lab($('labc'),cfg,M,showCount);
+  if(MC.two)LB.rgC=[[104,196,184],[120,170,232]];
+  $('panel').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>addR(cfg.reag[+b.dataset.r],+b.dataset.r));
+  $('spec').onclick=()=>{const v=LB.fade?0:1;LB.fade=v;$('spec').setAttribute('aria-pressed',!!v);if(RM.matches)LB.draw()};
+  $('drain').onclick=()=>{SFX('drain');mix(cfg)};$('open').onclick=judge;renderMix();
 }
-function addR(r){
-  M[r.ion]+=r.n;M[r.c]+=r.cn;const x=Math.min(M.h,M.oh);M.h-=x;M.oh-=x;M.w+=x;M.temp+=1.6*x-.4*(r.n-x);
-  M.log=`${r.label.split(' · ')[0]} → 물 ${x}개 생성.`+(M.h?` 남은 H⁺ ${M.h}개.`:M.oh?` 남은 OH⁻ ${M.oh}개.`:' H⁺와 OH⁻가 모두 사라졌다.');
+// 하나씩 넣는다고 보고 세면 그래프가 중화점에서 정확히 꺾인다
+function addR(r,i){
+  const x0=M.hist[M.hist.length-1].x,ca=M.ca;let made=0;M.from=x0;
+  for(let n=1;n<=r.n;n++){
+    M[r.ion]++;M[r.c]+=r.cn/r.n;
+    if(M.h&&M.oh){M.h--;M.oh--;M.w++;made++;M.temp+=1.6}else M.temp=Math.max(20,M.temp-.4);
+    const x=x0+(MC.two?n/r.n:n);M.hist.push(M.at(x));if(M.react&&!MC.two&&!M.mark&&!M.h&&!M.oh)M.mark=x;
+  }
+  M[r.c]=Math.round(M[r.c]);
+  M.log=`${r.label.split(' · ')[0]} → 물 ${made}개 생성.`+(M.h?` 남은 H⁺ ${M.h}개.`:M.oh?` 남은 OH⁻ ${M.oh}개.`:' H⁺와 OH⁻가 모두 사라졌다.')+(MC.thermo?` 온도 ${M.temp.toFixed(1)}°C.`:'');
+  LB.goal=M.temp;LB.add(i,r);SFX(MC.two?'gate':'pour');if(RM.matches)LB.settle();
   $('fb').hidden=true;renderMix();
 }
+// 탱크 안에서 실제로 반응한 만큼만 막대와 BTB 색 이름이 바뀐다
+function showCount(V){
+  if(!$('bars'))return;
+  const st=V.h>V.oh?'acid':V.oh>V.h?'base':'neutral';
+  $('btb').textContent='BTB '+{acid:'노란색 · 산성',neutral:'초록색 · 중성',base:'파란색 · 염기성'}[st];
+  const mx=Math.max(8,...MC.keys.map(k=>V[k]));
+  if(!$('bars').children.length)$('bars').innerHTML=MC.keys.map(k=>`<div class="bar" data-b="${k}"><span class="ion ${k}">${LBL[k]}</span><i style="--c:${GLINE[k]}"></i><b></b></div>`).join('');
+  $('bars').querySelectorAll('.bar').forEach(e=>{const v=V[e.dataset.b],n=e.lastChild;e.children[1].style.setProperty('--w',v/mx);if(n.textContent!==''+v){n.textContent=v}});
+}
 function renderMix(){
-  const st=M.h>0?'acid':M.oh>0?'base':'neutral';
-  $('tank').style.setProperty('--liq',PHC[st]);
-  $('btb').textContent='BTB: '+{acid:'노란색 · 산성',neutral:'초록색 · 중성',base:'파란색 · 염기성'}[st];
-  const parts=[];['h','oh','cl','na','ca','w'].forEach(k=>{for(let i=0;i<M[k];i++)parts.push(k)});
-  $('chips').innerHTML=ions(parts);
-  if(MC.thermo){$('tfill').style.height=clamp((M.temp-15)/MC.span*100,0,100)+'%';$('tval').textContent=M.temp.toFixed(1)+'°C'}
-  const mx=Math.max(8,...['h','oh','cl','na','ca'].map(k=>M[k]));
-  $('bars').innerHTML=[['h','#e2574c'],['oh','#3b6fd1'],['cl','#5f8a5a'],['na','#9a6fc4'],['ca','#d8cfb8']]
-    .map(([k,c])=>`<div class="bar"><span>${LBL[k]}</span><i style="--c:${c};width:${M[k]/mx*100}%"></i><span>${M[k]}</span></div>`).join('');
   $('tlog').textContent=M.log;
+  const ion=MC.reag[0].ion,n0=M.hist[0],xl=MC.two?'수로를 연 횟수(번)':`넣은 ${LBL[ion]} 수(개)`,xt=MC.two?n=>n?`${n}번 열었을 때`:'열기 전':n=>n?`${LBL[ion]} ${n}개 넣었을 때`:'넣기 전',base={pts:M.hist,from:M.from,xl,xt,mark:M.mark,xu:'개',xmin:Math.max(6,Math.max(n0.h,n0.oh)+2)};
+  chart($('g1'),{...base,ttl:MC.two?'H⁺, OH⁻, H₂O 수(개)':'이온 수 변화(개)',keys:MC.two?['h','oh','w']:MC.keys.filter(k=>k!=='w'),hi:Math.max(6,n0.h,n0.oh),h:MC.thermo?158:176});
+  if(MC.thermo)chart($('g2'),{...base,ttl:'온도 변화(°C)',keys:['temp'],name:'온도',unit:'°C',color:{temp:'#d99a3c'},lo:20,hi:20+1.6*Math.max(n0.h,n0.oh)+1,h:140});
   if($('calc')){
     let t;
     if(MC.wmin)t=`H⁺는 2개씩, OH⁻는 3개씩 들어온다. 둘이 같아지는 가장 작은 수는 6이니 아시디아 수로 3번, 알칼리아 수로 2번이면 된다. (지금 H⁺ ${M.h} · OH⁻ ${M.oh} · 물 ${M.w})`;
@@ -465,7 +483,8 @@ function renderMix(){
   }
 }
 function judge(){
-  const fb=$('fb'),bad=t=>{fb.className='fb bad';fb.innerHTML=t;fb.hidden=false};
+  if(LB.busy())LB.settle();
+  const fb=$('fb'),show=()=>fb.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'}),bad=t=>{SFX('bad');fb.className='fb bad';fb.innerHTML=t;fb.hidden=false;show()};
   if(MC.goal==='n'){
     if(M.h)return bad(`<b>아직 산성이야.</b> H⁺가 ${M.h}개 남았어 (BTB 노란색).`);
     if(M.oh)return bad(`<b>너무 많이 넣었어!</b> OH⁻가 ${M.oh}개 남아 염기성이 됐어 (BTB 파란색). 처음부터 다시 해 보자.`);
@@ -484,8 +503,8 @@ function judge(){
   const left=['cl','na','ca'].filter(k=>M[k]).map(k=>`${LBL[k]} ${M[k]}개`).join(', ');
   fb.className='fb good';fb.hidden=false;
   fb.innerHTML=`<b>성공!</b> 물 ${M.w}개가 생겼다.${MC.thermo?' 온도가 가장 높아진 지금이 중화점이다(중화열).':''} ${left?`남은 ${left}는 반응하지 않은 구경꾼 이온이다.`:''}<button id="go" class="main">완료 ▶︎</button>`;
-  $('panel').querySelectorAll('.ctrl button').forEach(b=>b.disabled=true);
-  $('go').focus({preventScroll:true});$('go').onclick=()=>{closeModal();MC.done()};
+  SFX('good');LB.win=LB.t;$('panel').querySelectorAll('.ctrl button:not(#spec)').forEach(b=>b.disabled=true);
+  $('go').focus({preventScroll:true});show();$('go').onclick=()=>{closeModal();MC.done()};
 }
 
 /* =========================================================
