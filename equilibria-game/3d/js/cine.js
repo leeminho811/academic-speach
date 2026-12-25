@@ -59,7 +59,7 @@ const cineKey=()=>{const K=S.talk;if(!K||!K.cam)return null;for(let i=K.i;i>=0;i
 function stepCam(dt,tm){
   let m='f',v=null,s=null;
   if(!S.role){m='T';const k=RM.matches?'t1':TITLE[CIN.n%TITLE.length];if(CIN.k!==k||CIN.m!=='T'){CIN.k=k;CIN.t=0}s=SHOT[k];if(!RM.matches&&CIN.t>s.t){CIN.n++;CIN.k=TITLE[CIN.n%TITLE.length];CIN.t=0;s=SHOT[CIN.k]}}
-  else{const k=cineKey();if(k&&SHOT[k]){m='c';if(CIN.k!==k||CIN.m!=='c'){CIN.k=k;CIN.t=0}s=SHOT[k]}else if(S.talk&&(v=talkView(dt)))m='t'}
+  else{const k=cineKey();if(k&&SHOT[k]){m='c';if(CIN.k!==k||CIN.m!=='c'){CIN.k=k;CIN.t=0;SFX('cut',k)}s=SHOT[k]}else if(S.talk&&(v=talkView(dt)))m='t'}
   if(s){CIN.t+=dt;const k=RM.matches?.6:m==='T'?CIN.t/s.t:1-Math.pow(1-Math.min(1,CIN.t/s.t),1.8);v=s.f?s.f(k):s.a.map((a,i)=>a+(s.b[i]-a)*k)}
   // 걷다가 말을 걸면 부드럽게 다가가고, 말하는 사람이 바뀌면 바로 자른다
   if(m!==CIN.m){if(!RM.matches&&(m==='t'&&CIN.m==='f'||m==='f'&&CIN.m==='t')){CIN.bl=CIN.bd=.55;CIN.p.copy(cam.position);CIN.q.copy(cam.quaternion)}else CIN.bl=0;if(m==='f'&&CIN.m!=='t')CAM.init=0;CIN.m=m;$('app').classList.toggle('cine',m==='c')}

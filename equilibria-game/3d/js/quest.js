@@ -5,26 +5,31 @@
 const LBL={h:'H⁺',oh:'OH⁻',cl:'Cl⁻',na:'Na⁺',ca:'Ca²⁺',w:'H₂O'};
 const ions=a=>a.map(k=>`<span class="ion ${k}">${LBL[k]}</span>`).join('');
 const badge=p=>`<span class="ph ${p}">${PH[p]}</span>`;
-function openModal(html,exit=true,cls=''){
+// snd: 창을 열 때 낼 소리
+function openModal(html,exit=true,cls='',snd='page'){
   html=html.replace(/ · /g,'\u00a0· ');                // 줄이 바뀔 때 가운뎃점이 앞에 오지 않게
   S.modal=true;held.length=0;
   $('modal').className=cls?'m-'+cls:'';$('panel').className=cls;$('panel').innerHTML=(exit?'<button class="x" id="x">나가기</button>':'')+html;
   $('modal').hidden=false;$('panel').scrollTop=0;$('panel').focus({preventScroll:true});
-  if(exit){$('x').onclick=closeModal;SFX('page')}
+  if(exit){$('x').onclick=closeModal;if(snd)SFX(snd)}
 }
 function closeModal(){SFX('close');S.modal=false;$('modal').hidden=true;$('panel').innerHTML='';$('panel').className='';hudKey=''}
 const later=f=>setTimeout(f,2900);
+// 답에 대한 반응: 맞으면 밝은 하프, 틀리면 나무 두드리는 소리
+const mark=(fb,ok,fx)=>{fb.className='fb '+(ok?'good':'bad');SFX(fx||(ok?'yes':'no'))};
+// 지시약을 떨어뜨린다. 색이 바뀌었으면 맑은 음이 따라온다
+const dropFx=r=>SFX('drop',r.sw.some(c=>c)&&!/→ 변화 없음 · .*→ 변화 없음/.test(r.t));
 function addNote(id,quiet){
   if(S.notes.includes(id))return;S.notes.push(id);
   if(quiet)return;
-  const inf=noteInfo(id);
+  const inf=noteInfo(id);SFX('note',inf.src==='소문');
   toast(inf.src==='소문'?'소문 쪽지를 얻었다 · 사실인지는 직접 확인해 보자':'정보 쪽지를 얻었다 · 밤의 상인에게 팔 수 있다');
 }
 function register(sid){
-  if(S.dex[sid])return;S.dex[sid]=1;addNote('d_'+sid,true);
+  if(S.dex[sid])return;S.dex[sid]=1;addNote('d_'+sid,true);SFX('dex',S.role==='eng'?0:.55);
   const n=dexCount();
-  if(n>=4&&S.miles<1){S.miles=1;later(()=>toast('도감 4개 달성 · 이제 등록한 물질 위에 액성 색이 표시된다'))}
-  if(n>=8&&S.miles<2){S.miles=2;later(()=>toast('도감 8개 달성 · 근처의 미등록 물질에 ? 표시가 뜬다'))}
+  if(n>=4&&S.miles<1){S.miles=1;later(()=>{SFX('mile');toast('도감 4개 달성 · 이제 등록한 물질 위에 액성 색이 표시된다')})}
+  if(n>=8&&S.miles<2){S.miles=2;later(()=>{SFX('mile');toast('도감 8개 달성 · 근처의 미등록 물질에 ? 표시가 뜬다')})}
 }
 function letterCheck(){if(S.q.a2===0){S.q.a2=1;S.letterPending=true}}
 function grantShard(k){
@@ -40,7 +45,7 @@ function showLetter(){
   openModal(`<h2>아시디아 왕의 편지</h2>
   <p>“그대가 요즘 세계의 균형을 복원한다고 들었네. 우리 왕국도 도와줄 수 있겠는가?”</p>
   <p>“아시디아의 석영 성벽이 하루가 다르게 무너지고 있다네. 궁전으로 찾아와 주게.”</p>
-  <p class="cap">— 아시디아 왕 카르난</p>`,true,'letter');
+  <p class="cap">— 아시디아 왕 카르난</p>`,true,'letter','letter');
 }
 function expel(){Object.assign(P,{x:25,y:29,px:25*T,py:29*T,mv:null,dir:'right'});S.zone='n'}
 
@@ -69,14 +74,14 @@ const TALK={
     if(S.q.s1===0){S.q.s1=1;return say([['marco','아이고 속이야… 위산이 너무 많이 나와서 속이 쓰려.'],['marco','알칼리아 약국에 가면 제산제가 있을 거야. 하나만 구해 줄래?']])}
     if(!S.antacid)return say([['marco','알칼리아 약국의 약사 소다에게 제산제를 부탁해 줘.']]);
     say([['marco','제산제를 구해 왔구나! 그런데 이게 왜 속쓰림에 듣는 걸까?',[
-      ['제산제는 염기성이라 위산의 산을 중화한다',()=>{S.q.s1=2;S.antacid=false;S.inv.btb++;S.inv.mo++;say([['marco','맞아! 위산의 H⁺가 제산제의 염기와 반응해 줄어드니까 속이 편해지는 거야. 고마워, 이거 받아.'],['','BTB 용액과 메틸 오렌지 용액을 하나씩 받았다.']])}],
-      ['제산제는 산성이라 위산을 더 강하게 만든다',()=>say([['marco','음? 그러면 속이 더 쓰려야 하잖아. 다시 생각해 봐.']])],
-      ['배를 따뜻하게 해 줘서',()=>say([['marco','그건 아닌 것 같은데… 다시 생각해 봐.']])]]]]);
+      ['제산제는 염기성이라 위산의 산을 중화한다',()=>{S.q.s1=2;S.antacid=false;S.inv.btb++;S.inv.mo++;say([['marco','맞아! 위산의 H⁺가 제산제의 염기와 반응해 줄어드니까 속이 편해지는 거야. 고마워, 이거 받아.',0,['yes']],['','BTB 용액과 메틸 오렌지 용액을 하나씩 받았다.',0,['got','glass']]])}],
+      ['제산제는 산성이라 위산을 더 강하게 만든다',()=>say([['marco','음? 그러면 속이 더 쓰려야 하잖아. 다시 생각해 봐.',0,['no']]])],
+      ['배를 따뜻하게 해 줘서',()=>say([['marco','그건 아닌 것 같은데… 다시 생각해 봐.',0,['no']]])]]]]);
   },
   terra(){
     if(S.q.s2>=2)return say([['terra','작물이 쑥쑥 자라! 산성 흙을 석회가 중화해 줬어.']]);
     say([['terra','밭 흙이 너무 산성이라 작물이 자라질 않아. 창고에 석회 가루랑 식초가 있는데…'],['terra','어느 쪽을 뿌려야 할까?',[
-      ['석회 가루를 뿌린다',()=>{S.q.s2=2;S.inv.lit+=2;say([['terra','석회는 염기성이라 산성 흙을 중화해 줘. 고마워! 리트머스 종이 두 장 줄게.']],0,{0:'field'})}],
+      ['석회 가루를 뿌린다',()=>{S.q.s2=2;S.inv.lit+=2;say([['terra','석회는 염기성이라 산성 흙을 중화해 줘. 고마워! 리트머스 종이 두 장 줄게.']],()=>SFX('got','leaf'),{0:'field'})}],
       ['식초를 뿌린다',()=>{worsen(1,'밭이 더 산성이 됐다');say([['terra','으악, 식초는 산성이잖아! 흙이 더 산성이 됐어.']])}]]]]);
   },
   gossipN(){say([['gossipN','동쪽 구역은 테르미온 발전소가 멈춘 뒤로 밤마다 깜깜해요.'],['gossipN','참, 그거 알아요? 페놀프탈레인 용액이 무색이면 무조건 산성이래요.']],()=>addNote('r_phe'))},
@@ -84,7 +89,7 @@ const TALK={
     const q=S.q.a1;
     if(q>=3)return say([['elder','호수가 다시 청록빛이 됐어. 원래의 산성 호수로 돌아온 거야. 고맙네.']]);
     if(q===0){S.q.a1=1;return say([['elder','어서 오게. 아시디아 호수는 원래 산성이라 맑은 청록빛인데, 요즘 물이 뿌옇고 흰 앙금이 떠다니네.'],
-      ['elder','호수에 BTB 용액을 떨어뜨려 보게. 원래대로라면 노란색이 나와야 하네.']],()=>{if(S.role!=='eng'&&S.inv.btb<2){S.inv.btb+=2;toast('BTB 용액 2개를 받았다')}})}
+      ['elder','호수에 BTB 용액을 떨어뜨려 보게. 원래대로라면 노란색이 나와야 하네.']],()=>{if(S.role!=='eng'&&S.inv.btb<2){S.inv.btb+=2;SFX('got','glass');toast('BTB 용액 2개를 받았다')}})}
     if(q===1)return say([['elder','호수에 지시약을 떨어뜨려 봤나? 물가에 서서 호수를 조사해 보게.']]);
     say([['elder','뿌연 물줄기가 호수 동쪽에서 흘러든다네. 거슬러 올라가 보게. 동쪽 절벽 뒤쪽 같던데, 성 동문 쪽으로 돌아가야 할 걸세.']]);
   },
@@ -97,14 +102,14 @@ const TALK={
     S.q.a2=4;S.stones=false;S.inv.btb++;S.inv.phe++;S.inv.mo++;S.inv.lit++;addNote('o_king',true);
     say([['king','석영과 화강암이로군! 산에 잘 녹지 않는 돌이지. 곧 성벽을 고치겠네.'],
       ['','석공들이 달려와 무너진 성벽을 석영과 화강암으로 메웠다. 궁전의 탑도 다시 세워졌다.'],
-      ['king','고맙네. 지시약 세트와 정보 쪽지, 그리고 아시디아의 균형의 파편을 받게.']],()=>grantShard('a'),{1:'wall',2:0});
+      ['king','고맙네. 지시약 세트와 정보 쪽지, 그리고 아시디아의 균형의 파편을 받게.',0,['got','glass']]],()=>grantShard('a'),{1:'wall',2:0});
   },
   keeper(){
     if(S.q.a2>=3)return say([['keeper','성벽 재료는 잘 전해 줬나? 산이 지켜보고 있소.']]);
     if(S.q.a2<2)return say([['keeper','여긴 아시디아의 화강암 산악 지대요. 석영과 화강암이 나지. 볼일 없으면 돌아가시오.']]);
     if(S.keeperDay===S.day)return say([['keeper','오늘은 더 할 말 없소. 내일 다시 오시오.']]);
     say([['keeper','무엇이 필요해서 오셨소? 설마… 알칼리아에서 온 건 아니겠지?',[
-      ['예',()=>{S.banUntil=S.day+5;say([['keeper','알칼리아에서 온 간첩이구나! 당장 아시디아에서 나가시오!'],['','성문 밖으로 쫓겨났다. 5일 동안 아시디아에 들어갈 수 없다.']],expel)}],
+      ['예',()=>{S.banUntil=S.day+5;say([['keeper','알칼리아에서 온 간첩이구나! 당장 아시디아에서 나가시오!'],['','성문 밖으로 쫓겨났다. 5일 동안 아시디아에 들어갈 수 없다.',0,['lock']]],expel)}],
       ['아니요',()=>say([['keeper','그럼 무엇이 필요해서 오셨소? 내가 찾아 드리지.',[
         ['석영',()=>stonesOK('석영')],['화강암',()=>stonesOK('화강암')],
         ['대리석',()=>{S.keeperDay=S.day;worsen(2,'퀘스트 실패 · 대륙 균형 악화');say([['keeper','아닛, 대리석은 탄산 칼슘으로 된 돌이오! 산에 닿으면 거품(이산화 탄소)을 내며 녹아 버리지. 산성인 우리 왕국 성벽에 쓰라고? 썩 꺼지시오!'],['','지킴이가 등을 돌렸다. 내일 다시 찾아가 보자.']])}]]]])]]]]);
@@ -123,12 +128,12 @@ const TALK={
   mira(){
     if(S.gear)return say([['mira','장비는 꼭 착용하고 다녀. 집에서도 락스와 산성 세제는 절대 섞지 말고!']]);
     say([['mira','방독면 보급소야. 장비를 주기 전에 확인할게. 락스(염기성 표백제)에 산성 세제를 섞으면 어떻게 될까?',[
-      ['더 깨끗하게 청소된다',()=>say([['mira','위험한 생각이야! 다시 생각해 봐.']])],
-      ['유독한 기체가 생길 수 있어 위험하다',()=>{S.gear=true;if(S.q.k<1)S.q.k=1;say([['mira','정답. 그래서 절대 섞으면 안 돼. 보안경, 장갑, 방호 앞치마, 방독면이야.'],['','보호 장비를 받았다. 이제 노란 안개 구역에 들어갈 수 있다.']])}],
-      ['아무 일도 일어나지 않는다',()=>say([['mira','아니야. 위험한 기체가 생길 수 있어. 다시 생각해 봐.']])]]]]);
+      ['더 깨끗하게 청소된다',()=>say([['mira','위험한 생각이야! 다시 생각해 봐.',0,['no']]])],
+      ['유독한 기체가 생길 수 있어 위험하다',()=>{S.gear=true;if(S.q.k<1)S.q.k=1;say([['mira','정답. 그래서 절대 섞으면 안 돼. 보안경, 장갑, 방호 앞치마, 방독면이야.',0,['yes']],['','보호 장비를 받았다. 이제 노란 안개 구역에 들어갈 수 있다.',0,['got','cloth']]])}],
+      ['아무 일도 일어나지 않는다',()=>say([['mira','아니야. 위험한 기체가 생길 수 있어. 다시 생각해 봐.',0,['no']]])]]]]);
   },
   pharm(){
-    if(S.q.s1===1&&!S.antacid){S.antacid=true;return say([['pharm','마르코 씨 속쓰림 약이요? 여기 제산제예요. 위산을 중화하는 약이죠.'],['','제산제를 받았다.']])}
+    if(S.q.s1===1&&!S.antacid){S.antacid=true;return say([['pharm','마르코 씨 속쓰림 약이요? 여기 제산제예요. 위산을 중화하는 약이죠.'],['','제산제를 받았다.',0,['got','pill']]])}
     say([['pharm','약국이에요. 제산제는 위산을 중화해서 속쓰림을 줄여 줘요. 바깥 진열대의 제산제 병도 조사해 보세요.']]);
   },
   gossipK(){say([['gossipK','기술 허브의 센서로 운하의 액성을 재고 있어요. 요즘 수치가 엉망이에요.'],['gossipK','연구원들 사이에선 이런 말이 돌아요. 중화 반응이 끝나도 Na⁺나 Cl⁻ 같은 이온은 물속에 그대로 남는대요.']],()=>addNote('r_ion'))},
@@ -157,14 +162,14 @@ const TALK={
       L.push(['heron','반응로를 다시 돌리려면 밸브 핸들이 필요해.'+(S.handle?' 자네가 가지고 있군!':' 서쪽 벽돌 공장 앞 공구함에 예비 핸들이 있을 거야.')]);
       return say(L,()=>addNote('o_plant'))}
     if(!S.handle)return say([['heron','밸브 핸들은 서쪽 벽돌 공장 앞 공구함에 있어.']]);
-    say([['heron','핸들을 끼웠다! 반응 탱크에 염기를 넣어 정확히 중화점을 맞춰 줘. 온도계를 잘 봐. 완전히 중화될 때 온도가 가장 높아.']],()=>mix(MIXES.thermion()));
+    say([['heron','핸들을 끼웠다! 반응 탱크에 염기를 넣어 정확히 중화점을 맞춰 줘. 온도계를 잘 봐. 완전히 중화될 때 온도가 가장 높아.',0,['tool']]],()=>mix(MIXES.thermion()));
   },
   gossipT(){say([['gossipT','기차가 멈추니 부품 나를 일이 없어 심심해.'],['gossipT','들은 얘긴데, 중화 반응이 일어나면 열이 나온대. 반응로가 그 열로 돌아간다지.']],()=>addNote('r_heat'))},
   clockk(){say([['clockk',`지금은 ${S.day}일차 ${hhmm()}. 이 시계는 한 번도 틀린 적이 없지.`],['clockk','대륙의 균형은 6시간마다 흔들려. 날이 갈수록 더 크게 흔들리니 서두르게.']])},
   boss(){finale()}
 };
 function nStep(){if(S.q.n<2){S.q.n=S.rosa&&S.ceru?2:1;if(S.q.n===2)say([['me','두 사람 모두 자기 쪽 수로만 열면 된다고 한다. 서쪽 성 밖의 합류 수문지기에게 가 보자.']])}}
-function stonesOK(m){S.q.a2=3;S.stones=true;say([['keeper',`${m}이라… 산성 땅을 잘 아는군. 석영과 화강암은 산에 잘 녹지 않지.`],['keeper','여기 석영과 화강암이오. 이걸 들고 가서 꼭 우릴 도와주시오.'],['','석영과 화강암을 얻었다. 아시디아 왕에게 가져가자.']])}
+function stonesOK(m){S.q.a2=3;S.stones=true;say([['keeper',`${m}이라… 산성 땅을 잘 아는군. 석영과 화강암은 산에 잘 녹지 않지.`],['keeper','여기 석영과 화강암이오. 이걸 들고 가서 꼭 우릴 도와주시오.'],['','석영과 화강암을 얻었다. 아시디아 왕에게 가져가자.',0,['got','stone']]])}
 
 /* =========================================================
    사물 · 물가
@@ -174,109 +179,109 @@ const FLAVOR={n:['창가에 파란 덧창이 달린 하얀 집. 안에서 저녁
 const USE={
   sub(o){examine(o.sid)},
   inn(){rest()},
-  house(o){const z=zg[o.y][o.x]||'n',f=FLAVOR[z]||FLAVOR.n;let t=f[(o.x+o.y)%f.length];if(o.east&&S.q.t<2&&isNight())t='불이 꺼진 집. 테르미온 발전소가 멈춘 뒤로 동쪽 구역은 전기가 끊겼다.';if(z==='k'&&S.q.k>=3)t='반짝이는 대리석 건물. 얼룩을 닦아 내는 작업이 한창이다.';say([['',t]])},
-  stall(o){say([['',o.k==='astall'?'레몬, 식초에 절인 채소, 붉은 향신료가 놓인 노점.':'과일과 탄산음료가 쌓인 노점.']])},
+  house(o){const z=zg[o.y][o.x]||'n';SFX('knock',z);const f=FLAVOR[z]||FLAVOR.n;let t=f[(o.x+o.y)%f.length];if(o.east&&S.q.t<2&&isNight())t='불이 꺼진 집. 테르미온 발전소가 멈춘 뒤로 동쪽 구역은 전기가 끊겼다.';if(z==='k'&&S.q.k>=3)t='반짝이는 대리석 건물. 얼룩을 닦아 내는 작업이 한창이다.';say([['',t]])},
+  stall(o){SFX('crate');say([['',o.k==='astall'?'레몬, 식초에 절인 채소, 붉은 향신료가 놓인 노점.':'과일과 탄산음료가 쌓인 노점.']])},
   tower(){
-    if(!S.key)return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.'],['','(카드키는 밤의 상인에게서 얻을 수 있다고 한다.)']]);
-    if(S.q.tower>=2)return say([['','대륙 균형 장치가 조용히 돌아가고 있다.']]);
-    if(S.shards.length<5)return say([['','카드키로 문을 열었다. 대륙 균형 장치에 파편 홈이 다섯 개 있다.'],['',`채워진 홈: ${S.shards.length}/5 · 다섯 왕국의 균형의 파편을 모두 모아야 장치가 작동한다.`]]);
+    if(!S.key)return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.',0,['lock']],['','(카드키는 밤의 상인에게서 얻을 수 있다고 한다.)']]);
+    if(S.q.tower>=2)return say([['','대륙 균형 장치가 조용히 돌아가고 있다.',0,['palace']]]);
+    if(S.shards.length<5)return say([['','카드키로 문을 열었다. 대륙 균형 장치에 파편 홈이 다섯 개 있다.',0,['card']],['',`채워진 홈: ${S.shards.length}/5 · 다섯 왕국의 균형의 파편을 모두 모아야 장치가 작동한다.`]]);
     finale();
   },
   seal(){
-    if(S.q.co>=2)return say([['','지하 수로 문이 열려 있다. 맑은 물소리가 들린다.']]);
-    if(!S.key)return say([['','봉인된 지하 수로 문. 카드키 판독기가 있다.'],['','(카드키, 지시약, 물질의 액성 지식이 모두 필요한 협동 퀘스트다.)']]);
+    if(S.q.co>=2)return say([['','지하 수로 문이 열려 있다. 맑은 물소리가 들린다.',0,['dip']]]);
+    if(!S.key)return say([['','봉인된 지하 수로 문. 카드키 판독기가 있다.',0,['lock']],['','(카드키, 지시약, 물질의 액성 지식이 모두 필요한 협동 퀘스트다.)']]);
     coop();
   },
   sluice(){TALK.orten()},
-  palace(){say([['',S.q.a2>=4?'다시 세워진 석영 궁전. 금빛 양파 돔이 눈부시다.':'석영 궁전. 성벽과 탑 곳곳에 금이 가 있다. 왕은 궁전 앞에 나와 있다.']])},
-  mine(){say([['','화강암 광산 입구. 어둠 속에서 석영 결정이 반짝인다.']])},
+  palace(){SFX('palace');say([['',S.q.a2>=4?'다시 세워진 석영 궁전. 금빛 양파 돔이 눈부시다.':'석영 궁전. 성벽과 탑 곳곳에 금이 가 있다. 왕은 궁전 앞에 나와 있다.']])},
+  mine(){SFX('mine');say([['','화강암 광산 입구. 어둠 속에서 석영 결정이 반짝인다.']])},
   apipe(){
-    if(S.q.a1>=3)return say([['','잠가 둔 유입관. 더는 아무것도 흘러나오지 않는다.']]);
-    if(S.q.a1<1)return say([['','바위 틈에 녹슨 관이 숨겨져 있다. 뿌연 물이 흘러나온다.']]);
-    say([['','바위 틈에 숨겨진 관에서 뿌옇고 미끈거리는 염기성 폐수가 흘러나오고 있다!'],['','밸브를 돌려 유입관을 잠갔다. 이제 남은 산으로 호수를 원래의 산성으로 되돌려야 한다.']],()=>{addNote('o_pipe');mix(MIXES.acidia())});
+    if(S.q.a1>=3)return say([['','잠가 둔 유입관. 더는 아무것도 흘러나오지 않는다.',0,['cold']]]);
+    if(S.q.a1<1)return say([['','바위 틈에 녹슨 관이 숨겨져 있다. 뿌연 물이 흘러나온다.',0,['pipe']]]);
+    say([['','바위 틈에 숨겨진 관에서 뿌옇고 미끈거리는 염기성 폐수가 흘러나오고 있다!',0,['pipe']],['','밸브를 돌려 유입관을 잠갔다. 이제 남은 산으로 호수를 원래의 산성으로 되돌려야 한다.',0,['valve']]],()=>{addNote('o_pipe');mix(MIXES.acidia())});
   },
-  hub(){say([['','기술 허브의 센서판이 대륙의 균형을 보여 준다.'],['',`센서 값: ${balText()}. pH나 이온 수 같은 측정값이 전기 신호로 바뀌어 화면에 표시된다.`]])},
+  hub(){SFX('hub');say([['','기술 허브의 센서판이 대륙의 균형을 보여 준다.'],['',`센서 값: ${balText()}. pH나 이온 수 같은 측정값이 전기 신호로 바뀌어 화면에 표시된다.`]])},
   depot(){TALK.mira()},
   kpipe(){
-    if(S.q.k>=3)return say([['','잠가 둔 유입관.']]);
-    say([['','산성 폐수가 운하로 흘러들고 있다. 노란 기체가 피어오른다.'],['','밸브를 잠갔다. 이제 운하를 원래의 염기성으로 되돌리자.']],()=>{if(S.q.k<1)S.q.k=1;mix(MIXES.alkaria())});
+    if(S.q.k>=3)return say([['','잠가 둔 유입관.',0,['cold']]]);
+    say([['','산성 폐수가 운하로 흘러들고 있다. 노란 기체가 피어오른다.',0,['pipe']],['','밸브를 잠갔다. 이제 운하를 원래의 염기성으로 되돌리자.',0,['valve']]],()=>{if(S.q.k<1)S.q.k=1;mix(MIXES.alkaria())});
   },
-  mhouse(){say([['','지시약 병이 빼곡한 마스터의 집. 마스터 이리스는 집 앞에 나와 있다.']])},
+  mhouse(){SFX('knock','c');say([['','지시약 병이 빼곡한 마스터의 집. 마스터 이리스는 집 앞에 나와 있다.']])},
   garden(){
-    if(!S.garden)return say([['','울타리가 잠겨 있다. 지시약 마스터의 허락이 있어야 들어갈 수 있다.']]);
-    if(S.gday===S.day)return say([['','오늘 몫의 지시약은 이미 받았다. 내일 다시 오자.']]);
-    S.gday=S.day;S.inv.btb++;S.inv.phe++;S.inv.mo++;say([['','지시약 정원에서 BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액을 하나씩 얻었다.']]);
+    if(!S.garden)return say([['','울타리가 잠겨 있다. 지시약 마스터의 허락이 있어야 들어갈 수 있다.',0,['lock']]]);
+    if(S.gday===S.day)return say([['','오늘 몫의 지시약은 이미 받았다. 내일 다시 오자.',0,['leaf']]]);
+    S.gday=S.day;S.inv.btb++;S.inv.phe++;S.inv.mo++;say([['','지시약 정원에서 BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액을 하나씩 얻었다.',0,['got','glass']]]);
   },
   kitchen(){TALK.cook()},
   litmus(){
-    if(S.q.c<2)return say([['','종이 잎이 모두 떨어져 있다. 붉은 잎과 푸른 잎… 리트머스 종이다. 숲의 물줄기가 망가진 탓일까.']]);
-    if(S.litDay!==S.day){S.litDay=S.day;S.inv.lit++;return say([['','붉은 종이 잎과 푸른 종이 잎이 바람에 흔들린다. 리트머스 종이 한 장을 땄다.']])}
-    say([['','리트머스 나무. 오늘은 이미 한 장 땄다.']]);
+    if(S.q.c<2)return say([['','종이 잎이 모두 떨어져 있다. 붉은 잎과 푸른 잎… 리트머스 종이다. 숲의 물줄기가 망가진 탓일까.',0,['leaf']]]);
+    if(S.litDay!==S.day){S.litDay=S.day;S.inv.lit++;return say([['','붉은 종이 잎과 푸른 종이 잎이 바람에 흔들린다. 리트머스 종이 한 장을 땄다.',0,['got','leaf']]])}
+    say([['','리트머스 나무. 오늘은 이미 한 장 땄다.',0,['leaf']]]);
   },
-  clock(){TALK.clockk()},
-  reactor(){say([['',S.q.t>=2?'반응로 깊은 곳에서 주황빛 노심이 힘차게 빛난다.':'차갑게 식은 반응로. 반응로 앞의 발전소장 헤론에게 말을 걸어 보자.']])},
-  factory(){say([['',S.q.t>=2?'공장 굴뚝에서 증기가 피어오른다.':'멈춰 선 공장. 기계에 먼지가 쌓였다.']])},
+  clock(){SFX('clock');TALK.clockk()},
+  reactor(){SFX(S.q.t>=2?'steam':'cold');say([['',S.q.t>=2?'반응로 깊은 곳에서 주황빛 노심이 힘차게 빛난다.':'차갑게 식은 반응로. 반응로 앞의 발전소장 헤론에게 말을 걸어 보자.']])},
+  factory(){SFX(S.q.t>=2?'steam':'cold');say([['',S.q.t>=2?'공장 굴뚝에서 증기가 피어오른다.':'멈춰 선 공장. 기계에 먼지가 쌓였다.']])},
   tool(){
-    if(S.handle)return say([['',S.toolTaken?'비어 있는 공구함.':'공구함. 쓸 만한 건 이미 가지고 있다.']]);
-    S.handle=true;S.toolTaken=true;say([['','공구함에서 반응로 밸브 핸들을 찾았다!']]);
+    if(S.handle)return say([['',S.toolTaken?'비어 있는 공구함.':'공구함. 쓸 만한 건 이미 가지고 있다.',0,['cold']]]);
+    S.handle=true;S.toolTaken=true;SFX('tool');say([['','공구함에서 반응로 밸브 핸들을 찾았다!',0,['got','metal']]]);
   }
 };
 const WACT={
   alake(){lakeAct()},ariver(){lakeAct()},
-  amurk(){say(S.q.a1>=3?[['','말라붙은 물길. 유입관을 잠근 뒤로 물이 흐르지 않는다.']]:[['','뿌옇고 미끈거리는 물줄기가 동쪽에서 흘러와 호수로 들어간다.'],['',S.q.a1>=1?'물줄기를 거슬러 올라가 보자. 동쪽 절벽 뒤에서 흘러오는 것 같다.':'호숫가 마을 이장에게 사정을 물어보자.']])},
+  amurk(){SFX(S.q.a1>=3?'gravel':'dip');say(S.q.a1>=3?[['','말라붙은 물길. 유입관을 잠근 뒤로 물이 흐르지 않는다.']]:[['','뿌옇고 미끈거리는 물줄기가 동쪽에서 흘러와 호수로 들어간다.'],['',S.q.a1>=1?'물줄기를 거슬러 올라가 보자. 동쪽 절벽 뒤에서 흘러오는 것 같다.':'호숫가 마을 이장에게 사정을 물어보자.']])},
   nW(){examine('nriver')},
   nE(){if(S.q.n>=3)return examine('nriver');
-    say([['','말라붙은 강바닥에 흰 가루가 하얗게 남아 있다. 맛을 보니… 짜다. 소금이다.'],['me','물이 증발하고 소금만 남았구나. 이 강은 산과 염기가 중화되어 생긴 소금물(염이 녹은 물)이었던 거야.']],()=>addNote('o_salt'))},
-  kcanal(){say([['',S.q.k>=3?'옅은 연둣빛 염기성 운하. 미끈한 물이 조용히 흐른다.':'운하가 누렇게 탁하고 코를 찌르는 냄새가 난다. 가까이 가면 위험하다.']])},
+    say([['','말라붙은 강바닥에 흰 가루가 하얗게 남아 있다. 맛을 보니… 짜다. 소금이다.',0,['gravel']],['me','물이 증발하고 소금만 남았구나. 이 강은 산과 염기가 중화되어 생긴 소금물(염이 녹은 물)이었던 거야.']],()=>addNote('o_salt'))},
+  kcanal(){SFX('dip');say([['',S.q.k>=3?'옅은 연둣빛 염기성 운하. 미끈한 물이 조용히 흐른다.':'운하가 누렇게 탁하고 코를 찌르는 냄새가 난다. 가까이 가면 위험하다.']])},
   cbtb(){river('btb')},cphe(){river('phe')},cmo(){river('mo')},
-  tcanal(){say([['','기름이 떠 있는 어두운 운하. 공장 폐열로 미지근하다.']])}
+  tcanal(){SFX('dip');say([['','기름이 떠 있는 어두운 운하. 공장 폐열로 미지근하다.']])}
 };
 function lakeAct(){
-  if(S.q.a1>=3)return say([['','맑은 청록빛 산성 호수. 원래의 모습을 되찾았다.']]);
-  if(S.q.a1===0)return say([['','물이 뿌옇고 흰 앙금이 떠다닌다. 호숫가 마을 이장에게 사정을 물어보자.']]);
-  if(S.q.a1>=2)return say([['','이미 확인했다. 호수는 원래의 산성이 아니다. 뿌연 물줄기가 동쪽에서 흘러든다.']]);
+  if(S.q.a1>=3)return say([['','맑은 청록빛 산성 호수. 원래의 모습을 되찾았다.',0,['dip']]]);
+  if(S.q.a1===0)return say([['','물이 뿌옇고 흰 앙금이 떠다닌다. 호숫가 마을 이장에게 사정을 물어보자.',0,['dip']]]);
+  if(S.q.a1>=2)return say([['','이미 확인했다. 호수는 원래의 산성이 아니다. 뿌연 물줄기가 동쪽에서 흘러든다.',0,['dip']]]);
   lakeTest();
 }
 
 /* =========================================================
    지시약 시험 (물질 조사 · 호수 조사)
    ========================================================= */
-function testUI({head,ph,strong,q,onRight}){
+function testUI({head,ph,strong,q,onRight,snd='vial'}){
   openModal(head+`<p class="q">어떤 지시약을 써 볼까?</p><div class="ctrl sm" id="inds"></div><div id="res" class="rack">${tubeCell(null,null,"시료")}</div>
-  <p class="q">${q||'이 물질의 액성은?'}</p><div class="ctrl" id="ans">${ALLPH.map(p=>`<button data-p="${p}">${PH[p]}</button>`).join('')}</div><div id="fb" class="fb" hidden></div>`);
+  <p class="q">${q||'이 물질의 액성은?'}</p><div class="ctrl" id="ans">${ALLPH.map(p=>`<button data-p="${p}">${PH[p]}</button>`).join('')}</div><div id="fb" class="fb" hidden></div>`,true,'',snd);
   let tests=0,poss=ALLPH.slice(),done=false;
   const inds=()=>{
     $('inds').innerHTML=INDS.map(k=>`<button data-k="${k}" ${S.inv[k]&&!done?'':'disabled'}>${ISH[k]} (${S.inv[k]})</button>`).join('');
     $('inds').querySelectorAll('button').forEach(b=>b.onclick=()=>{
       const k=b.dataset.k;S.inv[k]--;tests++;const r=indResult(k,ph,strong);poss=poss.filter(p=>r.set.includes(p));
-      SFX('drop');$('res').insertAdjacentHTML('beforeend',tubeCell(k,r,tubeTxt(k,r)));$('fb').hidden=true;inds();hudKey='';
+      dropFx(r);$('res').insertAdjacentHTML('beforeend',tubeCell(k,r,tubeTxt(k,r)));$('fb').hidden=true;inds();hudKey='';
     });
     if(!INDS.some(k=>S.inv[k])&&!tests)$('res').innerHTML='<p class="cap">지시약이 하나도 없다. 크로마의 지시약 정원, 밤의 상인, 마을 사람들의 부탁으로 얻을 수 있다.</p>';
   };
   inds();
   $('ans').querySelectorAll('button').forEach(b=>b.onclick=()=>{
     const fb=$('fb'),p=b.dataset.p;fb.hidden=false;
-    if(!tests){fb.className='fb bad';fb.innerHTML='먼저 지시약을 써 보자.';return}
+    if(!tests){mark(fb,0);fb.innerHTML='먼저 지시약을 써 보자.';return}
     if(poss.length>1){
-      if(!poss.includes(p)){fb.className='fb bad';fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
+      if(!poss.includes(p)){mark(fb,0);fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
       const why=poss.join()==='acid,neutral'?'페놀프탈레인 용액은 산성과 중성에서 모두 무색이야.':poss.join()==='neutral,base'?'메틸 오렌지 용액은 중성과 염기성에서 모두 노란색이야.':'';
-      fb.className='fb bad';fb.innerHTML=`<b>아직 확신할 수 없어.</b> 지금까지의 결과로는 ${poss.map(x=>PH[x]).join(' 또는 ')} 모두 가능해. ${why} 다른 지시약으로도 확인해 보자.`;return}
-    if(p!==poss[0]){fb.className='fb bad';fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
-    done=true;fb.className='fb good';SFX('good');onRight(fb);
+      mark(fb,0);fb.innerHTML=`<b>아직 확신할 수 없어.</b> 지금까지의 결과로는 ${poss.map(x=>PH[x]).join(' 또는 ')} 모두 가능해. ${why} 다른 지시약으로도 확인해 보자.`;return}
+    if(p!==poss[0]){mark(fb,0);fb.innerHTML='<b>지시약 색과 맞지 않아.</b> 결과를 다시 봐.';return}
+    done=true;mark(fb,1,'good');onRight(fb);
     document.querySelectorAll('#ans button,#inds button').forEach(x=>x.disabled=true);
   });
 }
 function examine(sid){
-  const s=SUBS[sid],head=`<h2>${s.n}</h2><p class="cap">${ZONES[s.z].name} · ${s.d}</p>`;
-  if(S.dex[sid])return openModal(head+`<p>도감 기록: ${badge(s.ph)}</p>`);
-  if(S.role==='eng'){register(sid);return openModal(head+`<p>증기기관사의 눈: 한눈에 알 수 있다. 이 물질은 ${badge(s.ph)}이다.</p><p class="cap">도감에 기록하고 정보 쪽지를 얻었다 (${dexCount()}/${NSUB}).</p>`)}
-  testUI({head,ph:s.ph,strong:s.strong,onRight:fb=>{register(sid);fb.innerHTML=`<b>정답!</b> 도감에 ${badge(s.ph)}으로 기록했다 (${dexCount()}/${NSUB}). 정보 쪽지도 한 장 생겼다.`}});
+  const s=SUBS[sid],snd=sid==='nriver'?'dip':'vial',head=`<h2>${s.n}</h2><p class="cap">${ZONES[s.z].name} · ${s.d}</p>`;
+  if(S.dex[sid])return openModal(head+`<p>도감 기록: ${badge(s.ph)}</p>`,true,'',snd);
+  if(S.role==='eng'){register(sid);return openModal(head+`<p>증기기관사의 눈: 한눈에 알 수 있다. 이 물질은 ${badge(s.ph)}이다.</p><p class="cap">도감에 기록하고 정보 쪽지를 얻었다 (${dexCount()}/${NSUB}).</p>`,true,'','')}
+  testUI({head,snd,ph:s.ph,strong:s.strong,onRight:fb=>{register(sid);fb.innerHTML=`<b>정답!</b> 도감에 ${badge(s.ph)}으로 기록했다 (${dexCount()}/${NSUB}). 정보 쪽지도 한 장 생겼다.`}});
 }
 function lakeTest(){
   const head=`<h2>아시디아 호수</h2><p class="cap">원래는 산성이라 BTB 용액을 넣으면 노란색이 나와야 하는 호수. 지금은 물이 뿌옇고 흰 앙금이 떠다닌다.</p>`;
   const done=()=>{S.q.a1=2;addNote('o_lake')};
-  if(S.role==='eng'){done();return openModal(head+`<p>증기기관사의 눈: 이 물은 지금 ${badge(S.aState)}이다. 원래의 산성이 아니다!</p><p class="cap">염기성 물질이 흘러들어 원래 있던 산을 중화해 버린 것 같다. 탁한 물줄기를 거슬러 올라가 보자.</p>`)}
-  testUI({head,ph:S.aState,q:'호수는 지금 어떤 액성일까?',onRight:fb=>{done();fb.innerHTML=`<b>맞아.</b> 지금 호수는 ${badge(S.aState)}이야. 원래 산성이어야 할 호수에 염기성 물질이 흘러들어 산이 중화된 거야. 동쪽에서 흘러드는 탁한 물줄기를 거슬러 올라가 보자.`}});
+  if(S.role==='eng'){done();return openModal(head+`<p>증기기관사의 눈: 이 물은 지금 ${badge(S.aState)}이다. 원래의 산성이 아니다!</p><p class="cap">염기성 물질이 흘러들어 원래 있던 산을 중화해 버린 것 같다. 탁한 물줄기를 거슬러 올라가 보자.</p>`,true,'','dip')}
+  testUI({head,snd:'dip',ph:S.aState,q:'호수는 지금 어떤 액성일까?',onRight:fb=>{done();fb.innerHTML=`<b>맞아.</b> 지금 호수는 ${badge(S.aState)}이야. 원래 산성이어야 할 호수에 염기성 물질이 흘러들어 산이 중화된 거야. 동쪽에서 흘러드는 탁한 물줄기를 거슬러 올라가 보자.`}});
 }
 
 /* =========================================================
@@ -289,14 +294,14 @@ function trade(){
     <p class="cap">신뢰 ${S.trust} · ${S.key?'쪽지 한 장을 팔면 지시약 하나를 준다.':'신뢰 5가 되면 균형의 탑 카드키를 넘겨준다. 거짓 소문을 팔면 신뢰가 2 떨어진다.'}</p>
     ${left.length?`<ul class="list">${left.map(id=>{const inf=noteInfo(id);return `<li><span><span class="cap">[${inf.src}]</span> ${noteText(id)}</span><button data-n="${id}">팔기</button></li>`}).join('')}</ul>`:'<p class="cap">팔 수 있는 쪽지가 없다. 물질을 조사하거나 사람들의 이야기를 듣고 오자.</p>'}
     ${msg||''}
-    ${!S.key?`<div class="ctrl"><button id="buy" class="main" ${S.trust>=5?'':'disabled'}>카드키와 교환 (신뢰 5)</button></div>`:''}`);
+    ${!S.key?`<div class="ctrl"><button id="buy" class="main" ${S.trust>=5?'':'disabled'}>카드키와 교환 (신뢰 5)</button></div>`:''}`,true,'',msg?'':'page');
     $('panel').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{
-      const id=b.dataset.n,inf=noteInfo(id);S.sold.push(id);
-      if(inf.truth){S.trust+=inf.val;let gift='';if(S.key){const k=['btb','mo','lit','phe'][rnd(4)];S.inv[k]++;gift=` 값으로 ${IND[k]} 하나를 받았다.`}
+      const id=b.dataset.n,inf=noteInfo(id);S.sold.push(id);SFX('sell',inf.truth);
+      if(inf.truth){S.trust+=inf.val;let gift='';if(S.key){const k=['btb','mo','lit','phe'][rnd(4)];S.inv[k]++;SFX('got','glass');gift=` 값으로 ${IND[k]} 하나를 받았다.`}
         render(`<div class="fb good"><b>좋은 정보야.</b> 신뢰 +${inf.val}.${gift}</div>`)}
       else{S.trust=Math.max(0,S.trust-2);render(`<div class="fb bad"><b>“${inf.why}”</b> 신뢰 −2.</div>`)}
     });
-    if($('buy'))$('buy').onclick=()=>{S.key=true;S.trust-=5;closeModal();say([['merchant','흐흐, 이만하면 값으로 충분하지. 균형의 탑 중화 구역 카드키다. 잃어버리지 말라고.'],['','균형의 탑 카드키를 얻었다.']])};
+    if($('buy'))$('buy').onclick=()=>{S.key=true;S.trust-=5;closeModal();say([['merchant','흐흐, 이만하면 값으로 충분하지. 균형의 탑 중화 구역 카드키다. 잃어버리지 말라고.'],['','균형의 탑 카드키를 얻었다.',0,['got','key']]])};
   };
   render();
 }
@@ -313,17 +318,17 @@ function bottles(){
   ${'ABC'.split('').map((L,i)=>`<b>병 ${L}</b>${sol.map(([p])=>`<div class="tube" id="t${i}${p}"><button data-i="${i}" data-p="${p}">떨어뜨리기</button></div>`).join('')}`).join('')}</div>
   <p class="q">라벨 붙이기</p>
   <div class="ctrl sm">${'ABC'.split('').map((L,i)=>`<label>병 ${L} <select id="s${i}"><option value="">고르기</option>${Object.entries(nm).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label>`).join('')}</div>
-  <div class="ctrl"><button id="chk" class="main">라벨 확정</button></div><div id="fb" class="fb" hidden></div>`);
+  <div class="ctrl"><button id="chk" class="main">라벨 확정</button></div><div id="fb" class="fb" hidden></div>`,true,'','vial');
   $('panel').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,p=b.dataset.p,r=indResult(S.bottles[i],p);seen[i+p]=1;
-    SFX('drop');$('t'+i+p).innerHTML=`${tubeSvg(S.bottles[i],r,1)}<span>${r.t.split('→ ')[1].replace(' (변화 없음)','')}</span>`});
+    dropFx(r);$('t'+i+p).innerHTML=`${tubeSvg(S.bottles[i],r,1)}<span>${r.t.split('→ ')[1].replace(' (변화 없음)','')}</span>`});
   $('chk').onclick=()=>{
     const fb=$('fb'),pick=[0,1,2].map(i=>$('s'+i).value);fb.hidden=false;
-    if(pick.some(v=>!v)){fb.className='fb bad';fb.innerHTML='세 병 모두 라벨을 골라 줘.';return}
-    if(new Set(pick).size<3){fb.className='fb bad';fb.innerHTML='같은 라벨을 두 번 붙였어. 세 병은 모두 다른 지시약이야.';return}
+    if(pick.some(v=>!v)){mark(fb,0);fb.innerHTML='세 병 모두 라벨을 골라 줘.';return}
+    if(new Set(pick).size<3){mark(fb,0);fb.innerHTML='같은 라벨을 두 번 붙였어. 세 병은 모두 다른 지시약이야.';return}
     const wrong=pick.map((v,i)=>v!==S.bottles[i]?'ABC'[i]:'').filter(Boolean);
-    if(wrong.length){fb.className='fb bad';fb.innerHTML=`<b>병 ${wrong.join(', ')}의 라벨이 틀렸어.</b> 세 시험관의 색을 모두 비교해 봐. 산성과 중성에서 색이 같은 지시약, 중성과 염기성에서 색이 같은 지시약이 있어.`;return}
+    if(wrong.length){mark(fb,0);fb.innerHTML=`<b>병 ${wrong.join(', ')}의 라벨이 틀렸어.</b> 세 시험관의 색을 모두 비교해 봐. 산성과 중성에서 색이 같은 지시약, 중성과 염기성에서 색이 같은 지시약이 있어.`;return}
     S.q.m=2;const wasGarden=S.garden;S.garden=true;S.inv.mo+=2;S.inv.btb+=1;addNote('o_bottle');
-    fb.className='fb good';fb.innerHTML=`<b>완벽해!</b> BTB는 세 액성의 색이 모두 다르고, 페놀프탈레인은 염기성에서만, 메틸 오렌지는 산성에서만 색이 변해. 그래서 페놀프탈레인이나 메틸 오렌지 하나만으로는 세 액성을 다 구분할 수 없지.<button id="go" class="main">완료 ▶︎</button>`;
+    mark(fb,1,'good');fb.innerHTML=`<b>완벽해!</b> BTB는 세 액성의 색이 모두 다르고, 페놀프탈레인은 염기성에서만, 메틸 오렌지는 산성에서만 색이 변해. 그래서 페놀프탈레인이나 메틸 오렌지 하나만으로는 세 액성을 다 구분할 수 없지.<button id="go" class="main">완료 ▶︎</button>`;
     $('panel').querySelectorAll('[data-i],#chk,select').forEach(x=>x.disabled=true);
     $('go').onclick=()=>{closeModal();letterCheck();say([['iris',wasGarden?'역시 내 견습공이야. 메틸 오렌지 두 병을 더 줄게.':'고마워! 보답으로 지시약 정원을 열어 줄게. 정원은 서쪽 시냇물 건너편에 있어. 하루에 한 번 지시약을 받아 가렴.'],['iris','그리고… 부탁이 하나 더 있단다. 다시 말을 걸어 주렴.']])};
   };
@@ -336,13 +341,13 @@ function cabbage(){
   const items=shuffle([['레몬즙','acid'],['베이킹 소다 물','base'],['설탕물','neutral']]);const got={};
   openModal(`<h2>요리사의 실험 · 붉은 양배추즙</h2><p class="cap">재료마다 양배추즙을 떨어뜨리고 색을 보고 액성을 맞히자.</p>
   ${items.map(([n],i)=>`<h3>${n}</h3><div class="ctrl sm"><button data-c="${i}">양배추즙 떨어뜨리기</button><span id="cr${i}" class="res"></span></div><div class="ctrl sm" id="ca${i}">${ALLPH.map(p=>`<button data-a="${i}" data-p="${p}" disabled>${PH[p]}</button>`).join('')}</div>`).join('')}
-  <div id="fb" class="fb" hidden></div>`);
-  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,r=indResult('cab',items[i][1]);SFX('drop');$('cr'+i).innerHTML=`<div>${tubeSvg('cab',r)}<span>${r.t}</span></div>`;b.disabled=true;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=false)});
+  <div id="fb" class="fb" hidden></div>`,true,'','vial');
+  $('panel').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const i=+b.dataset.c,r=indResult('cab',items[i][1]);dropFx(r);$('cr'+i).innerHTML=`<div>${tubeSvg('cab',r)}<span>${r.t}</span></div>`;b.disabled=true;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=false)});
   $('panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.a,fb=$('fb');fb.hidden=false;
-    if(b.dataset.p!==items[i][1]){fb.className='fb bad';fb.innerHTML=`<b>${items[i][0]}</b>: 양배추즙 색을 다시 봐. 붉은색은 산성, 보라색은 중성, 초록색은 염기성이야.`;return}
+    if(b.dataset.p!==items[i][1]){mark(fb,0);fb.innerHTML=`<b>${items[i][0]}</b>: 양배추즙 색을 다시 봐. 붉은색은 산성, 보라색은 중성, 초록색은 염기성이야.`;return}
     got[i]=1;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('main');
-    if(Object.keys(got).length<3){fb.className='fb good';fb.innerHTML=`<b>${items[i][0]}</b>은(는) ${badge(items[i][1])}! 남은 재료도 맞혀 보자.`;return}
-    S.q.s3=2;S.inv.cab+=3;fb.className='fb good';fb.innerHTML='<b>실험 성공!</b> 양배추즙만으로 세 액성을 모두 구분했어. 포포가 남은 양배추즙 3병을 줬다.<button id="go" class="main">완료 ▶︎</button>';
+    if(Object.keys(got).length<3){mark(fb,1);fb.innerHTML=`<b>${items[i][0]}</b>은(는) ${badge(items[i][1])}! 남은 재료도 맞혀 보자.`;return}
+    S.q.s3=2;S.inv.cab+=3;mark(fb,1,'good');fb.innerHTML='<b>실험 성공!</b> 양배추즙만으로 세 액성을 모두 구분했어. 포포가 남은 양배추즙 3병을 줬다.<button id="go" class="main">완료 ▶︎</button>';
     $('go').onclick=closeModal;
   });
 }
@@ -363,18 +368,18 @@ const RIV={
 };
 function river(k){
   const R=RIV[k];
-  if(S.rv[k])return say([['',`${R.n}. ${k==='mo'?'노란 물이 쏟아져 내린다.':k==='btb'?'초록빛 시냇물이 흐른다.':'맑고 투명한 강이 흐른다.'}`]]);
-  if(S.q.c<1)return say([['',`${R.n}. 물빛이 이상하다.`],['','크로마의 지시약 마스터 이리스에게 물어보자.']]);
+  if(S.rv[k])return say([['',`${R.n}. ${k==='mo'?'노란 물이 쏟아져 내린다.':k==='btb'?'초록빛 시냇물이 흐른다.':'맑고 투명한 강이 흐른다.'}`,0,['dip']]]);
+  if(S.q.c<1)return say([['',`${R.n}. 물빛이 이상하다.`,0,['dip']],['','크로마의 지시약 마스터 이리스에게 물어보자.']]);
   openModal(`<h2>${R.n}</h2><p class="cap">이 물줄기는 그 자체가 지시약이다. ${R.was}</p>
   ${riverArt(k)}<div class="res rr">${R.sw.map(([c,t])=>`<div>${swatch(c)}<span>${t}</span></div>`).join('')}</div>
   <p class="q">무엇이 섞여 들었을까?</p><div class="ctrl" id="q1">${[['acid','산성 물질'],['base','염기성 물질'],['both','산성과 염기성 물질 둘 다']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div>
-  <div id="q2wrap" hidden><p class="q">어떻게 되돌릴까?</p><div class="ctrl" id="q2">${R.fix.map(([t],i)=>`<button data-f="${i}">${t}</button>`).join('')}</div></div><div id="fb" class="fb" hidden></div>`);
+  <div id="q2wrap" hidden><p class="q">어떻게 되돌릴까?</p><div class="ctrl" id="q2">${R.fix.map(([t],i)=>`<button data-f="${i}">${t}</button>`).join('')}</div></div><div id="fb" class="fb" hidden></div>`,true,'','dip');
   $('q1').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb');fb.hidden=false;
-    if(b.dataset.v!==R.ans){fb.className='fb bad';fb.innerHTML='<b>색을 다시 읽어 봐.</b> 원래 색과 지금 색을 비교하면 어느 쪽 물질이 들어왔는지 알 수 있어.';return}
-    addNote(R.note);fb.className='fb good';fb.innerHTML='<b>맞아.</b> 색이 그렇게 말해 주고 있어. 이제 되돌릴 방법을 고르자.';$('q1').querySelectorAll('button').forEach(x=>x.disabled=true);$('q2wrap').hidden=false});
+    if(b.dataset.v!==R.ans){mark(fb,0);fb.innerHTML='<b>색을 다시 읽어 봐.</b> 원래 색과 지금 색을 비교하면 어느 쪽 물질이 들어왔는지 알 수 있어.';return}
+    addNote(R.note);mark(fb,1);fb.innerHTML='<b>맞아.</b> 색이 그렇게 말해 주고 있어. 이제 되돌릴 방법을 고르자.';$('q1').querySelectorAll('button').forEach(x=>x.disabled=true);$('q2wrap').hidden=false});
   $('q2').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb'),f=R.fix[+b.dataset.f];fb.hidden=false;
-    if(!f[1]){worsen(1,'잘못된 처치 · 대륙 균형 악화');fb.className='fb bad';fb.innerHTML=`<b>앗.</b> ${f[2]}`;return}
-    S.rv[k]=1;SFX('good');$('panel').querySelector('.rv').classList.add('ok');fb.className='fb good';fb.innerHTML=`<b>성공!</b> ${R.ok} (지도 조각 ${Object.values(S.rv).filter(Boolean).length}/3)<button id="go" class="main">완료 ▶︎</button>`;
+    if(!f[1]){worsen(1,'잘못된 처치 · 대륙 균형 악화');mark(fb,0);fb.innerHTML=`<b>앗.</b> ${f[2]}`;return}
+    S.rv[k]=1;mark(fb,1,'good');$('panel').querySelector('.rv').classList.add('ok');fb.innerHTML=`<b>성공!</b> ${R.ok} (지도 조각 ${Object.values(S.rv).filter(Boolean).length}/3)<button id="go" class="main">완료 ▶︎</button>`;
     $('q2').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=()=>{closeModal();if(Object.values(S.rv).every(Boolean))toast('세 물줄기를 모두 되돌렸다 · 이리스에게 알리자')}});
 }
 
@@ -391,16 +396,16 @@ function coop(){
   ${[0,1,2].map(i=>`<div class="ctrl sm"><b style="align-self:center">문양 ${i+1}</b>${S.role==='eng'?`<button data-g="${i}" data-k="eye">증기기관사의 눈</button>`:INDS.map(k=>`<button data-g="${i}" data-k="${k}" ${S.inv[k]?'':'disabled'}>${ISH[k]} (${S.inv[k]})</button>`).join('')}<span id="g${i}" class="res"></span></div>`).join('')}
   <div class="ctrl sm">${[0,1,2].map(i=>`<label>${i+1}번 <select id="pw${i}"><option value="">?</option>${ALLPH.map(p=>`<option value="${p}">${PH[p]}</option>`).join('')}</select></label>`).join('')}<button id="pwok" class="main">비밀번호 입력</button></div>
   <div id="vwrap" hidden><p class="q">③ 중성 물질이 흐르는 관의 밸브를 열어라</p><div class="ctrl">${valves.map((v,i)=>`<button data-v="${i}">${SUBS[v.id].n.replace(/ \(.+\)/,'')} 관 ${S.dex[v.id]?badge(v.ph):'<span class="cap">(도감 미등록)</span>'}</button>`).join('')}</div></div>
-  <div id="fb" class="fb" hidden></div>`);
+  <div id="fb" class="fb" hidden></div>`,true,'','card');
   $('panel').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{const i=+b.dataset.g,k=b.dataset.k;
     if(k==='eye'){$('g'+i).innerHTML=`<div>${badge(G[i])}</div>`;return}
-    S.inv[k]--;$('panel').querySelectorAll(`[data-g][data-k=${k}]`).forEach(x=>{x.textContent=`${ISH[k]} (${S.inv[k]})`;x.disabled=!S.inv[k]});hudKey='';const r=indResult(k,G[i]);$('g'+i).insertAdjacentHTML('beforeend',`<div>${r.sw.map(swatch).join('')}<span>${r.t}</span></div>`)});
+    S.inv[k]--;$('panel').querySelectorAll(`[data-g][data-k=${k}]`).forEach(x=>{x.textContent=`${ISH[k]} (${S.inv[k]})`;x.disabled=!S.inv[k]});hudKey='';const r=indResult(k,G[i]);dropFx(r);$('g'+i).insertAdjacentHTML('beforeend',`<div>${r.sw.map(swatch).join('')}<span>${r.t}</span></div>`)});
   $('pwok').onclick=()=>{const fb=$('fb');fb.hidden=false;const pw=[0,1,2].map(i=>$('pw'+i).value);
-    if(pw.some((v,i)=>v!==G[i])){fb.className='fb bad';fb.innerHTML='<b>철컥… 문이 꿈쩍도 하지 않는다.</b> 문양의 색을 지시약으로 다시 확인해 보자. 한 가지 지시약만으로는 확신할 수 없을 수도 있어.';return}
-    fb.className='fb good';fb.innerHTML='<b>비밀번호가 맞았다!</b> 안쪽 문이 열리고 관 세 개가 보인다.';$('vwrap').hidden=false;$('pwok').disabled=true};
+    if(pw.some((v,i)=>v!==G[i])){mark(fb,0,'lock');fb.innerHTML='<b>철컥… 문이 꿈쩍도 하지 않는다.</b> 문양의 색을 지시약으로 다시 확인해 보자. 한 가지 지시약만으로는 확신할 수 없을 수도 있어.';return}
+    mark(fb,1,'open');fb.innerHTML='<b>비밀번호가 맞았다!</b> 안쪽 문이 열리고 관 세 개가 보인다.';$('vwrap').hidden=false;$('pwok').disabled=true};
   $('panel').querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const fb=$('fb'),v=valves[+b.dataset.v];fb.hidden=false;
-    if(v.ph!=='neutral'){worsen(1,'잘못된 밸브 · 대륙 균형 악화');fb.className='fb bad';fb.innerHTML=`<b>콸콸콸… ${PH[v.ph]} 물이 쏟아진다!</b> 서둘러 밸브를 닫았다. 물질의 액성을 도감으로 확인하고 다시 골라 보자.`;return}
-    S.q.co=2;INDS.forEach(k=>S.inv[k]++);S.trust+=3;fb.className='fb good';
+    if(v.ph!=='neutral'){worsen(1,'잘못된 밸브 · 대륙 균형 악화');mark(fb,0,'flow');fb.innerHTML=`<b>콸콸콸… ${PH[v.ph]} 물이 쏟아진다!</b> 서둘러 밸브를 닫았다. 물질의 액성을 도감으로 확인하고 다시 골라 보자.`;return}
+    S.q.co=2;INDS.forEach(k=>S.inv[k]++);S.trust+=3;mark(fb,1,'flow');SFX('good',1);
     fb.innerHTML='<b>맑은 물이 수로로 흘러간다!</b> 카드키(기술공), 지시약(견습공), 액성 지식(증기기관사)이 모두 필요한 문이었다. 수로 안쪽 상자에서 지시약 세트를 찾았다. 밤의 상인의 신뢰도 +3.<button id="go" class="main">완료 ▶︎</button>';
     $('vwrap').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=closeModal});
 }
@@ -430,7 +435,7 @@ const MIXES={
     done:()=>{S.I=0;S.q.tower=2;S.bossOn=false;say([['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.'],['','백색의 수장은 투구를 벗고, 말없이 탑을 떠났다.']],ending)}}}
 };
 let M,MC;
-function mix(cfg){
+function mix(cfg,again){
   MC=cfg;M=Object.assign({h:0,oh:0,cl:0,na:0,ca:0,w:0,temp:20},cfg.start);M.log=cfg.log;
   const n0=Math.max(M.h,M.oh,6);MC.span=Math.max(15,1.6*n0+10);
   const at=x=>({x,h:M.h,oh:M.oh,cl:M.cl,na:M.na,ca:M.ca,w:M.w,temp:M.temp});M.at=at;M.hist=[at(0)];M.from=0;M.mark=0;M.react=M.h||M.oh;
@@ -441,12 +446,12 @@ function mix(cfg){
   <div class="ctrl sm">${cfg.reag.map((r,i)=>`<button data-r="${i}" class="main">${r.label.replace(/ (\d개)$/,"\u00a0$1")}</button>`).join('')}</div></div>
   <div class="labr"><div id="bars" class="bars"></div><figure id="g1" class="gr"></figure>${cfg.thermo?'<figure id="g2" class="gr"></figure>':''}</div></div>
   ${S.role==='tech'?'<p id="calc" class="note"></p>':''}
-  <div class="ctrl"><button id="drain">처음부터</button><button id="spec" aria-pressed="false">구경꾼 이온 흐리게</button><button id="open" class="main">결과 확정</button></div><div id="fb" class="fb" hidden></div>`,true,'lab');
+  <div class="ctrl"><button id="drain">처음부터</button><button id="spec" aria-pressed="false">구경꾼 이온 흐리게</button><button id="open" class="main">결과 확정</button></div><div id="fb" class="fb" hidden></div>`,true,'lab',again?'':'lab');
   LB=new Lab($('labc'),cfg,M,showCount);
   if(MC.two)LB.rgC=[[104,196,184],[120,170,232]];
   $('panel').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>addR(cfg.reag[+b.dataset.r],+b.dataset.r));
   $('spec').onclick=()=>{const v=LB.fade?0:1;LB.fade=v;$('spec').setAttribute('aria-pressed',!!v);if(RM.matches)LB.draw()};
-  $('drain').onclick=()=>{SFX('drain');mix(cfg)};$('open').onclick=judge;renderMix();
+  $('drain').onclick=()=>{SFX('drain');mix(cfg,1)};$('open').onclick=judge;renderMix();
 }
 // 하나씩 넣는다고 보고 세면 그래프가 중화점에서 정확히 꺾인다
 function addR(r,i){
@@ -486,7 +491,7 @@ function renderMix(){
 }
 function judge(){
   if(LB.busy())LB.settle();
-  const fb=$('fb'),show=()=>fb.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'}),bad=t=>{SFX('bad');fb.className='fb bad';fb.innerHTML=t;fb.hidden=false;show()};
+  const fb=$('fb'),show=()=>fb.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'}),bad=t=>{mark(fb,0,'bad');fb.innerHTML=t;fb.hidden=false;show()};
   if(MC.goal==='n'){
     if(M.h)return bad(`<b>아직 산성이야.</b> H⁺가 ${M.h}개 남았어 (BTB 노란색).`);
     if(M.oh)return bad(`<b>너무 많이 넣었어!</b> OH⁻가 ${M.oh}개 남아 염기성이 됐어 (BTB 파란색). 처음부터 다시 해 보자.`);
@@ -503,9 +508,9 @@ function judge(){
     if(M.oh>MC.max)return bad(`<b>너무 강한 염기성이야.</b> OH⁻가 ${M.oh}개야. 처음부터 다시.`);
   }
   const left=['cl','na','ca'].filter(k=>M[k]).map(k=>`${LBL[k]} ${M[k]}개`).join(', ');
-  fb.className='fb good';fb.hidden=false;
+  fb.hidden=false;
   fb.innerHTML=`<b>성공!</b> 물 ${M.w}개가 생겼다.${MC.thermo?' 온도가 가장 높아진 지금이 중화점이다(중화열).':''} ${left?`남은 ${left}는 반응하지 않은 구경꾼 이온이다.`:''}<button id="go" class="main">완료 ▶︎</button>`;
-  SFX('good');LB.win=LB.t;$('panel').querySelectorAll('.ctrl button:not(#spec)').forEach(b=>b.disabled=true);
+  mark(fb,1,'good');if(MC.thermo)SFX('steam');LB.win=LB.t;$('panel').querySelectorAll('.ctrl button:not(#spec)').forEach(b=>b.disabled=true);
   $('go').focus({preventScroll:true});show();$('go').onclick=()=>{closeModal();MC.done()};
 }
 
@@ -513,6 +518,7 @@ function judge(){
    최종장 · 균형의 탑
    ========================================================= */
 function finale(){
+  SFX('boss');
   if(!S.bossOn){let s=null;
     for(const d of [2,3,1])for(const k of ['down','left','right','up']){const [dx,dy]=DIRS[k];const x=P.x+dx*d,y=P.y+dy*d;if(!s&&passable(x,y)&&(d===1||passable(P.x+dx,P.y+dy)))s=[x,y,k]}
     s=s||[38,32,'down'];const face={up:'down',down:'up',left:'right',right:'left'}[s[2]];
@@ -523,7 +529,7 @@ function finale(){
       ['모든 왕국을 중성으로 통일한다',badFuture],
       ['각 왕국의 원래 액성은 지키고, 대륙 전체의 H⁺와 OH⁻만 맞춘다',goodChoice]]]]);
 }
-function badFuture(){say([['','장치에 모든 왕국을 중성으로 만드는 명령을 넣으려는 순간, 앞으로 벌어질 일이 스쳐 지나간다…'],
+function badFuture(){say([['','장치에 모든 왕국을 중성으로 만드는 명령을 넣으려는 순간, 앞으로 벌어질 일이 스쳐 지나간다…',0,['sway']],
   ['','산성 호수에 맞춰 살던 아시디아의 생물들이 사라지고, 염기성 운하로 돌아가던 알칼리아의 공장이 멈춘다. 크로마의 강은 모두 같은 색이 되어 더는 아무것도 알려 주지 않는다.'],
   ['me','이건 균형이 아니라… 모든 걸 똑같이 만드는 거잖아.'],
   ['boss','…다시 묻겠다. 어떻게 할 것이냐?',[['각 왕국의 원래 액성은 지키고, 대륙 전체의 H⁺와 OH⁻만 맞춘다',goodChoice]]]])}
@@ -535,10 +541,10 @@ function goodChoice(){say([['boss','서로 다른 채로 공존한다고? …그
    ========================================================= */
 function rest(){
   openModal(`<h2>여관 «저울과 잔»</h2><p>지금은 ${S.day}일차 ${hhmm()}. 얼마나 쉴까?</p><p class="cap">쉬는 동안에도 대륙의 균형은 6시간마다 흔들린다.</p>
-  <div class="ctrl"><button id="toNight" class="main">밤까지 쉬기 (20:00)</button><button id="toMorning">다음 날 아침까지 (06:00)</button></div>`);
+  <div class="ctrl"><button id="toNight" class="main">밤까지 쉬기 (20:00)</button><button id="toMorning">다음 날 아침까지 (06:00)</button></div>`,true,'','inn');
   $('toNight').disabled=isNight();
-  $('toNight').onclick=()=>{advance(20*60-S.min);closeModal();toast('밤이 되었다 · 밤의 상인이 시장에 나타났다')};
-  $('toMorning').onclick=()=>{advance(S.min<6*60?6*60-S.min:1440-S.min+6*60);closeModal()};
+  $('toNight').onclick=()=>{advance(20*60-S.min);closeModal();SFX('night');toast('밤이 되었다 · 밤의 상인이 시장에 나타났다')};
+  $('toMorning').onclick=()=>{advance(S.min<6*60?6*60-S.min:1440-S.min+6*60);closeModal();SFX('morning')};
 }
 function questList(){
   const L=[],rv=Object.values(S.rv).filter(Boolean).length;
@@ -601,7 +607,7 @@ function book(){
     <li><span>메틸 오렌지 용액</span><span>산성 붉은색 · 중성·염기성 노랑</span></li>
     <li><span>리트머스 종이</span><span>산성: 푸른→붉은 · 염기성: 붉은→푸른</span></li>
     <li><span>붉은 양배추즙</span><span>산성 붉은색 · 중성 보라 · 염기성 초록~노랑</span></li></ul>
-    <p class="cap">게임 속 색은 교과서의 단순화한 표를 따른다. 실제 지시약은 색이 바뀌는 pH 범위가 있어, 약한 산이나 염기에서는 중간색이 나올 수 있다.</p>`:''}`);
+    <p class="cap">게임 속 색은 교과서의 단순화한 표를 따른다. 실제 지시약은 색이 바뀌는 pH 범위가 있어, 약한 산이나 염기에서는 중간색이 나올 수 있다.</p>`:''}`,true,'','book');
   $('panel').insertAdjacentHTML('beforeend','<h3>과학 문제</h3><p class="cap">중화 반응을 얼마나 이해했는지 다섯 단계로 확인해 보자.'+(S.quiz?' 다섯 문제를 모두 풀었다.':'')+'</p><div class="ctrl"><button id="qz">'+(S.quiz?'다시 풀기':'문제 풀기')+'</button></div>');$('qz').onclick=()=>quiz(0);
   drawWorldMap($('mapc'));
 }
@@ -618,7 +624,7 @@ function quiz(i){
   openModal(`<h2>과학 문제 ${i+1}단계</h2><p class="q">${z.q}</p>${many?'<p class="cap">고른 다음 확인을 누르자.</p>':''}
     <div class="ctrl" style="display:grid">${z.o.map((t,k)=>`<button data-z="${k}" aria-pressed="false" style="text-align:left">${t}</button>`).join('')}</div>
     ${many?'<div class="ctrl"><button id="zok" class="main">확인</button></div>':''}<div id="fb" class="fb" hidden></div>`);
-  const fb=$('fb'),check=()=>{const ok=sel.size===z.a.length&&z.a.every(k=>sel.has(k));fb.hidden=false;fb.className='fb '+(ok?'good':'bad');
+  const fb=$('fb'),check=()=>{const ok=sel.size===z.a.length&&z.a.every(k=>sel.has(k));fb.hidden=false;mark(fb,ok,ok&&i===QUIZ.length-1?'good':'');
     if(!ok){fb.innerHTML=many?'<b>아직 아니야.</b> 산과 염기가 만나는 상황인지 하나씩 따져 보자.':'<b>아니야.</b> 어떤 이온이 물이 되고 어떤 이온이 남는지 생각해 보자.';if(!many)sel.clear();return}
     $('panel').querySelectorAll('[data-z],#zok').forEach(b=>b.disabled=true);const end=i===QUIZ.length-1;
     if(end&&!S.quiz){S.quiz=1;INDS.forEach(k=>S.inv[k]++)}
@@ -670,7 +676,7 @@ function start(role){
   const r=ROLES[role],keepI=(Math.random()<.5?1:-1)*(3+rnd(3));
   Object.assign(S,S0(),{beam:0,role,I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral'});
   Object.assign(P,{x:r.x,y:r.y,px:r.x*T,py:r.y*T,dir:'down',mv:null,step:0});
-  CAM.init=0;P.gy=walkH(P.wx,P.wz);closeModal();syncWorld();say([...INTRO,...r.hello],()=>zoneTitle(r.home),INTROC,{auto:1,skip:INTRO.length});
+  CAM.init=0;P.gy=walkH(P.wx,P.wz);closeModal();SFX('begin');syncWorld();say([...INTRO,...r.hello],()=>zoneTitle(r.home),INTROC,{auto:1,skip:INTRO.length});
 }
 function ending(){
   say([['','장치가 다시 돌기 시작했다. 대륙의 H⁺와 OH⁻가 1 : 1로 만난다.'],
@@ -678,7 +684,7 @@ function ending(){
     ['','서로 달라도, 균형은 맞출 수 있었다.']],endPanel,{0:'gem',1:'lake',2:'final'});
 }
 function endPanel(){
-  S.beam=40;
+  S.beam=40;SFX('fin');
   openModal(`<h2>대륙의 균형을 되찾았다</h2>
   <p>대륙 전체의 H⁺와 OH⁻가 1 : 1로 돌아왔다. 그래도 아시디아의 호수는 산성, 알칼리아의 운하는 염기성, 크로마의 강은 저마다의 색 그대로다.</p>
   <p>균형이란 모든 것을 같게 만드는 것이 아니라, 서로 다른 것들이 공존하도록 조절하는 것이었다.</p>

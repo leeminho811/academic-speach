@@ -25,12 +25,12 @@
     <div class="tl"><div id="where"></div><p id="hint"></p></div>
     <div class="tr">
       <div class="gauge"><div class="gw"><small>H⁺</small><div class="g"><i id="gfill"></i><b></b></div><small>OH⁻</small></div><em>대륙 균형 <span id="gtext"></span></em></div>
-      <div class="bt"><button id="book">도감</button><button id="gfxB">그래픽</button></div>
+      <div class="bt"><button id="book">도감</button><button id="gfxB">설정</button></div>
     </div>
     <button id="mm" aria-pressed="true" aria-label="작은 지도. 누르면 길 안내를 켜거나 끈다"><canvas id="mmc"></canvas><span id="mmd"></span></button>
     <button id="act" hidden><kbd>E</kbd><span id="actT"></span></button>
     <div id="pad"><div id="stick" aria-label="이동 원판"><i id="knob"></i></div><button id="btnR" aria-pressed="false">달리기</button><button id="btnA" aria-label="대화하기·조사하기">조사</button></div>
-    <div class="bl"><div id="inv"></div><p class="keys"><span>이동 WASD·방향키, 달리기 Shift, 시점 드래그·휠</span> <span>도감 Q, 길 안내 F, 그래픽 G, 소리 M</span></p></div>
+    <div class="bl"><div id="inv"></div><p class="keys"><span>이동 WASD·방향키, 달리기 Shift, 시점 드래그·휠</span> <span>도감 Q, 길 안내 F, 설정 G, 소리 M</span></p></div>
   </div>
   <div id="veil" aria-hidden="true"></div>
   <div class="lb top" aria-hidden="true"></div><div class="lb bot" aria-hidden="true"></div>
@@ -40,13 +40,23 @@
   <div id="shardT" role="status" hidden></div>
   <div id="toast" role="status" hidden></div>
   <div id="talk" hidden><canvas id="face" width="192" height="192"></canvas><div class="tk"><span id="who"></span><p id="line"></p><div id="choices"></div></div><i id="more" aria-hidden="true"></i></div>
-  <section id="gfx" aria-label="그래픽 단계 보기" hidden>
-    <div class="gh"><b><span id="gfxN">10</span>단계</b><h2 id="gfxT"></h2><button id="gfxX">닫기</button></div>
+  <section id="gfx" aria-label="설정" hidden>
+    <div class="gt"><div role="tablist" aria-label="설정 종류"><button id="gtA" role="tab" aria-selected="true" aria-controls="gpA">조작·소리</button><button id="gtB" role="tab" aria-selected="false" aria-controls="gpB" tabindex="-1">그래픽</button></div><button id="gfxX">닫기</button></div>
+    <div id="gpA" role="tabpanel" aria-labelledby="gtA">
+      <label class="sl"><span>이동 속도</span><input data-c="move" type="range" min="50" max="150" step="10" value="100"><output></output></label>
+      <label class="sl"><span>시점 속도</span><input data-c="look" type="range" min="40" max="200" step="10" value="100"><output></output></label>
+      <label class="sl"><span>음악</span><input data-c="mus" type="range" min="0" max="150" step="10" value="100"><output></output></label>
+      <label class="sl"><span>효과음</span><input data-c="sfx" type="range" min="0" max="150" step="10" value="100"><output></output></label>
+      <button id="cfgR">처음 값으로</button>
+    </div>
+    <div id="gpB" role="tabpanel" aria-labelledby="gtB" hidden>
+    <div class="gh"><b><span id="gfxN">10</span>단계</b><h2 id="gfxT"></h2></div>
     <p id="gfxD"></p>
     <input id="gfxR" type="range" min="0" max="10" step="1" value="10" aria-label="그래픽 단계">
     <div id="gfxL"></div>
     <div class="gq"><div id="gfxQ"><button data-q="auto">자동</button><button data-q="ult">최상</button><button data-q="hi">상</button><button data-q="mid">중</button><button data-q="lo">하</button></div><button id="gfxAll">모두 켜기</button></div>
     <p id="gfxNow" class="cap"></p>
+    </div>
   </section>
 </div>
 <div id="modal" hidden><div id="panel" tabindex="-1" role="dialog" aria-modal="true"></div></div>
@@ -54,6 +64,7 @@
 <script src="js/core.js"></script>
 <script src="js/map.js"></script>
 <script src="js/audio.js"></script>
+<script src="js/sfx.js"></script>
 <script src="js/gfx.js"></script>
 <script src="js/bake.js"></script>
 <script src="js/terrain.js"></script>

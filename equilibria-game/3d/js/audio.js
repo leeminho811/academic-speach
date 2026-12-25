@@ -1,7 +1,8 @@
 /* =========================================================
-   소리: 녹음 파일 없이 음악 · 환경음 · 발소리 · 효과음을 모두 그 자리에서 만든다
+   소리: 녹음 파일 없이 음악 · 환경음 · 발소리를 모두 그 자리에서 만든다 (효과음은 sfx.js)
    ========================================================= */
-const AU={x:null,on:true,B:{},z:'',T:null,k:0,next:0,h:-1,ft:0,gust:.5,wt:0,bird:3,chug:0,wh:9,tk:0,bell:4};
+const AU={x:null,on:true,B:{},z:'',T:null,k:0,next:0,h:-1,ft:0,gust:.5,wt:0,bird:3,chug:0,wh:9,tk:0,bell:4,fx:0,lt:4,hm:2,fr:3,pr:0};
+const volOf=k=>CFG[k]*CFG[k];                       // 설정 막대 → 음량
 const mHz=m=>440*Math.pow(2,(m-69)/12);
 /* ---------- 악보: 왕국마다 음계, 화음, 가락이 다르다 ---------- */
 // ch는 으뜸음에서 몇 반음 위의 화음인지(M 장, m 단, N 장7), mel은 '음계의 몇째 음:박자'. 첫 화면의 단조 가락은 결말에서 장조로 돌아온다
@@ -19,7 +20,7 @@ for(const k in TRK){const T=TRK[k];T.ch=T.ch.split(' ').map(c=>({r:parseInt(c),q
 
 /* ---------- 음색: 소리 조각을 미리 계산해 둔다 ---------- */
 let _sd=7;const wn=()=>{_sd=(_sd*1664525+1013904223)|0;return _sd/2147483648};
-const VOICE=(()=>{
+const SYN=(()=>{
   // 뜯는 줄: 짧은 잡음을 되먹임 고리에 돌리면 줄이 떨리는 소리가 난다
   const pluck=(f,dec,br,pos)=>sr=>{const n=Math.round(sr/f-.5),L=new Float32Array(n);let l=0;for(let i=0;i<n;i++){l+=(wn()-l)*br;L[i]=l}if(pos)for(let i=n-1,p=Math.round(n*pos);i>=0;i--)L[i]-=L[(i+n-p)%n]*.8;let i=0,p=0;return [sr/(n+.5),()=>{const a=L[i],b=L[(i+1)%n],v=(a+b)*.5*dec;L[i]=v;i=(i+1)%n;p=p*.3+v*.7;return p}]};
   // 배음을 쌓은 종
@@ -32,7 +33,9 @@ const VOICE=(()=>{
   const bub=(n,len,f0,f1,a)=>sr=>{const B=Array.from({length:n},()=>[(wn()*.5+.5)*len,0,0]);B.forEach(b=>{const k=b[0]/len;b[1]=(f0+(f1-f0)*k)*(1+wn()*.45);b[2]=a*(.4+Math.abs(wn())*.6)});return [0,(i,t)=>{let v=0;for(const b of B){const q=t-b[0];if(q>0&&q<.12)v+=Math.sin(2*Math.PI*(b[1]*q+b[1]*4*q*q))*Math.exp(-q*42)*b[2]*Math.min(1,q*400)}return v}]};
   const bird=(N)=>sr=>{let p=0;return [0,(i,t)=>{for(const [s,l,a,b,v,tr] of N){const q=(t-s)/l;if(q>=0&&q<1){const f=a+(b-a)*q+(tr?Math.sin(t*tr)*260:0);p+=2*Math.PI*f/sr;return (Math.sin(p)+.18*Math.sin(p*2))*Math.sin(Math.PI*q)**.7*v}}return 0}]};
   const step=(H,lo,hi,d,a)=>add(nz(lo,hi,bur(H,d)),sweep(150,70,40,34,a));
-  return {
+  return {pluck,part,nz,add,sweep,bur,bub,bird,step};
+})();
+const VOICE=(({pluck,part,nz,add,sweep,bur,bub,bird,step})=>({
     harp3:[3.2,pluck(mHz(50),.992,.75,.2)],harp4:[2.8,pluck(mHz(62),.9945,.8,.2)],harp5:[2,pluck(mHz(74),.994,.9,.2)],
     oud:[1.8,pluck(mHz(52),.991,.95,.12)],pizz:[.5,pluck(mHz(57),.93,.7,.3)],
     piano4:[3.4,part(mHz(62),[[1,.62,1.1],[2.002,.3,1.5],[3.006,.16,2.2],[4.012,.09,3.2],[5.02,.05,4.4],[6.03,.03,6],[1.002,.3,1.25]])],
@@ -43,7 +46,7 @@ const VOICE=(()=>{
     stone0:[.17,step([[0,1],[.055,.55]],250,3200,75,.4)],stone1:[.17,step([[0,.9],[.048,.7]],320,2700,82,.38)],stone2:[.17,step([[0,1],[.062,.45]],280,3600,70,.42)],
     grass0:[.26,step([[0,.5],[.03,.55],[.075,.5],[.12,.35]],1500,6500,38,.22)],grass1:[.26,step([[0,.4],[.045,.6],[.085,.4]],1800,7000,34,.2)],grass2:[.26,step([[0,.55],[.025,.4],[.09,.5],[.14,.3]],1400,6000,40,.24)],
     sand0:[.3,step([[0,.6],[.05,.55],[.1,.4]],500,3300,24,.25)],sand1:[.3,step([[0,.55],[.06,.6]],450,3000,22,.27)],sand2:[.3,step([[0,.5],[.04,.5],[.11,.45]],550,3600,25,.24)],
-    wood0:[.2,add(step([[0,.5],[.05,.4]],300,2400,80,.3),part(212,[[1,.5,38],[2.3,.22,52]]))],wood1:[.2,add(step([[0,.5],[.055,.35]],300,2200,80,.3),part(186,[[1,.5,36],[2.3,.24,50]]))],
+    wood0:[.2,add(step([[0,.5],[.05,.4]],300,2400,80,.3),part(212,[[1,.4,38],[2.3,.26,52],[4.4,.2,80],[7.1,.09,110]]))],wood1:[.2,add(step([[0,.5],[.055,.35]],300,2200,80,.3),part(186,[[1,.4,36],[2.3,.28,50],[4.6,.2,78],[7.4,.09,108]]))],
     gravel0:[.24,step([[0,.7],[.02,.6],[.05,.7],[.08,.5],[.12,.4]],900,6000,80,.3)],gravel1:[.24,step([[0,.7],[.03,.7],[.06,.5],[.1,.5]],800,5600,76,.3)],
     drop:[.22,add(sweep(520,1500,-9,30,.5),sweep(900,1900,30,34,.35))],plop:[.5,add(sweep(240,640,22,13,.8),nz(500,3400,t=>.5*Math.exp(-t*16)))],
     pour:[1.15,add(nz(500,4200,t=>.45*Math.min(1,t*12)*Math.max(0,1-t/1.1)),bub(26,1,1050,1500,.34))],drain:[1.5,add(nz(160,1500,t=>.55*Math.min(1,t*8)*Math.max(0,1-t/1.45)),bub(34,1.35,760,240,.5))],
@@ -56,7 +59,7 @@ const VOICE=(()=>{
     owl:[1.5,bird([[0,.26,395,372,.6],[.42,.16,372,366,.45],[.66,.6,388,350,.65]])],
     cricket:[2,sr=>[0,(i,t)=>{const q=t%.5,b=q<.15?Math.sin(Math.PI*((q%.05)/.05))**2:0;return Math.sin(2*Math.PI*4350*t)*b*.4}]],
     white:[4,()=>[0,()=>wn()*.6]],pink:[5,()=>{let a=0,b=0,c=0;return [0,()=>{const w=wn();a=.997*a+w*.03;b=.963*b+w*.09;c=.57*c+w*.3;return (a*3+b*1.6+c*.5+w*.1)*.55}]}],brown:[6,()=>{let a=0;return [0,()=>{a=a*.996+wn()*.06;return a}]}]
-  }})();
+  }))(SYN);
 function auBuf(k){const x=AU.x,[s,mk]=VOICE[k],n=Math.ceil(s*x.sampleRate),b=x.createBuffer(1,n,x.sampleRate),d=b.getChannelData(0),[f,g]=mk(x.sampleRate),e=s>1?Math.round(n*.45):Math.min(n,Math.round(x.sampleRate*.02)),lp=['white','pink','brown'].includes(k);
   for(let i=0;i<n;i++)d[i]=g(i,i/x.sampleRate);
   if(lp){const m=Math.round(x.sampleRate*.3);for(let i=0;i<m;i++){const q=i/m;d[i]=d[i]*Math.sqrt(q)+d[n-m+i]*Math.sqrt(1-q)}b.end=(n-m)/x.sampleRate}else if(k!=='cricket')for(let i=0;i<e;i++)d[n-1-i]*=s>1?.5-.5*Math.cos(Math.PI*i/e):i/e;
@@ -69,12 +72,14 @@ function auInit(x){
   AU.out=G(1.1,lim);const n=Math.round(x.sampleRate*2.6),ir=x.createBuffer(2,n,x.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);let l=0;for(let i=0;i<n;i++){const t=i/n;l+=(wn()-l)*lerp(.75,.12,Math.sqrt(t));d[i]=l*Math.pow(1-t,2.6)*(i<x.sampleRate*.012?0:1)}}
   const rv=x.createConvolver();rv.buffer=ir;rv.connect(AU.out);AU.rv=G(.5,rv);
-  AU.musF=F('lowpass',9000,.3,G(1,AU.out,G(.5,AU.rv)));AU.mus=G(.62,AU.musF);AU.amb=G(.7,AU.out);AU.sfx=G(.75,AU.out,G(.22,AU.rv));AU.G=G;AU.F=F;
+  AU.dk=G(1,AU.out,G(.5,AU.rv));AU.musF=F('lowpass',9000,.3,AU.dk);AU.mus=G(.44*volOf('mus'),AU.musF);AU.amb=G(.5*volOf('sfx'),AU.out);AU.sfx=G(.75*volOf('sfx'),AU.out,G(.22,AU.rv));AU.wet=G(volOf('sfx'),AU.rv);AU.G=G;AU.F=F;
   const W=k=>{const re=new Float32Array(k.length+1),im=re.slice();k.forEach((v,i)=>im[i+1]=v);return x.createPeriodicWave(re,im)};
   AU.wPad=W([1,.42,.3,.16,.12,.07,.05,.03]);AU.wReed=W([1,.04,.5,.05,.24,.03,.1,.02,.04]);AU.wFl=W([1,.22,.08,.02]);
 }
-// 끊기지 않게 한 번에 하나씩 만든다
-function auMake(){const L=Object.keys(VOICE);const f=()=>{const t=performance.now();while(L.length&&performance.now()-t<7)auBuf(L.shift());if(L.length)setTimeout(f,12);else auLoops()};f()}
+// 끊기지 않게 한 번에 하나씩 만든다. 배경음과 첫 곡에 쓰는 것부터 만들어 기다리지 않고 소리가 나게 한다
+function auMake(){const A=['white','pink','brown','cricket','pick','harp4','piano4','harp3','harp5','swell','big','glass','bell'],L=[...A,...Object.keys(VOICE).filter(k=>!A.includes(k))];
+  const f=()=>{const t=performance.now();while(L.length&&performance.now()-t<7)auBuf(L.shift());if(!AU.L&&AU.B.bell){auLoops();if(AU.wait){SFX(...AU.wait);AU.wait=null}}if(L.length)setTimeout(f,12)};f()}
+function auVol(){if(!AU.x)return;const t=AU.x.currentTime;AU.sfx.gain.setTargetAtTime(.75*volOf('sfx'),t,.03);AU.wet.gain.setTargetAtTime(volOf('sfx'),t,.03);AU.mus.gain.setTargetAtTime(.44*volOf('mus'),t,.05)}
 function auStart(){
   if(!AU.on)return;if(AU.x){if(AU.x.state==='suspended'&&!document.hidden)AU.x.resume();return}
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{auInit(new C())}catch{return}AU.x.resume();auMake();setInterval(auTick,200);
@@ -91,7 +96,7 @@ addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.met
 /* ---------- 악기 ---------- */
 // 만들어 둔 조각을 재생 속도를 바꿔 원하는 높이로 낸다
 function hit(k,o={}){const b=AU.B[k],x=AU.x;if(!b)return;const s=x.createBufferSource(),g=x.createGain();s.buffer=b;s.playbackRate.value=o.f&&b.f?o.f/b.f:o.r||1;g.gain.value=o.v??1;s.connect(g);
-  let n=g;if(o.pan&&x.createStereoPanner){const p=x.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);g.connect(p);n=p}n.connect(o.to||AU.sfx);if(o.wet)n.connect(AU.G(o.wet,AU.rv));s.start(o.t||0);if(o.cut){g.gain.setValueAtTime(o.v??1,o.t+o.cut);g.gain.setTargetAtTime(0,o.t+o.cut,.06);s.stop(o.t+o.cut+.4)}}
+  let n=g;if(o.pan&&x.createStereoPanner){const p=x.createStereoPanner();p.pan.value=clamp(o.pan,-1,1);g.connect(p);n=p}n.connect(o.to||AU.sfx);if(o.wet)n.connect(AU.G(o.wet,AU.wet));s.start(o.t||0);if(o.cut){g.gain.setValueAtTime(o.v??1,o.t+o.cut);g.gain.setTargetAtTime(0,o.t+o.cut,.06);s.stop(o.t+o.cut+.4)}}
 function auPad(t,N,d,v,to){const x=AU.x,g=x.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+Math.min(1.1,d*.4));g.gain.setValueAtTime(v,t+d-.1);g.gain.setTargetAtTime(0,t+d-.1,.45);g.connect(to);for(const m of N)for(const c of [-5,6]){const o=x.createOscillator();o.setPeriodicWave(AU.wPad);o.frequency.value=mHz(m);o.detune.value=c;o.connect(g);o.start(t);o.stop(t+d+1.8)}}
 function auBlow(k,t,f,d,v,to){const x=AU.x,o=x.createOscillator(),g=x.createGain(),l=x.createOscillator(),lg=x.createGain(),reed=k==='reed';o.setPeriodicWave(reed?AU.wReed:AU.wFl);
   o.frequency.setValueAtTime(k==='ney'?f*.965:f*.992,t);o.frequency.setTargetAtTime(f,t,k==='ney'?.05:.02);l.frequency.value=reed?4.6:5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(f*(reed?.004:k==='ney'?.012:.007),t+Math.min(d,.55));l.connect(lg);lg.connect(o.frequency);
@@ -119,7 +124,7 @@ function auTick(){
   const x=AU.x;if(!x||x.state!=='running'||!AU.L)return;const now=x.currentTime,z=auZone();
   if(z!==AU.z){if(AU.tg){const g=AU.tg;g.gain.cancelScheduledValues(now);g.gain.setTargetAtTime(0,now,.7);setTimeout(()=>g.disconnect(),6000)}AU.z=z;AU.T=TRK[z];AU.tg=AU.G(0,AU.mus);AU.tg.gain.setTargetAtTime(1,now+.2,.8);AU.k=-2;AU.next=now+.45}
   if(AU.next<now)AU.next=now+.15;while(AU.next<now+1.1){auBar(AU.T,AU.k++,AU.next,AU.tg);AU.next+=AU.T.bt*60/AU.T.bpm}
-  const md=S.modal&&S.role,nt=S.role&&isNight();AU.mus.gain.setTargetAtTime(.62*(md?.5:S.talk&&CIN.m!=='c'?.72:1)*(nt?.85:1),now,.5);AU.musF.frequency.setTargetAtTime(md?1500:nt?3600:9500,now,.5);AU.amb.gain.setTargetAtTime(md?.25:S.role?.7:.4,now,.5);
+  const md=S.modal&&S.role,nt=S.role&&isNight();AU.mus.gain.setTargetAtTime(.44*volOf('mus')*(md?.5:S.talk&&CIN.m!=='c'?.72:1)*(nt?.85:1),now,.5);AU.musF.frequency.setTargetAtTime(md?1500:nt?3600:9500,now,.5);AU.amb.gain.setTargetAtTime(volOf('sfx')*(md?.18:S.role?.5:.3),now,.5);
   auWorld(.2,now);
 }
 
@@ -135,11 +140,12 @@ function auWorld(dt,now){
   const wf=Math.pow(clamp(1-w/7,0,1),1.6),ff=Math.pow(clamp(1-f/13,0,1),1.5);
   set(L.wind,AU.gust*({a:.42,t:.24,k:.26,c:.16,n:.17}[z]||.2),1.2);L.wind.f.setTargetAtTime(300+AU.gust*380,now,1.4);set(L.leaf,AU.gust*({c:.05,n:.022}[z]||.004),1.1);
   set(L.water,wf*.2+ff*.1);set(L.wat2,wf*(.1+Math.random()*.07)+ff*.16,.12);set(L.fall,ff*1.5);
-  set(L.cric,nt?({n:.09,c:.13,a:.06,k:.035,t:.02}[z]||0):0,2);set(L.hum,({t:S.q.t>=2?1.5:.8,k:.45}[z]||0),1.5);
+  set(L.cric,nt?({n:.09,c:.13,a:.06,k:.035,t:.02}[z]||0):0,2);set(L.hum,({t:S.q.t>=2?.3:.17,k:.1}[z]||0),1.5);
   const gd=Math.hypot(ex-64,ez-41);set(L.gas,S.q.k<3?Math.pow(clamp(1-gd/12,0,1),1.4)*.07:0);
   if((AU.bird-=dt)<0){AU.bird=(z==='c'?1.4:2.6)+Math.random()*5;const v=.05+Math.random()*.09,pan=Math.random()*1.6-.8;
     if(!nt&&(z==='c'||z==='n'||z==='k'&&Math.random()<.35)||!S.role)hit('bird'+rnd(4),{v,pan,r:.86+Math.random()*.3,to:AU.amb,wet:.25});else if(nt&&z==='c'&&Math.random()<.3)hit('owl',{v:.16,pan,r:.95+Math.random()*.1,to:AU.amb,wet:.4});else if(z==='t'&&Math.random()<.4)hit('hiss',{v:.07,pan,r:.8+Math.random()*.4,to:AU.amb,wet:.2})}
   if(!S.role)return;
+  auLife(dt,z,nt,w);
   // 시계탑의 초침과 매시 종소리
   const cd=Math.hypot(P.wx-38,P.wz-50);if((AU.tk+=dt)>1){AU.tk=0;AU.ti=!AU.ti;const v=Math.pow(clamp(1-cd/14,0,1),1.3)*.3;if(v>.01)hit(AU.ti?'i':'o',{v,pan:panOf(38,50),to:AU.amb,wet:.12})}
   const h=Math.floor(S.min/60);if(h!==AU.h){if(AU.h>=0&&!S.modal&&(z==='t'||h===6||h===20))for(let i=0;i<(h===6||h===20?2:1);i++)hit('big',{t:now+.05+i*1.7,v:z==='t'?.2:.09,pan:panOf(38,50),to:AU.amb,wet:.3});AU.h=h}
@@ -149,19 +155,6 @@ function auWorld(dt,now){
   if(S.q.tower>=2&&(AU.bell-=dt)<0){AU.bell=1.2+Math.random()*2.4;const v=clamp(1-Math.hypot(P.wx-38.5,P.wz-28.5)/15,0,1)*.07;if(v>.005)hit('glass',{f:mHz(74+[0,2,4,7,9,12,14][rnd(7)]),v,pan:panOf(38.5,28.5),to:AU.amb,wet:.3})}
 }
 
-/* ---------- 발소리와 효과음 ---------- */
+/* ---------- 발소리 ---------- */
 function groundAt(x,z){const i=Math.floor(x),j=Math.floor(z);if(!inB(i,j))return 'grass';const t=map[j][i],q=zg[j][i];if(t==='b')return q==='c'||q==='k'?'wood':'stone';if(t==='r')return 'gravel';if(q==='k'||q==='t'||t==='p'&&q!=='c')return 'stone';return q==='a'?'sand':t==='p'?'sand':'grass'}
-function stepAudio(){if(!AU.L||!AU.on)return;const n=Math.floor(P.step+.5);if(n!==AU.ft){AU.ft=n;if(P.spd>.6){const g=groundAt(P.wx,P.wz),r=smooth(2.6,6.4,P.spd);hit(g+rnd(g==='wood'||g==='gravel'?2:3),{v:({stone:.26,grass:.2,sand:.2,wood:.28,gravel:.24}[g])*(.6+r*.6)*(.8+Math.random()*.4),r:.88+Math.random()*.22+r*.06,pan:n%2?.08:-.08})}}}
-const tonic=()=>AU.T?AU.T.m:62,third=()=>AU.T&&AU.T.sc[2]===3?3:4;
-const FXS={
-  flap:()=>hit('flap',{v:.3,r:.9+Math.random()*.2,pan:Math.random()-.5}),plop:()=>hit('plop',{v:.16,r:.9+Math.random()*.4,pan:Math.random()-.5,wet:.1}),
-  pour:()=>hit('pour',{v:.5}),gate(){hit('gate',{v:.55});hit('pour',{v:.4,t:AU.x.currentTime+.62,r:.8})},drain:()=>hit('drain',{v:.55}),drop:()=>hit('drop',{v:.4,r:.9+Math.random()*.25,wet:.12}),
-  tink:n=>hit('bell',{f:mHz(tonic()+12+[0,2,4,7,9,12,14,16][Math.min(7,n||0)]),v:.1,wet:.1}),
-  good(){const t=AU.x.currentTime,m=tonic(),h=third();[0,h,7,12,12+h].forEach((s,i)=>{hit(harpOf(m+s),{f:mHz(m+s),t:t+i*.09,v:.42});if(i>1)hit('bell',{f:mHz(m+s+12),t:t+i*.09,v:.13,wet:.3})})},
-  bad(){const t=AU.x.currentTime;hit('harp3',{f:mHz(45),t,v:.55});hit('harp3',{f:mHz(46),t:t+.03,v:.4});hit('D',{t,v:.3,r:.8})},
-  zone(){const t=AU.x.currentTime+.1,m={n:62,a:64,k:67,c:69,t:60}[S.zone]||62;hit('big',{f:mHz(m-24),t,v:.12,wet:.4});[0,7,12].forEach((s,i)=>hit('glass',{f:mHz(m+s),t:t+.12+i*.16,v:.1,wet:.35}))},
-  shard(){const t=AU.x.currentTime+.05,m=tonic();[0,7,12,16,19,24].forEach((s,i)=>hit('glass',{f:mHz(m+(s===16&&third()===3?15:s)),t:t+i*.11,v:.17,wet:.45}));hit('big',{f:mHz(m-12),t:t+.55,v:.16,wet:.4})},
-  blip(w){let h=0;for(const c of w||'')h=(h*31+c.charCodeAt(0))%997;hit('say',{r:.62+(h%60)/60*.95+Math.random()*.08,v:.1})},
-  pick:()=>hit('pick',{v:.22}),close:()=>hit('pick',{v:.16,r:.74}),page:()=>hit('page',{v:.2,r:.9+Math.random()*.2})
-};
-function SFX(n,a){if(AU.L&&AU.on&&AU.x.state==='running')FXS[n]?.(a)}
+function stepAudio(){if(!AU.L||!AU.on)return;const n=Math.floor(P.step+.5);if(n!==AU.ft){AU.ft=n;if(P.spd>.6){const g=groundAt(P.wx,P.wz),r=smooth(2.6,6.4,P.spd);hit(g+rnd(g==='wood'||g==='gravel'?2:3),{v:({stone:.5,grass:.36,sand:.4,wood:.46,gravel:.44}[g])*(.6+r*.6)*(.8+Math.random()*.4),r:.88+Math.random()*.22+r*.06,pan:n%2?.08:-.08})}}}

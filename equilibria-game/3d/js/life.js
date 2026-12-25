@@ -96,7 +96,7 @@ function makeCat(o){
 function stepCats(dt,tm){
   for(const o of CATS){const far=Math.abs(o.x-U.pl.value.x)>17||Math.abs(o.z-U.pl.value.z)>15;if(!o.g){if(far)continue;makeCat(o)}o.g.visible=!far&&!!FX.model;if(far)continue;
     const d=Math.hypot(o.x-P.wx,o.z-P.wz),still=S.role&&P.spd<.2;o.near=d<3.2&&still?(o.near||0)+dt:0;o.t-=dt;
-    if(o.m!=='walk'&&o.near>1.6&&d>.85&&o.m!=='nap'){o.m='walk';o.tx=P.wx+(o.x-P.wx)/d*.62;o.tz=P.wz+(o.z-P.wz)/d*.62;o.t=6}
+    if(o.m!=='walk'&&o.near>1.6&&d>.85&&o.m!=='nap'){if(!(o.mt>tm)){o.mt=tm+14;SFX('mew',o)}o.m='walk';o.tx=P.wx+(o.x-P.wx)/d*.62;o.tz=P.wz+(o.z-P.wz)/d*.62;o.t=6}
     else if(o.t<0){if(o.m==='walk'||Math.random()<.45){o.m=Math.random()<.28?'nap':'sit';o.t=4+Math.random()*7}else{for(let k=0;k<8;k++){const x=lerp(o.R[0],o.R[2]+1,Math.random()),z=lerp(o.R[1],o.R[3]+1,Math.random());let ok=Math.hypot(x-o.x,z-o.z)<4.5;for(let i=0;i<=10&&ok;i++)ok=passable(Math.floor(lerp(o.x,x,i/10)),Math.floor(lerp(o.z,z,i/10)));if(ok){o.m='walk';o.tx=x;o.tz=z;o.t=9;break}}if(o.m!=='walk')o.t=3}}
     let v=0;if(o.m==='walk'){const dx=o.tx-o.x,dz=o.tz-o.z,L=Math.hypot(dx,dz);if(L<.06||!passable(Math.floor(o.x+dx/L*.2),Math.floor(o.z+dz/L*.2))&&o.near<=0){o.m='sit';o.t=3+Math.random()*5}else{v=.62;o.x+=dx/L*v*dt;o.z+=dz/L*v*dt;o.a=turn(o.a,Math.atan2(dx,dz),1-Math.exp(-dt*7))}}
     const k=1-Math.exp(-dt*6);o.s=lerp(o.s,o.m==='sit'?1:0,k);o.n=lerp(o.n||0,o.m==='nap'?1:0,k);o.w=lerp(o.w,v>0?1:0,k);o.ph+=dt*v*15;

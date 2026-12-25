@@ -9,11 +9,11 @@ function drift(){
   let dir=S.I===0?(Math.random()<.5?1:-1):Math.sign(S.I);
   if(Math.random()<.25)dir=-dir;
   S.I=clamp(S.I+dir*step,-24,24);
-  toast(`대륙 균형이 흔들렸다 · ${balText()}`);
+  SFX('sway',.55);toast(`대륙 균형이 흔들렸다 · ${balText()}`);
 }
-function worsen(n,why){const dir=S.I===0?(Math.random()<.5?1:-1):Math.sign(S.I);S.I=clamp(S.I+dir*n,-24,24);toast(`${why} · ${balText()}`)}
+function worsen(n,why){const dir=S.I===0?(Math.random()<.5?1:-1):Math.sign(S.I);S.I=clamp(S.I+dir*n,-24,24);SFX('sway');toast(`${why} · ${balText()}`)}
 function newDay(){
-  if(S.role==='app'){S.inv.btb+=2;S.inv.phe+=2;S.inv.mo+=1;S.inv.lit+=1;toast(`${S.day}일차 아침 · 견습공 몫의 지시약을 받았다`)}
+  if(S.role==='app'){S.inv.btb+=2;S.inv.phe+=2;S.inv.mo+=1;S.inv.lit+=1;SFX('got','glass');toast(`${S.day}일차 아침 · 견습공 몫의 지시약을 받았다`)}
   else toast(`${S.day}일차 아침`);
   if(S.banUntil&&S.day>=S.banUntil){S.banUntil=0;setTimeout(()=>toast('아시디아 출입 금지가 풀렸다'),2900)}
 }
@@ -48,6 +48,8 @@ function blockedWhy(x,y){
 }
 const passable=(x,y)=>!blockedWhy(x,y);
 const held=[],stick={x:0,y:0};let shift=false,dash=false;        // dash: 휴대폰의 달리기 버튼
+// 걷기, 달리기 속도(칸/초). 휴대폰은 화면이 작아 같은 속도라도 빨라 보이므로 원판은 키보드보다 느리게 잡는다
+const SPD={key:[4.4,6.6],pad:[3.2,5]};
 const busy=()=>S.modal||!!S.talk||!S.role;
 let bumpT=0;
 // 반지름 .26칸짜리 몸으로 칸 지도 위를 자유롭게 걷는다. 이미 걸쳐 있는 칸은 막지 않아 끼지 않는다
@@ -74,23 +76,25 @@ function update(dt){
   if(z&&z!==S.zone&&S.role){S.zone=z;zoneTitle(z)}
   let ix=stick.x,iz=stick.y,moved=0;
   if(!busy()){for(const d of held){ix+=DIRS[d][0];iz+=DIRS[d][1]}}else ix=iz=0;
-  const m=Math.min(1,Math.hypot(ix,iz));
-  if(m>.12){
-    const a=Math.atan2(ix,iz)+CAM.yaw,sp=(shift||(dash&&(stick.x||stick.y))?6.6:4.4)*m;
+  const m=Math.min(1,Math.hypot(ix,iz)),kb=held.length>0;
+  if(m<=.12)P.v=0;else{
+    // 첫발은 천천히 떼고 금세 제 속도가 된다
+    const a=Math.atan2(ix,iz)+CAM.yaw,to=(kb?SPD.key:SPD.pad)[shift||dash&&!kb?1:0]*(kb?1:Math.pow(m,1.3))*CFG.move,sp=P.v=lerp(Math.max(P.v,to*.3),to,1-Math.exp(-dt*9));
     P.ang=a;P.dir=Object.keys(YAW).reduce((b,k)=>Math.cos(YAW[k]-a)>Math.cos(YAW[b]-a)+1e-6?k:b,'down');
     let why;[moved,why]=moveBy(Math.sin(a)*sp*dt,Math.cos(a)*sp*dt);
     if(why&&moved<sp*dt*.5&&performance.now()-bumpT>2500){
-      if(why==='gas'){bumpT=performance.now();toast('노란 기체가 자욱하다. 보호 장비 없이는 들어갈 수 없다.')}
-      else if(why==='ban'){bumpT=performance.now();toast(`아시디아 성문 경비가 막아선다 · 출입 금지 (${S.banUntil}일차부터 가능)`)}
+      if(why==='gas'){bumpT=performance.now();SFX('warn');toast('노란 기체가 자욱하다. 보호 장비 없이는 들어갈 수 없다.')}
+      else if(why==='ban'){bumpT=performance.now();SFX('lock');toast(`아시디아 성문 경비가 막아선다 · 출입 금지 (${S.banUntil}일차부터 가능)`)}
     }
   }
-  P.spd=lerp(P.spd,dt?moved/dt:0,1-Math.exp(-dt*14));P.step+=moved*lerp(1.5,.86,smooth(2.4,6.4,P.spd));
+  P.spd=lerp(P.spd,dt?moved/dt:0,1-Math.exp(-dt*14));P.step+=moved*2.2/Math.sqrt(Math.max(1,P.spd));   // 빨라질수록 보폭이 길어진다
   P.gy=lerp(P.gy,walkH(P.wx,P.wz),1-Math.exp(-dt*16));
   P.target=busy()?null:findTarget();
   const tl=P.target?(P.target.n?'대화하기':P.target.w?'물 살펴보기':'조사하기'):'';
   if(tl!==update.tl){update.tl=tl;$('act').hidden=!tl;$('actT').textContent=tl}
   wander(dt);
   hud();
+  if(hud.n&&!busy()&&$('shardT').hidden&&performance.now()-AU.fx>1300){hud.n=false;SFX('goal')}   // 목표가 바뀌면 이야기가 끝난 뒤에 알린다
 }
 // 가까운 순서와 바라보는 방향을 함께 따져 상호작용할 대상을 고른다
 function findTarget(){
@@ -152,7 +156,7 @@ let talkAt=null;
 function interactAt(x,y){
   if(!inB(x,y))return false;
   const n=npcAt(x,y);
-  if(n){S.met[n.id]=1;if(!n.mv){n.dir=P.x<n.x?'left':P.x>n.x?'right':P.y<n.y?'up':'down'}TALK[n.id]?.(n);return true}
+  if(n){S.met[n.id]=1;SFX('hey');if(!n.mv){n.dir=P.x<n.x?'left':P.x>n.x?'right':P.y<n.y?'up':'down'}TALK[n.id]?.(n);return true}
   if((map[y][x]==='w'||map[y][x]==='F')&&WACT[wb[y][x]]){WACT[wb[y][x]](x,y);return true}
   const o=objAt(x,y);
   if(o&&o.use&&USE[o.use]){USE[o.use](o);return true}
@@ -172,11 +176,11 @@ addEventListener('keydown',e=>{
   if(e.code==='KeyG'&&!S.talk)toggleGfx();
   if(e.code==='KeyF'&&!S.talk&&S.role&&!e.repeat)toggleGuide();
   if(e.code==='Escape'&&S.talk)skipCine();
-  if(e.code==='KeyV')Object.assign(CAM,{yaw:0,pitch:.6,dist:11});
+  if(e.code==='KeyV'){Object.assign(CAM,{yaw:0,pitch:.6,dist:11});SFX('nav')}
 });
 addEventListener('keyup',e=>{shift=e.shiftKey;const d=KEY[e.code];if(d){const i=held.indexOf(d);if(i>=0)held.splice(i,1)}});
 addEventListener('blur',()=>{held.length=0;shift=false;stick.x=stick.y=0});
-// 폰: 왼쪽 원판을 끌어 걷고(끝까지 밀어도 키보드와 같은 속도), 달리기는 버튼으로 켠다. 화면을 끌면 시점이 돈다
+// 폰: 왼쪽 원판을 끌어 걷고, 달리기는 버튼으로 켠다. 화면을 끌면 시점이 돈다
 {const st=$('stick'),kn=$('knob');let id=null;
   const mv=e=>{const r=st.getBoundingClientRect(),R=r.width/2;let x=(e.clientX-r.left-R)/(R*.85),y=(e.clientY-r.top-R)/(R*.85);const l=Math.hypot(x,y);if(l>1){x/=l;y/=l}stick.x=x;stick.y=y;kn.style.transform=`translate(${x*R*.55}px,${y*R*.55}px)`};
   const up=()=>{id=null;stick.x=stick.y=0;kn.style.transform=''};
@@ -186,13 +190,13 @@ addEventListener('blur',()=>{held.length=0;shift=false;stick.x=stick.y=0});
   cv.addEventListener('pointerdown',e=>{pt.set(e.pointerId,[e.clientX,e.clientY]);cv.setPointerCapture?.(e.pointerId);mvd=0;pinch=0});
   cv.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];pt.set(e.pointerId,[e.clientX,e.clientY]);mvd+=Math.abs(dx)+Math.abs(dy);
     if(pt.size>1){const [a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)CAM.dist=clamp(CAM.dist*pinch/d,5.5,17);pinch=d;return}
-    CAM.yaw-=dx*.0042;CAM.pitch=clamp(CAM.pitch+dy*.0032,.18,1.25)});
+    CAM.yaw-=dx*.003*CFG.look;CAM.pitch=clamp(CAM.pitch+dy*.0024*CFG.look,.18,1.25)});
   ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,e=>{pt.delete(e.pointerId);pinch=0}));
   cv.addEventListener('wheel',e=>{e.preventDefault();CAM.dist=clamp(CAM.dist*Math.exp(e.deltaY*.0011),5.5,17)},{passive:false})}
 $('act').addEventListener('click',()=>{if(!S.talk)action()});
 $('btnA').addEventListener('pointerdown',e=>{e.preventDefault();action()});
 // 원판을 누른 채 다른 손가락으로도 눌리도록 pointerdown으로 받는다 (click은 키보드·보조 기기용)
-const toggleDash=()=>$('btnR').setAttribute('aria-pressed',dash=!dash);
+const toggleDash=()=>{$('btnR').setAttribute('aria-pressed',dash=!dash);SFX(dash?'hey':'close')};
 $('btnR').addEventListener('pointerdown',e=>{e.preventDefault();toggleDash()});$('btnR').addEventListener('click',e=>{if(!e.detail)toggleDash()});
 $('skip').addEventListener('click',skipCine);$('mm').addEventListener('click',()=>toggleGuide());
 $('talk').addEventListener('click',e=>{if(S.talk&&!S.talk.ask&&!e.target.closest('button'))nextLine()});
@@ -207,10 +211,10 @@ function whoOf(w){
   if(!w)return {name:'',look:null};
   const n=NPCI[w];return n?{name:n.name,look:n.look}:{name:w,look:null};
 }
-// cam: {대사 번호: 장면 이름}. 0을 주면 원래 카메라로 돌아온다
+// 대사 한 줄은 [말하는 사람, 말, 선택지, 함께 낼 효과음]. cam: {대사 번호: 장면 이름}, 0을 주면 원래 카메라로 돌아온다
 function say(lines,cb,cam,o){S.talk={lines,i:0,cb,at:talkAt,cam,...o};talkAt=null;held.length=0;showLine()}
 function showLine(){
-  const L=S.talk.lines[S.talk.i],[w,t,ask]=L,info=whoOf(w);
+  const L=S.talk.lines[S.talk.i],[w,t,ask,fx]=L,info=whoOf(w);if(fx)SFX(...fx);
   $('who').textContent=info.name;$('who').hidden=!info.name;typeLine(t,w);
   $('talk').classList.toggle('nf',!info.look);$('talk').classList.toggle('sub',!w&&!!cineKey());$('skip').hidden=!(S.talk.skip>S.talk.i);
   if(info.look){const im=portrait(info.look);fc.clearRect(0,0,192,192);fc.drawImage(im,0,0)}
@@ -218,13 +222,13 @@ function showLine(){
   if(ask){ask.forEach(([lab],i)=>{const b=document.createElement('button');b.textContent=lab;b.className=i?'':'sel';b.onclick=ev=>{ev.stopPropagation();pick(i)};ch.appendChild(b)})}
   $('more').hidden=!!ask;$('talk').hidden=false;
 }
-function moveChoice(dv){const a=S.talk.ask;S.talk.sel=(S.talk.sel+dv+a.length)%a.length;[...$('choices').children].forEach((b,i)=>b.classList.toggle('sel',i===S.talk.sel))}
+function moveChoice(dv){const a=S.talk.ask;SFX('nav');S.talk.sel=(S.talk.sel+dv+a.length)%a.length;[...$('choices').children].forEach((b,i)=>b.classList.toggle('sel',i===S.talk.sel))}
 function endTalk(){S.talk=null;TYP.on=false;$('talk').hidden=true;$('skip').hidden=true}
 function pick(i){const f=S.talk.ask[i][1];SFX('pick');endTalk();f&&f()}
 function nextLine(){
   if(TYP.on){typeEnd();return}
   if(S.talk.ask){pick(S.talk.sel);return}
-  S.talk.i++;
+  if(!S.talk.auto)SFX('next');S.talk.i++;
   if(S.talk.i>=S.talk.lines.length){const cb=S.talk.cb;endTalk();cb&&cb()}
   else showLine();
 }
@@ -246,5 +250,5 @@ function hud(){
   const items=[[S.key,'카드키'],[S.handle,'밸브 핸들'],[S.gear,'보호 장비'],[S.stones,'석영·화강암'],[S.antacid,'제산제']].filter(a=>a[0]).map(a=>`<span>${a[1]}</span>`).join('');
   $('inv').innerHTML=INDS.map(k=>`<span class="${S.inv[k]?'':'off'}"><i style="background:${INDC[k]}"></i>${ISH[k]} ${S.inv[k]}</span>`).join('')+items+
     `<span class="sh">균형의 파편 ${S.shards.length}/5</span><span>도감 ${dexCount()}/${NSUB}</span><span>쪽지 ${S.notes.length-S.sold.length}</span>`;
-  $('hint').innerHTML='<b>다음 목표</b> · '+nextGoal();
+  const g=nextGoal(),gk=g.replace(/\d+/g,'');$('hint').innerHTML='<b>다음 목표</b> · '+g;if(gk!==hud.g){hud.n=hud.g!==undefined&&!!S.role;hud.g=gk}
 }

@@ -107,9 +107,13 @@ const S0=()=>({role:null,day:1,min:8*60,nextDrift:12*60,I:4,inv:{btb:0,phe:0,mo:
   shards:[],zone:'',miles:0,met:{},toolTaken:false,bossOn:false,litDay:0,coGlyph:null,letterPending:false,quiz:0});
 const S=Object.assign(S0(),{modal:false,talk:null});
 // 위치는 실수 좌표(wx,wz)로 움직이고, 퀘스트 로직이 쓰는 칸 번호 x·y는 거기서 계산한다
-const P={wx:38.5,wz:31.5,gy:0,ang:0,spd:0,step:0,dir:'down',mv:null,target:null,
+const P={wx:38.5,wz:31.5,gy:0,ang:0,spd:0,v:0,step:0,dir:'down',mv:null,target:null,
   get x(){return Math.floor(this.wx)},set x(v){this.wx=v+.5},get y(){return Math.floor(this.wz)},set y(v){this.wz=v+.5},
   get px(){return (this.wx-.5)*T},set px(v){},get py(){return (this.wz-.5)*T},set py(v){}};
+// 설정 막대의 값: 1이 보통. 브라우저에 남겨 두고 다음에 열 때도 쓴다
+const CFG={move:1,look:1,mus:1,sfx:1};
+try{const c=JSON.parse(localStorage.getItem('equilibria3d')||'{}');for(const k in CFG)if(c[k]>=0&&c[k]<=2)CFG[k]=c[k]}catch{}
+const saveCfg=()=>{try{localStorage.setItem('equilibria3d',JSON.stringify(CFG))}catch{}};
 const absMin=()=>(S.day-1)*1440+S.min;
 const isNight=()=>S.min>=20*60||S.min<5*60;
 const dexCount=()=>Object.keys(S.dex).length;

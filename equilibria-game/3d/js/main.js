@@ -1,5 +1,5 @@
 /* =========================================================
-   불러오기 · 그래픽 10단계 패널
+   불러오기 · 설정 창(조작·소리, 그래픽 10단계)
    ========================================================= */
 const TECH=[
   ['noise','노이즈 변위','부드럽게 이어지는 무작위 수(노이즈)로 땅을 밀어 올리고 눌러 산맥, 모래언덕, 물가의 굴곡을 만든다.'],
@@ -22,14 +22,23 @@ function drawGfx(){
   $('gfxQ').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',autoQ?b.dataset.q==='auto':b.dataset.q===qual));$('gfxNow').textContent=`지금 화질: ${QUAL[qual].name}`+(QL.vol?'':' · 이 화질에서는 빛줄기를 생략한다');
 }
 function setLevel(n){lvl=n;const o={...FX};TECH.forEach(([k],i)=>FX[k]=i<n?1:0);applyFX(o.noise!==FX.noise||o.model!==FX.model||o.foliage!==FX.foliage?undefined:'x');drawGfx()}
-function toggleGfx(){const g=$('gfx');if(!g.hidden){closeGfx();return}if(S.modal)return;g.hidden=false;drawGfx();$('gfxR').focus({preventScroll:true})}
-function closeGfx(){$('gfx').hidden=true;$('gfxB').focus({preventScroll:true});cv.focus?.()}
+let cfgTab='A';
+function showTab(k){cfgTab=k;for(const t of ['A','B']){const on=t===k;$('gt'+t).setAttribute('aria-selected',on);$('gt'+t).tabIndex=on?0:-1;$('gp'+t).hidden=!on}$('gfx').classList.toggle('ctl',k==='A');k==='A'?drawCfg():drawGfx()}
+function toggleGfx(){const g=$('gfx');if(!g.hidden){closeGfx();return}if(S.modal)return;SFX('pick');g.hidden=false;showTab(cfgTab);$('gt'+cfgTab).focus({preventScroll:true})}
+function closeGfx(){SFX('close');$('gfx').hidden=true;$('gfxB').focus({preventScroll:true});cv.focus?.()}
+// 조작·소리: 움직여 보면서 맞출 수 있게 바로바로 반영한다
+const CFGI=[...document.querySelectorAll('#gpA input')];
+function drawCfg(){for(const e of CFGI){const v=Math.round(CFG[e.dataset.c]*100);e.value=v;e.nextElementSibling.textContent=v+'%'}}
+for(const e of CFGI)e.addEventListener('input',()=>{CFG[e.dataset.c]=e.value/100;saveCfg();auVol();drawCfg()});
+$('cfgR').onclick=()=>{for(const k in CFG)CFG[k]=1;saveCfg();auVol();drawCfg()};
+$('gtA').onclick=()=>showTab('A');$('gtB').onclick=()=>showTab('B');
+$('gfx').querySelector('[role=tablist]').addEventListener('keydown',e=>{if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();e.stopPropagation();showTab(cfgTab==='A'?'B':'A');$('gt'+cfgTab).focus()}});
 $('gfxL').innerHTML=TECH.map(t=>`<button type="button" aria-pressed="true">${t[1]}</button>`).join('');
 $('gfxL').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{const k=TECH[i][0];FX[k]=FX[k]?0:1;lvl=i+1;applyFX(k);drawGfx()});
 $('gfxR').addEventListener('input',e=>setLevel(+e.target.value));
 $('gfxAll').onclick=()=>setLevel(10);$('gfxB').onclick=toggleGfx;$('gfxX').onclick=closeGfx;
 $('gfxQ').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.dataset.q==='auto'){autoQ=true;perf.wait=2}else{autoQ=false;setQuality(b.dataset.q)}drawGfx()});
-$('gfx').addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyG'){e.preventDefault();e.stopPropagation();closeGfx()}else if(e.target===$('gfxR'))e.stopPropagation()});
+$('gfx').addEventListener('keydown',e=>{if(e.code==='Escape'||e.code==='KeyG'){e.preventDefault();e.stopPropagation();closeGfx()}else if(e.target.type==='range')e.stopPropagation()});
 
 function guessQuality(){
   const q=new URLSearchParams(location.search).get('q');if(QUAL[q]){autoQ=false;return q}
