@@ -151,23 +151,13 @@ function drawWorldMap(c){
   g.save();g.translate(P.wx*s,P.wz*s);g.rotate(Math.PI-P.ang);g.scale(sm?1:1.300,sm?1:1.300);g.beginPath();g.moveTo(0,-10);g.lineTo(7,8);g.lineTo(0,4.500);g.lineTo(-7,8);g.closePath();g.fillStyle='#fff';g.fill();g.strokeStyle='#16211f';g.lineWidth=2;g.stroke();g.restore();
 }
 
-/* ---------- 도감 창: 나 · 가방 · 물질 · 쪽지 · 지시약 메모 · 과학 문제 ---------- */
-function bag(){
-  const q=S.q,L=[[S.key,'균형의 탑 카드키','균형의 탑과 지하 수로의 문을 연다.'],[S.handle,'밸브 핸들','테르미온 반응 탱크에 끼우는 손잡이.'],[S.garden&&S.role!=='app','마스터의 추천서','크로마의 지시약 정원에 들어갈 수 있다.'],
-    [S.gear,'보호 장비','보안경, 장갑, 방호 앞치마, 방독면. 강한 산과 염기를 다룰 때 꼭 착용한다.'],[S.thermo,'온도계','중화열을 잰다. 한 번 쓰면 열에 상해 다시 쓸 수 없다.'],[S.stones,'석영과 화강암','산에 잘 녹지 않는 성벽 재료.'],[S.marble,'대리석','염기에 잘 견디는 수로 재료.'],[S.antacid,'제산제','위산을 중화하는 약.'],
-    [q.c1>=1&&q.c1<3&&count(S.cn.w,S.cn.e),`지도 조각 ${count(S.cn.w,S.cn.e)}/2`,'크로마 지류의 이온 수를 적은 지도. 지도 창에서 볼 수 있다.'],[q.c2===1,`식초 ${S.sol.acid}, 설탕물 ${S.sol.neutral}, 비눗물 ${S.sol.base}`,'유적의 시든 꽃에 줄 용액.']].filter(a=>a[0]).map(([,n,d])=>`<li><div><b>${n}</b><span class="cap">${d}</span></div></li>`);
-  for(const k of ['h','oh'])if(S.bot[k]){const d=k==='h'?3:-3,ok=Math.abs(S.I+d)<Math.abs(S.I);L.push(`<li><div><b>${BOT[k][0]} ${S.bot[k]}개</b><span class="cap">${BOT[k][1]}. ${ok?'지금 쓰면 대륙 균형이 1 : 1에 가까워진다.':'지금 쓰면 균형이 오히려 나빠진다.'}</span></div><button data-b="${k}" ${ok?'':'disabled'}>흘려보내기</button></li>`)}
-  return L.length?`<ul class="ql two">${L.join('')}</ul>`:'<p class="cap">아직 비어 있다. 퀘스트를 해결하면 채워진다.</p>';
-}
+/* ---------- 도감 창: 나 · 물질 · 지시약 메모 · 과학 문제 (물건과 쪽지는 가방 창에 있다) ---------- */
 function book(){
-  const role=ROLES[S.role],memo=S.q.m>=2||S.role==='app';
+  const role=ROLES[S.role],memo=memoOn();
   openModal(`<h2>도감</h2>
   <h3>나 · ${role.name}</h3><p class="cap">${role.ab}</p>
-  <h3>가방</h3><div class="rowc">${INDS.map(k=>`<span class="ic ${S.inv[k]?'':'off'}"><i style="background:${INDC[k]}"></i>${IND[k]} ${S.inv[k]}</span>`).join('')}</div>${bag()}
   <h3>물질 도감 ${dexCount()}/${NSUB}</h3><ul class="list two">${ZORDER.flatMap(z=>Object.keys(SUBS).filter(k=>SUBS[k].z===z).map(k=>
     `<li><span>${S.dex[k]?SUBS[k].n:'???'} <span class="cap">${ZONES[z].name}</span></span><span>${S.dex[k]?badge(SUBS[k].ph):''}</span></li>`)).join('')}</ul>
-  <h3>정보 쪽지 ${S.notes.length-S.sold.length}장 · 상인의 신뢰 ${S.trust}</h3>
-  ${S.notes.length?`<ul class="list">${S.notes.map(id=>`<li class="${S.sold.includes(id)?'done':''}"><span><span class="cap">[${noteInfo(id).src}]</span> ${noteText(id)}</span><span>${S.sold.includes(id)?'판매함':''}</span></li>`).join('')}</ul>`:'<p class="cap">아직 없다. 물질을 조사하거나 사람들의 이야기를 들으면 모인다.</p>'}
   ${memo?`<h3>지시약 색 메모</h3><ul class="list">
     <li><span>BTB 용액</span><span>산성 노랑 · 중성 초록 · 염기성 파랑</span></li>
     <li><span>페놀프탈레인 용액</span><span>산성·중성 무색 · 염기성 붉은색</span></li>
@@ -177,5 +167,4 @@ function book(){
     <p class="cap">게임 속 색은 교과서의 단순화한 표를 따른다. 실제 지시약은 색이 바뀌는 pH 범위가 있어, 약한 산이나 염기에서는 중간색이 나올 수 있다.</p>`:''}
   <h3>과학 문제</h3><p class="cap">중화 반응을 얼마나 이해했는지 다섯 단계로 확인해 보자.${S.quiz?' 다섯 문제를 모두 풀었다.':''}</p><div class="ctrl"><button id="qz">${S.quiz?'다시 풀기':'문제 풀기'}</button></div>`,true,'','book');MENU='Digit3';
   $('qz').onclick=()=>quiz(0);
-  $('panel').querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const k=b.dataset.b,y=$('panel').scrollTop;S.bot[k]--;S.I+=k==='h'?3:-3;hudKey='';book();$('panel').scrollTop=y;SFX('pour');toast(`${BOT[k][0]}을 흘려보냈다 · ${balText()}`)});
 }

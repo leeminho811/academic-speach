@@ -164,7 +164,7 @@ function interactAt(x,y){
   return false;
 }
 const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
-let MENU='';                                                   // 열어 둔 창(퀘스트·지도·도감)의 글쇠. 다시 누르면 닫힌다
+let MENU='';                                                   // 열어 둔 창(퀘스트·지도·도감·가방)의 글쇠. 다시 누르면 닫힌다
 addEventListener('keydown',e=>{
   if(S.modal){if(!e.repeat&&$('x')&&(e.code==='Escape'||MENU&&e.code===MENU)){e.preventDefault();closeModal()}return}
   const d=KEY[e.code];
@@ -174,7 +174,7 @@ addEventListener('keydown',e=>{
   shift=e.shiftKey;
   if(d){e.preventDefault();if(!held.includes(d))held.push(d);return}
   if(['Space','Enter','KeyE','KeyZ'].includes(e.code)){e.preventDefault();if(!e.repeat)action()}
-  const pn={Digit1:questPanel,Digit2:mapPanel,Digit3:book}[e.code];if(pn&&!S.talk&&S.role)pn();
+  const pn={Digit1:questPanel,Digit2:mapPanel,Digit3:book,Digit4:bagPanel}[e.code];if(pn&&!S.talk&&S.role)pn();
   if(e.code==='KeyG'&&!S.talk)toggleGfx();
   if(e.code==='KeyF'&&!S.talk&&S.role&&!e.repeat)toggleGuide();                    // 길 찾기 켜고 끄기
   if(e.code==='Escape'&&S.talk)skipCine();
@@ -202,7 +202,7 @@ const toggleDash=()=>{$('btnR').setAttribute('aria-pressed',dash=!dash);SFX(dash
 $('btnR').addEventListener('pointerdown',e=>{e.preventDefault();toggleDash()});$('btnR').addEventListener('click',e=>{if(!e.detail)toggleDash()});
 $('skip').addEventListener('click',skipCine);$('mm').addEventListener('click',()=>{if(!S.talk&&S.role)mapPanel()});
 $('talk').addEventListener('click',e=>{if(S.talk&&!S.talk.ask&&!e.target.closest('button'))nextLine()});
-for(const [id,f] of [['quests',()=>questPanel()],['mapB',()=>mapPanel()],['book',()=>book()]])$(id).addEventListener('click',()=>{if(!S.talk&&S.role)f()});
+for(const [id,f] of [['quests',()=>questPanel()],['mapB',()=>mapPanel()],['book',()=>book()],['bagB',()=>bagPanel()]])$(id).addEventListener('click',()=>{if(!S.talk&&S.role)f()});
 
 /* =========================================================
    대화 (초상화 · 선택지)
@@ -249,10 +249,9 @@ function hud(){
   const f=$('gfill'),w=Math.min(50,Math.abs(S.I)/24*50*2.2);
   f.style.background=balCol();$('gtext').style.color=S.I?mixC(balCol(),'#ffffff',.45):'#a8e6b4';f.style.width=w+'%';f.style.left=S.I>0?(50-w)+'%':'50%';
   $('gtext').textContent=balText();
-  const items=[[S.key,'카드키'],[S.handle,'밸브 핸들'],[S.garden&&S.role!=='app','추천서'],[S.gear,'보호 장비'],[S.thermo,'온도계'],[S.stones,'석영·화강암'],[S.marble,'대리석'],[S.antacid,'제산제'],
-    [S.bot.h,`산 병 ${S.bot.h}`],[S.bot.oh,`염기 병 ${S.bot.oh}`],[S.q.c1<3&&(S.cn.w||S.cn.e),`지도 조각 ${S.cn.w+S.cn.e}/2`],[S.q.c2===1,`식초 ${S.sol.acid}`],[S.q.c2===1,`설탕물 ${S.sol.neutral}`],[S.q.c2===1,`비눗물 ${S.sol.base}`]].filter(a=>a[0]).map(a=>`<span>${a[1]}</span>`).join('');
-  $('inv').innerHTML=INDS.map(k=>`<span class="${S.inv[k]?'':'off'}"><i style="background:${INDC[k]}"></i>${ISH[k]} ${S.inv[k]}</span>`).join('')+items+
-    `<span class="sh">균형의 파편 ${S.shards.length}/5</span><span>도감 ${dexCount()}/${NSUB}</span><span>쪽지 ${S.notes.length-S.sold.length}</span>`;
+  // 자주 쓰는 지시약만 화면에 두고, 나머지 물건은 가방 창에서 본다
+  $('inv').innerHTML=INDS.map(k=>`<span class="${S.inv[k]?'':'off'}"><i style="background:${INDC[k]}"></i>${ISH[k]} ${S.inv[k]}</span>`).join('');
   $('evt').hidden=!S.ev;if(S.ev)$('evt').textContent=`돌발 퀘스트 ${evLeft()}시간 남음`;
   const nw=unread().length;$('quests').classList.toggle('new',nw>0);$('quests').setAttribute('aria-label',nw?`퀘스트, 새 퀘스트 ${nw}개`:'퀘스트');
+  const nb=bagNew();$('bagB').classList.toggle('new',nb>0);$('bagB').setAttribute('aria-label',nb?`가방, 새 물건 ${nb}개`:'가방');
 }

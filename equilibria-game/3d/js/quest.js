@@ -5,7 +5,7 @@
 const LBL={h:'H⁺',oh:'OH⁻',cl:'Cl⁻',na:'Na⁺',ca:'Ca²⁺',w:'H₂O'};
 const ions=a=>a.map(k=>`<span class="ion ${k}">${LBL[k]}</span>`).join('');
 const badge=p=>`<span class="ph ${p}">${PH[p]}</span>`;
-const tidy=h=>h.replace(/ · /g,'\u00a0· ').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');                // 줄이 바뀔 때 가운뎃점이 앞에 오지 않게
+const tidy=h=>h.replace(/ · /g,'\u00a0· ').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0').replace(/(\d) (?=mL)/g,'$1\u00a0');   // 줄이 바뀔 때 가운뎃점이 앞에 오거나 숫자와 단위가 떨어지지 않게
 // snd: 창을 열 때 낼 소리
 function openModal(html,exit=true,cls='',snd='page'){
   html=tidy(html);S.modal=true;MENU='';held.length=0;
@@ -314,7 +314,7 @@ function cabbage(){
   $('panel').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const i=+b.dataset.a,fb=$('fb');fb.hidden=false;
     if(b.dataset.p!==items[i][1]){mark(fb,0);fb.innerHTML=`<b>${items[i][0]}</b>: 양배추즙 색을 다시 봐. 붉은색은 산성, 보라색은 중성, 초록색은 염기성이야.`;return}
     got[i]=1;$('ca'+i).querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('main');
-    if(Object.keys(got).length<3){mark(fb,1);fb.innerHTML=`<b>${items[i][0]}</b>은(는) ${badge(items[i][1])}! 남은 재료도 맞혀 보자.`;return}
+    if(Object.keys(got).length<3){mark(fb,1);fb.innerHTML=`<b>${items[i][0]}</b>${eun(items[i][0])} ${badge(items[i][1])}! 남은 재료도 맞혀 보자.`;return}
     S.q.s3=2;S.inv.cab+=3;mark(fb,1,'good');fb.innerHTML='<b>실험 성공!</b> 양배추즙만으로 세 액성을 모두 구분했어. 포포가 남은 양배추즙 3병을 줬다.<button id="go" class="main">완료 ▶︎</button>';
     $('go').onclick=closeModal;
   });
@@ -552,7 +552,7 @@ const INTRO=[['','다섯 왕국은 저마다 다른 물 위에 세워졌다.'],
 function start(role){
   const r=ROLES[role],keepI=(Math.random()<.5?1:-1)*(3+rnd(3)),lo=4+rnd(2),hi=lo+2+rnd(2),n=Math.random()<.5?3:5;
   clearNotice();Object.assign(S,S0(),{beam:0,role,seen:r.key?['key']:[],I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral',
-    kN:n,kState:n>3?'acid':'neutral',ci:Math.random()<.5?{h:hi,oh:lo}:{h:lo,oh:hi},doors:shuffle(ALLPH.slice())});
+    kN:n,kState:n>3?'acid':'neutral',ci:Math.random()<.5?{h:hi,oh:lo}:{h:lo,oh:hi},doors:shuffle(ALLPH.slice())});bagSeen();
   Object.assign(P,{x:r.x,y:r.y,px:r.x*T,py:r.y*T,dir:'down',mv:null,step:0});
   CAM.init=0;P.gy=walkH(P.wx,P.wz);closeModal();SFX('begin');syncWorld();say([...INTRO,...r.hello],()=>zoneTitle(r.home),INTROC,{auto:1,skip:INTRO.length});
 }
@@ -576,7 +576,7 @@ function endPanel(){
    이어하기 · 시작
    ========================================================= */
 const SAVE=['quiz','role','day','min','nextDrift','I','inv','key','handle','gear','antacid','stones','garden','gday','dex','notes','sold','trust','mday','q','aState','rosa','ceru','rv','banUntil','keeperDay','bottles','shards','zone','miles','met','litDay','coGlyph','bossOn',
-  'kState','kN','kc','dig','fixed','marble','thermo','temps','ci','cn','doors','fl','sol','wit','proof','mail','postOn','bot','holes','ev','evN','evW','evT','evSeen','auto','track','back','last','seen','fresh','tip'];
+  'kState','kN','kc','dig','fixed','marble','thermo','temps','ci','cn','doors','fl','sol','wit','proof','mail','postOn','bot','holes','ev','evN','evW','evT','evSeen','auto','track','back','last','seen','fresh','tip','got'];
 window.claude?.hot?.snapshot?.(()=>({S:Object.fromEntries(SAVE.map(k=>[k,S[k]])),P:{x:P.x,y:P.y,dir:P.dir}}));
 let booted=0;
 function boot(d){
@@ -586,6 +586,7 @@ function boot(d){
     for(const k of SAVE)if(s[k]!==undefined)S[k]=(s[k]&&typeof s[k]==='object')?JSON.parse(JSON.stringify(s[k])):s[k];
     S.inv={...f.inv,...S.inv};S.q={...f.q,...S.q};S.rv={...f.rv,...S.rv};S.met=S.met||{};
     if(!s.seen)S.seen=ALLQ.filter(found);                   // 알림이 없던 때의 기록은 만난 사람으로 따진다
+    if(!s.got)bagSeen();
     if(S.q.t>=2&&S.q.t2===0)S.postOn=true;                 // 편지를 받기 전에 끊겼으면 집배원이 역에서 기다린다
     const p=d.P||{};if(Number.isInteger(p.x)&&Number.isInteger(p.y)&&passable(p.x,p.y)){P.x=p.x;P.y=p.y}else{P.x=ROLES[s.role].x;P.y=ROLES[s.role].y}
     if(DIRS[p.dir]){P.dir=p.dir;P.ang=YAW[p.dir]}

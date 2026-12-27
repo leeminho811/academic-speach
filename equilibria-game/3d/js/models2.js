@@ -14,20 +14,48 @@ Object.assign(LOOKS,{
   kid:{f:1,sz:.74,skin:'#f4cda6',hair:'#e08a3a',hs:'twin',eye:'#4a8a4a',top:'#f2c14a',top2:'#e08a2a',pants:'#5a7a9a',shoe:'#8a3a3a',ps:'clasp',x:['skirt','puff','scarf']}
 });
 const MRB='#f1eee6',MRB2='#d9d3c6';
-// 오래된 수로: 파묻혀 있다가(모래) → 파내면 금 간 돌벽 → 대리석으로 고친다. 안쪽 물 색으로 지금 상태를 보여 준다
-MODEL.kchan=(K,o)=>{const L=o.v?3:2,dug=S.dig>o.v,ok=S.fixed>o.v,wet=S.q.k1<4?'#d9c838':S.q.k1>=5&&S.fixed>=3?'#58c4dc':'';
-  K.at(0,0,0,K=>{
-    if(!dug){const n=Math.round(L*2.4);for(let i=0;i<n;i++){const x=-L/2+.24+i*(L-.48)/(n-1);K.rock('rock',i%2?'#e2c48e':'#d8b87e',.34+hash(i,o.v,901)*.12,x,-.1,(hash(i,o.v,902)-.5)*.3,i+o.v*9,{d:2,fl:.42})}
-      for(let i=0;i<L+1;i++)K.box('marble',i%2?MRB:MRB2,.26,.2,.09,-L/2+.4+i*(L-.8)/L,.02,(i%2?1:-1)*.3,{ry:(hash(i,o.v,903)-.5)*.7,rz:(hash(i,o.v,904)-.5)*.7,b:.012});return}
-    K.box('stone',ok?'#cfc8b8':'#a8977c',L-.02,.05,.94,0,0,0,{b:.01}).box('dark','#4a4438',L-.02,.012,.46,0,.048,0,{b:0});
-    if(wet)K.box('gem',wet,L-.03,.03,.46,0,.07,0,{b:0});
-    const n=Math.round(L*3);for(const s of [-1,1])for(let i=0;i<n;i++){const x=-L/2+(i+.5)*L/n,q=hash(i,o.v*2+s,905);
-      if(ok)K.box('marble',i%2?'#fbf9f3':'#f3f0e8',L/n-.012,.3,.17,x,.04,s*.33,{b:.014});
-      else if(q>.3)K.box('marble',q>.7?MRB2:'#c9bfa6',L/n-.03,.12+q*.17,.15,x,.04,s*(.33+(q-.6)*.05),{b:.02,rz:(q-.6)*.24,ry:(q-.5)*.2})}
-    if(ok)for(const s of [-1,1])K.box('marble','#ffffff',L-.01,.05,.23,0,.33,s*.33,{b:.012}).box('gold',GOLD,L-.02,.012,.03,0,.382,s*.33,{b:0});
-    else for(let i=0;i<5;i++)K.rock('rock','#dcc08c',.09+hash(i,o.v,906)*.09,-L/2+hash(i,o.v,907)*L,.02,(i%2?1:-1)*(.46+hash(i,o.v,908)*.08),i+30,{d:1,fl:.6});
-  },{ry:o.v?0:Math.PI/2})};
-KEYOF.kchan=o=>(S.dig>o.v)+'_'+(S.fixed>o.v)+(S.q.k1<4?'y':S.q.k1>=5&&S.fixed>=3?'b':'');
+/* 오래된 수로: 파묻혀 있다가(모래) → 파내면 금 간 돌벽 → 대리석으로 고친다. 안쪽 물 색으로 지금 상태를 보여 준다
+   세 조각은 오아시스와 창고를 잇는 한 물길을 나눠 그린 것이다. 남쪽으로 내려가다 곡선으로 돌아 동쪽으로 간다 */
+const CN={x:65.5,z:56.5,R:1.35,z0:53.78};
+CN.a=CN.z-CN.R-CN.z0;CN.b=CN.a+CN.R*Math.PI/2;                       // 곡선이 시작하고 끝나는 거리
+CN.cut=[0,CN.a+CN.R*Math.asin(1-.5/CN.R),CN.b+2.5-CN.R,CN.b+5.5-CN.R];  // 조각이 나뉘는 거리: z 56, x 68, x 71
+// 물길을 따라 s만큼 간 곳에서 옆으로 d만큼 벗어난 자리와 방향. d가 양수면 곡선의 안쪽이다
+function chanAt(s,d){
+  if(s<CN.a)return [CN.x+d,CN.z0+s,0];
+  if(s>CN.b)return [CN.x+CN.R+s-CN.b,CN.z-d,Math.PI/2];
+  const a=(s-CN.a)/CN.R,r=CN.R-d;return [CN.x+CN.R-r*Math.cos(a),CN.z-CN.R+r*Math.sin(a),a]}
+const chanWet=()=>S.q.k1<4?'y':S.q.k1>=5&&S.fixed>=3?'b':'',ACIDW='#d3c037';
+MODEL.kchan=(K,o)=>{const v=o.v,ok=S.fixed>v,wet=chanWet(),ox=o.x+o.w/2,oz=o.y+o.h/2,s0=CN.cut[v],s1=CN.cut[v+1],L=s1-s0,nu=QL.det?26:14,E=[-1,1];
+  const at=(s,d,y)=>{const q=chanAt(s,d);return [q[0]-ox,y,q[1]-oz]},Y=(y,s)=>typeof y==='function'?y(s):y;
+  // 물길을 따라가는 면: 눕힌 띠, 세운 벽, 끝을 막는 조각
+  const flat=(k,c,d0,d1,y)=>K.surf(k,c,(u,w)=>{const s=lerp(s0,s1,u);return at(s,lerp(d0,d1,w),Y(y,s))},nu,1,0,0,0,{uv:[L,d1-d0]});
+  const wall=(k,c,d,y0,y1,inv)=>K.surf(k,c,(u,w)=>{const s=lerp(s0,s1,u);return at(s,d,lerp(Y(y0,s),y1,w))},nu,1,0,0,0,{uv:[L,.2],inv});
+  const end=(k,c,s,d0,d1,y0,y1,far)=>K.surf(k,c,(u,w)=>at(s,far?lerp(d0,d1,u):lerp(d1,d0,u),lerp(y0,y1,w)),1,1,0,0,0,{uv:[d1-d0,y1-y0]});
+  const stone=(k,c,s,d,w,h,t,y,o={})=>{const q=chanAt(s,d);K.box(k,c,w,h,t,q[0]-ox,y,q[1]-oz,{...o,ry:q[2]-Math.PI/2+(o.ry||0)})};
+  const rk=(c,r,x,z,i,o)=>K.rock('rock',c,r,x-ox,.02,z-oz,i,{d:1,fl:.6,...o});
+  // 곡선 바깥 모퉁이: 걷어 낸 모래와 돌, 고친 뒤에는 화분
+  if(v===1){if(ok)potPlant(K,65.27-ox,0,56.74-oz,1.25,'#5f9a4a',['#f2c14a','#fff1c2'],'#e6e0d4');else{rk('#dcc08c',.27,65.27,56.72,41,{d:2});rk('#cdb487',.14,65.62,56.86,42);rk('#e2c890',.12,65.1,56.3,43)}}
+  if(S.dig<=v){const n=Math.round(L*2.3),e=v?0:.36;for(let i=0;i<n;i++){const q=chanAt(lerp(s0+.2+e,s1-.16,i/(n-1)),(hash(i,v,902)-.5)*.3);K.rock('rock',i%2?'#e2c48e':'#d8b87e',.34+hash(i,v,901)*.12,q[0]-ox,-.1,q[1]-oz,i+v*9,{d:2,fl:.42})}
+    for(let i=0;i<L+1;i++)stone('marble',i%2?MRB:MRB2,lerp(s0+.3+e,s1-.3,i/(L+1)),(i%2?1:-1)*.32,.26,.2,.09,.02,{ry:(hash(i,v,903)-.5)*.7,rz:(hash(i,v,904)-.5)*.7,b:.012});return}
+  // 바닥: 벽이 서는 양쪽 턱과 가운데 물골. 오아시스 앞에서는 물골이 비탈져 물속으로 들어간다
+  const bc=ok?'#cfc8b8':'#a8977c',dn=v?-.05:-.5,fl=s=>v?.05:lerp(-.42,.05,smooth(-.05,.5,s));
+  for(const e of E){flat('stone',bc,Math.min(e*.235,e*.47),Math.max(e*.235,e*.47),.052);wall('stone',bc,e*.47,dn,.052,e>0);if(!v){wall('stone',bc,e*.235,s=>Math.min(.05,fl(s)),.052,e<0);end('stone',bc,s0,Math.min(e*.235,e*.47),Math.max(e*.235,e*.47),dn,.052)}}
+  flat('stone',ok?'#a9a294':'#5a5142',-.237,.237,fl);
+  if(wet)flat('gem',wet==='y'?ACIDW:'#3f9db8',-.255,.255,s=>v?.1:lerp(WL-.06,.1,smooth(-.02,.5,s)));
+  if(!v&&wet==='y')for(const [r,y,p] of [[1.15,.028,1],[.86,.034,2.6],[.5,.04,4.1]])K.surf('glass',ACIDW,(u,w)=>{const a=u*Math.PI*2,k=w*r*(.62+.1*Math.sin(a*3+p)+.07*Math.sin(a*5-p*2)+.04*Math.sin(a*8+p));return [65.5-ox+Math.cos(a)*k+Math.sin(p)*.08,WL+y,53.62-oz-r*.18+Math.sin(a)*k*.82]},40,1,0,0,0,{uv:[1,1]});
+  // 벽: 곡선에서는 바깥쪽 돌이 길고 안쪽 돌이 짧다
+  const n=Math.round(L*3.1);for(const e of E)for(let i=0;i<n;i++){const s=s0+(i+.5)*L/n,q=hash(i,v*2+e,905),w=L/n*(s>CN.a&&s<CN.b?1-e*.33/CN.R:1);
+    if(ok)stone('marble',i%2?'#fbf9f3':'#f3f0e8',s,e*.33,w-.01,.3,.17,.04,{b:.014});
+    else if(q>.3)stone('marble',q>.7?MRB2:'#c9bfa6',s,e*(.33+(q-.6)*.05),w-.03,.12+q*.17,.15,.04,{b:.02,rz:(q-.6)*.24,ry:(q-.5)*.2})}
+  if(!v)for(const e of E)ok?stone('marble','#ffffff',.13,e*.35,.27,.62,.27,-.12,{b:.02}):stone('marble',e>0?MRB2:'#c9bfa6',.13,e*.36,.24,e>0?.52:.36,.24,-.12,{b:.03,rz:e*.07,ry:.12});
+  if(ok){for(const e of E){const a=e*.33-.115,b=e*.33+.115;flat('marble','#ffffff',a,b,.38);wall('marble','#ffffff',a,.33,.38,0);wall('marble','#ffffff',b,.33,.38,1);end('marble','#ffffff',s0,a,b,.33,.38);end('marble','#ffffff',s1,a,b,.33,.38,1);flat('paint','#d9ab48',e*.33-.016,e*.33+.016,.384);
+      if(!v)stone('marble','#ffffff',.13,e*.35,.34,.05,.34,.5,{b:.012})}
+    // 물길이 시작되는 끝: 대리석 벽에 단 금빛 물꼭지
+    if(v===2){const s=s1-.1;stone('marble','#f7f4ec',s,0,.2,.6,.96,0,{b:.02});stone('marble','#ffffff',s,0,.28,.06,1.04,.6,{b:.014});const p=at(s-.1,0,.42);K.rod('gold',GOLD,p,[p[0]-.17,p[1]-.02,p[2]],.05,.05,{n:12}).torus('gold',GOLD,.055,.014,p[0]-.17,p[1]-.02,p[2],{ry:Math.PI/2,n:14});
+      if(wet)K.tube('gem','#a6e4f0',[[p[0]-.15,p[1]-.02,p[2]],[p[0]-.25,p[1]-.05,p[2]],[p[0]-.31,p[1]-.17,p[2]],[p[0]-.33,.08,p[2]]],.036,{n:8,seg:12})}}
+  else for(let i=0;i<5;i++){const q=chanAt(s0+.3+hash(i,v,907)*(L-.3),(i%2?1:-1)*(.48+hash(i,v,908)*.08));rk('#dcc08c',.09+hash(i,v,906)*.09,q[0],q[1],i+30)}
+};
+KEYOF.kchan=o=>(S.dig>o.v)+'_'+(S.fixed>o.v)+chanWet();
 // 무너진 창고: 깨진 통에서 산성 폐수가 새어 나온다
 MODEL.kware=K=>{const ok=S.q.k1>=4,w='#a07c50';
   K.box('stone','#b7a68a',2.9,.12,1.9,0,0,0,{b:.02});
@@ -42,7 +70,7 @@ MODEL.kware=K=>{const ok=S.q.k1>=4,w='#a07c50';
   barrel(K,-.62,.12,-.35,.24,.6,'#7a6a4a');barrel(K,-.16,.12,-.52,.22,.56,'#6f6044');K.at(-.72,.32,.28,K=>barrel(K,0,-.28,0,.22,.56,'#7a6a4a'),{rz:Math.PI/2,ry:.2});
   for(const [x,z] of [[-.62,-.1],[-.16,-.29]])K.cyl('paint','#f0cf2a',.085,.085,.012,x,.42,z,{rx:Math.PI/2,n:3});
   if(ok){K.box('plank','#c49a62',.5,.36,.06,-1.36,.12,.5,{ry:Math.PI/2,b:.01});for(const e of [-1,1])K.box('metal',IRON,.03,.4,.08,-1.4,.1,.5+e*.16,{b:.004});valve(K,'#b8342a',-1.1,.62,.62,.14);pipe(K,'#7d6a58',[[-1.36,.3,.62],[-1.1,.3,.62],[-1.1,.56,.6]],.06)}
-  else{K.cyl('gem','#e6d13a',.62,.62,.02,-1.0,.122,.42,{n:22,s:[1,1,.62]}).cyl('gem','#e6d13a',.3,.3,.02,-1.36,.1,.52,{n:16,s:[1.3,1,.7]});for(let i=0;i<4;i++)K.ball('gem','#f2e66a',.035,-1.1+i*.12,.15,.35+(i%2)*.14,{n:7})}
+  else{K.cyl('gem',ACIDW,.62,.62,.02,-1.0,.122,.42,{n:22,s:[1,1,.62]}).cyl('gem',ACIDW,.3,.3,.02,-1.36,.1,.52,{n:16,s:[1.3,1,.7]});for(let i=0;i<4;i++)K.ball('gem','#f2e66a',.035,-1.1+i*.12,.15,.35+(i%2)*.14,{n:7})}
   for(let i=0;i<9;i++)K.rock('rock',i%2?'#dcc08c':'#b9a684',.08+hash(i,9,911)*.13,-1.3+hash(i,10,911)*2.6,.1,.4+hash(i,11,911)*.45,i+50,{d:1,fl:.6})};
 KEYOF.kware=()=>S.q.k1>=4;
 // 대리석 채석장: 계단처럼 잘라 낸 흰 돌, 기중기, 시험대

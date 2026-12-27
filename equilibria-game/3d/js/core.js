@@ -102,7 +102,8 @@ const NOTES={
   r_ion:['중화 반응이 끝나도 Na⁺나 Cl⁻ 같은 이온은 물속에 그대로 남는대.',1,1,'소문'],
   r_btb:['BTB 용액은 산성에서 파란색이 된대.',0,1,'소문','틀렸어. BTB 용액은 산성에서 노란색, 염기성에서 파란색이야.']
 };
-const noteText=id=>id.startsWith('d_')?`${SUBS[id.slice(2)].n}은(는) ${PH[SUBS[id.slice(2)].ph]}이다.`:NOTES[id][0];
+const eun=w=>([...w].reverse().find(x=>x>='가'&&x<='힣').charCodeAt(0)-0xAC00)%28?'은':'는';          // 받침이 있으면 은, 없으면 는
+const noteText=id=>id.startsWith('d_')?`${SUBS[id.slice(2)].n}${eun(SUBS[id.slice(2)].n)} ${PH[SUBS[id.slice(2)].ph]}이다.`:NOTES[id][0];
 const noteInfo=id=>id.startsWith('d_')?{truth:1,val:1,src:'도감'}:{truth:NOTES[id][1],val:NOTES[id][2],src:NOTES[id][3],why:NOTES[id][4]};
 
 /* ---------- 상태 ---------- */
@@ -111,7 +112,7 @@ const S0=()=>({role:null,day:1,min:8*60,nextDrift:12*60,I:4,inv:{btb:0,phe:0,mo:
   q:{a1:0,a2:0,n:0,k:0,c:0,t:0,m:0,tower:0,s1:0,s2:0,s3:0,co:0,   // 0 시작 전 → 숫자가 커질수록 진행, 마지막 값이면 해결
     k1:0,k2:0,c1:0,c2:0,t2:0,h:0,j:0,s4:0},
   kState:'acid',kN:5,kc:0,dig:0,fixed:0,marble:false,thermo:false,temps:[],ci:{h:8,oh:5},cn:{w:0,e:0},doors:['acid','neutral','base'],fl:[0,0,0],sol:{acid:0,neutral:0,base:0},
-  wit:{c:0,t:0},proof:0,mail:[],postOn:false,bot:{h:0,oh:0},holes:[],ev:null,evN:0,evW:0,evT:0,evSeen:[],auto:[],track:'',back:'',last:'',seen:[],fresh:[],sig:{},tip:0,
+  wit:{c:0,t:0},proof:0,mail:[],postOn:false,bot:{h:0,oh:0},holes:[],ev:null,evN:0,evW:0,evT:0,evSeen:[],auto:[],track:'',back:'',last:'',seen:[],fresh:[],sig:{},tip:0,got:[],
   aState:'base',rosa:false,ceru:false,rv:{mo:0,btb:0,phe:0},banUntil:0,keeperDay:0,bottles:null,
   shards:[],zone:'',miles:0,met:{},bossOn:false,litDay:0,coGlyph:null,quiz:0});
 const S=Object.assign(S0(),{modal:false,talk:null});

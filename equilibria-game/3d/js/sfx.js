@@ -127,7 +127,7 @@ const CUT={
 const FXS={
   // 단추, 창, 대화
   pick:()=>tun('pick',0,1.1),nav:()=>tun('pick',0,.7,{f:1580}),next:()=>tun('pick',0,.5,{f:930}),close:()=>tun('pick',0,1,{f:790}),
-  hey(){tun('pick',0,1,{f:1180});tun('pick',.075,.9,{f:1700})},page:()=>raw('page',0,.4),book:()=>raw('book',0,.42),
+  hey(){tun('pick',0,1,{f:1180});tun('pick',.075,.9,{f:1700})},page:()=>raw('page',0,.4),book:()=>raw('book',0,.42),bag(){raw('cloth',0,.34);raw('latch',.13,.26)},
   letter(){raw('paper0',0,.24);run('harp',up(7,12,16,19),.45,.11,.32);son('bell',up(24)[0],.9,.08,{wet:.3})},lab(){tun('clink0',0,.3);raw('latch',.1,.38)},
   blip(w){let h=0;for(const c of w||'')h=(h*31+c.charCodeAt(0))%997;hit('say',{r:.62+(h%60)/60*.95+Math.random()*.08,v:.34})},
   // 얻기, 배우기

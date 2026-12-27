@@ -105,22 +105,35 @@ function overlay(tm){
 const WNAME={alake:'아시디아 호수',ariver:'아시디아 청록 강',amurk:'탁한 물줄기',nW:'뉴트랄리스 강',nE:'말라붙은 강바닥',kcanal:'락스 운하',cbtb:'BTB 시냇물',cphe:'페놀프탈레인 강',cmo:'메틸 오렌지 폭포',tcanal:'테르미온 운하',koasis:'대리석 오아시스',cwest:'서쪽 지류',ceast:'동쪽 지류'};
 
 /* ---- 화면 밖 렌더링: 초상화와 대륙 지도 ---- */
-const SNAP=fsm({t:{value:null},e:{value:1},op:{value:0}},'uniform sampler2D t;uniform float e,op;void main(){vec4 c=texture2D(t,vU);float a=op>.5?1.:c.a;vec3 x=c.rgb*e;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);gl_FragColor=vec4(pow(x,vec3(1./2.2)),a);}');
+const SNAP=fsm({t:{value:null},e:{value:1},op:{value:0}},'uniform sampler2D t;uniform float e,op;void main(){vec4 c=texture2D(t,vU);float a=op>.5?1.:c.a;vec3 x=c.rgb*e/(op>.5?1.:max(c.a,.004));x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);gl_FragColor=vec4(pow(x,vec3(1./2.2)),a);}');
 SNAP.blending=THREE.NoBlending;
 function snap(camera,w,h,e,op){
   const a=mkRT(w,h,{depthBuffer:true,samples:op?QL.msaa:4}),b=new THREE.WebGLRenderTarget(w,h),d=new Uint8Array(w*h*4),hid=[grass,flowers,pts,sky,flies].filter(Boolean),v=hid.map(o=>o.visible),au=R3.shadowMap.autoUpdate,se=U.see.value;
   hid.forEach(o=>o.visible=false);R3.shadowMap.autoUpdate=false;U.see.value=0;const ca=R3.getClearAlpha();R3.setClearColor(0,0);R3.setRenderTarget(a);R3.render(scene,camera);SNAP.uniforms.t.value=a.texture;SNAP.uniforms.e.value=e;SNAP.uniforms.op.value=op?1:0;pass(SNAP,b);R3.readRenderTargetPixels(b,0,0,w,h,d);
   R3.setRenderTarget(null);R3.setClearColor(0,ca);R3.shadowMap.autoUpdate=au;U.see.value=se;hid.forEach((o,i)=>o.visible=v[i]);a.dispose();b.dispose();
   const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d'),im=g.createImageData(w,h);for(let y=0;y<h;y++)im.data.set(d.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);g.putImageData(im,0,0);return c}
+// 사진관: 무대에서 멀리 떨어진 곳에 세워 놓고 늘 같은 조명으로 찍는다
+const STX=600,STY=-60;
+function studio(g,shoot){
+  scene.add(g);g.updateMatrixWorld(true);
+  const L=[sun.position.clone(),sun.target.position.clone(),sun.color.clone(),sun.intensity,hemi.intensity,hemi.color.clone(),scene.environment,U.night.value,U.cs.value],ps=pls.map(l=>l.intensity);pls.forEach(l=>l.intensity=0);
+  sun.target.position.set(STX,STY+1,0);sun.position.set(STX+2.4,STY+3.6,3.4);sun.target.updateMatrixWorld();sun.color.set('#fff0dc');sun.intensity=3;hemi.intensity=1.1;hemi.color.set('#cfe0f0');if(envs)scene.environment=envs.day;U.night.value=.35;U.cs.value=0;
+  const im=shoot();scene.remove(g);dispose(g);
+  sun.position.copy(L[0]);sun.target.position.copy(L[1]);sun.target.updateMatrixWorld();sun.color.copy(L[2]);sun.intensity=L[3];hemi.intensity=L[4];hemi.color.copy(L[5]);scene.environment=L[6];U.night.value=L[7];U.cs.value=L[8];pls.forEach((l,i)=>l.intensity=ps[i]);return im}
 const pcache={};
 function portrait(look,full){
   const key=look+(full?'F':'');if(pcache[key])return pcache[key];
-  const b=buildChar(look,1),px=600,ry=full?.34:.3;b.g.position.set(px,-60,0);b.g.rotation.y=ry;poseChar(b,0,0,.6,0,{snap:1,look:[-ry*.8,0]});scene.add(b.g);
-  const L=[sun.position.clone(),sun.target.position.clone(),sun.color.clone(),sun.intensity,hemi.intensity,hemi.color.clone(),scene.environment],n=LIT.night,ps=pls.map(l=>l.intensity);pls.forEach(l=>l.intensity=0);
-  sun.target.position.set(px,-59,0);sun.position.set(px+2.4,-56.4,3.4);sun.target.updateMatrixWorld();sun.color.set('#fff0dc');sun.intensity=3;hemi.intensity=1.1;hemi.color.set('#cfe0f0');if(envs)scene.environment=envs.day;U.night.value=.35;U.cs.value=0;
-  const s=b.g.scale.x,c=full?new THREE.PerspectiveCamera(20,2/3,.1,20):new THREE.PerspectiveCamera(20,1,.1,20);const hh=full?b.h+.12:clamp(b.h-.84,.58,.72),yc=full?b.h/2+.01:Math.min(b.h+.03,1.6)-hh/2,cd=hh/.353;c.position.set(px,-60+(yc+(full?.3:.02))*s,cd*s);c.lookAt(px,-60+yc*s,0);c.updateMatrixWorld();
-  const im=full?snap(c,320,480,.95):snap(c,192,192,.95);scene.remove(b.g);dispose(b.g);
-  sun.position.copy(L[0]);sun.target.position.copy(L[1]);sun.target.updateMatrixWorld();sun.color.copy(L[2]);sun.intensity=L[3];hemi.intensity=L[4];hemi.color.copy(L[5]);scene.environment=L[6];U.night.value=n;pls.forEach((l,i)=>l.intensity=ps[i]);return pcache[key]=im}
+  const b=buildChar(look,1),ry=full?.34:.3;b.g.position.set(STX,STY,0);b.g.rotation.y=ry;poseChar(b,0,0,.6,0,{snap:1,look:[-ry*.8,0]});
+  const s=b.g.scale.x,c=full?new THREE.PerspectiveCamera(20,2/3,.1,20):new THREE.PerspectiveCamera(20,1,.1,20),hh=full?b.h+.12:clamp(b.h-.84,.58,.72),yc=full?b.h/2+.01:Math.min(b.h+.03,1.6)-hh/2,cd=hh/.353;c.position.set(STX,STY+(yc+(full?.3:.02))*s,cd*s);c.lookAt(STX,STY+yc*s,0);c.updateMatrixWorld();
+  return pcache[key]=studio(b.g,()=>full?snap(c,320,480,.95):snap(c,192,192,.95))}
+// 가방 속 물건 사진: 모형을 살짝 돌려 위에서 내려다보고, 화면에 꽉 차도록 거리를 맞춘다
+function itemShot(make,n=300){
+  const q=QL,K=newK();K.solid=true;QL={...QL,det:2};make(K);QL=q;const g=K.build({cast:false});g.userData.fine.forEach(m=>m.visible=true);g.rotation.y=-.38;g.updateMatrixWorld(true);
+  const B=new THREE.Box3(),D=V3(0,.36,1).normalize(),Up=V3(0,1,0).addScaledVector(D,-D.y).normalize(),R=V3().crossVectors(Up,D),e=[1e9,-1e9,1e9,-1e9,-1e9],p=V3();
+  g.traverse(m=>{if(!m.isMesh)return;const P=m.geometry.attributes.position;for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(m.matrixWorld);const x=p.dot(R),y=p.dot(Up);e[0]=Math.min(e[0],x);e[1]=Math.max(e[1],x);e[2]=Math.min(e[2],y);e[3]=Math.max(e[3],y);e[4]=Math.max(e[4],p.dot(D))}});
+  const half=Math.max(e[1]-e[0],e[3]-e[2])/2,C=V3().addScaledVector(R,(e[0]+e[1])/2).addScaledVector(Up,(e[2]+e[3])/2),k=1/half;g.scale.setScalar(k);C.multiplyScalar(k);g.position.set(STX,STY,0);C.add(g.position);
+  const c=new THREE.PerspectiveCamera(20,1,.1,30);c.position.copy(C).addScaledVector(D,1.06/Math.tan(Math.PI/18)+e[4]*k);c.lookAt(C);c.updateMatrixWorld();
+  return studio(g,()=>snap(c,n,n,1))}
 let mapImg=null,mapKey='';
 const worldKey=()=>chunks.map(c=>c.key).join('|')+[S.q.a1>=3,S.q.n>=3,S.q.k>=3,S.rv.btb,S.rv.phe,S.rv.mo,S.q.k1>=5,S.q.tower>=2].join();
 function worldMap(){const k=worldKey();if(mapImg&&mapKey===k)return mapImg;mapKey=k;const c=new THREE.OrthographicCamera(-MW/2,MW/2,MH/2,-MH/2,1,120);c.position.set(MW/2,60,MH/2);c.up.set(0,0,-1);c.lookAt(MW/2,0,MH/2);c.updateMatrixWorld();

@@ -118,6 +118,9 @@ function emitWorld(dt,tm){
     else if(o.k==='apipe'&&S.q.a1<3)every(id,34,dt,()=>emit({x:cx-.52,y:.42+R(-.08,.08),z:cz+R(-.09,.09),vx:R(-1.3,-.8),vy:R(0,.3),l:.65,s0:.12,s1:.2,c:'#c3c6bb',a:.75,g:3.2}));
     else if(o.k==='kpipe'&&S.q.k<3)every(id,34,dt,()=>emit({x:cx+.6,y:.4+R(-.08,.08),z:cz+R(-.09,.09),vx:R(.7,1.2),vy:R(0,.3),l:.65,s0:.12,s1:.2,c:'#d8cc3e',a:.8,g:3.2}));
     else if(o.k==='kware'&&S.q.k1<4&&S.dig>=3)every(id,22,dt,()=>emit({x:cx-1.4,y:.3+R(-.06,.06),z:cz+.5+R(-.09,.09),vx:R(-1,-.5),vy:R(0,.3),l:.6,s0:.1,s1:.18,c:'#e6d646',a:.8,g:3.2}));
+    else if(o.k==='kchan'&&S.dig>o.v&&chanWet()){const c=chanWet()==='y'?'#f6eda2':'#ffffff';
+      every(id,9,dt,()=>{const [x,z,a]=chanAt(R(CN.cut[o.v],CN.cut[o.v+1]),R(-.17,.17));if(z>54.35)emit({x,z,y:.125,vx:-Math.sin(a)*.6,vz:-Math.cos(a)*.6,l:R(.5,.9),s0:.03,s1:.055,c,a:.6})});
+      if(!o.v)every(id+'m',13,dt,()=>emit({x:cx+R(-.24,.24),z:R(53.7,54),y:WL+.03,vx:R(-.12,.12),vz:R(-.4,-.1),vy:R(.05,.3),l:R(.6,1.1),s0:.05,s1:.15,c,a:.5,g:.5}))}
     else if(o.k==='cgate'&&S.q.c1>=3)every(id,24,dt,()=>emit({x:cx+R(-.6,.6),y:R(.05,.3),z:cz+R(.4,.8),vx:R(-.2,.2),vy:R(.3,.9),vz:R(.4,1.1),l:.7,s0:.08,s1:.18,c:'#d8f6de',a:.6,g:2.6}));
     else if(o.k==='nsluice'&&S.q.n>=3)every(id,26,dt,()=>emit({x:cx+R(.7,1.2),y:R(.1,.4),z:cz+R(-.5,.5),vx:R(.4,1.2),vy:R(.3,1),l:.8,s0:.08,s1:.2,c:'#eaf8ff',a:.6,g:2.6}));
     else if(o.sid==='fountain')every(id,60,dt,()=>{const a=R(0,6.28);emit({x:cx+Math.cos(a)*.04,y:1.15,z:cz+Math.sin(a)*.04,vx:Math.cos(a)*.55,vz:Math.sin(a)*.55,vy:R(1.5,1.9),l:.85,s0:.05,s1:.07,c:'#e4f6ff',em:1.3,a:.9,g:5.2})});
