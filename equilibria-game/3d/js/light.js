@@ -46,8 +46,8 @@ const _ld=V3(),_lm=new THREE.Matrix4(),_lt=V3();
 function updateLight(){
   const h=curMin()/60,L=skyAt(h),n=nightF();LIT.hour=h;LIT.night=n;LIT.exp=L.exp;U.night.value=n;U.cs.value=FX.shadow&&S.role?lerp(.5,.0,n):0;SKYU.star.value=n;SKYU.sg.value=h>5.2&&h<19.9?1:.5;
   const key=n>.6?'night':(h<7||h>16.9)?'dusk':'day';if(envs&&key!==envKey){envKey=key;scene.environment=envs[key]}
-  sun.intensity=L.sun;hemi.intensity=L.hem*(FX.pbr?.62:1.4);hemi.color.copy(SKYU.top.value).lerp(SKYU.hor.value,.55);hemi.groundColor.set('#8d7c5e').multiplyScalar(.55+.45*(1-n));
-  U.sun.value.copy(SKYU.sd.value);U.sunC.value.copy(sun.color).multiplyScalar(L.sun*.33);U.skyC.value.copy(SKYU.top.value);U.horC.value.copy(SKYU.hor.value);
+  sun.intensity=L.sun*(1-.5*RN.k);hemi.intensity=L.hem*(FX.pbr?.62:1.4);hemi.color.copy(SKYU.top.value).lerp(SKYU.hor.value,.55);hemi.groundColor.set('#8d7c5e').multiplyScalar(.55+.45*(1-n));
+  U.sun.value.copy(SKYU.sd.value);U.sunC.value.copy(sun.color).multiplyScalar(L.sun*.33*(1-.5*RN.k));U.skyC.value.copy(SKYU.top.value);U.horC.value.copy(SKYU.hor.value);
   // 그림자 카메라는 주인공을 따라가되 텍셀 단위로만 움직여 떨림을 막는다
   const f=U.pl.value,D=SKYU.sd.value;_lm.lookAt(D,V3(),V3(0,1,0));const R=new THREE.Matrix4().copy(_lm).invert(),tx=2*QL.sr/QL.shadow;_lt.set(f.x,0,f.z-3).applyMatrix4(R);_lt.x=Math.round(_lt.x/tx)*tx;_lt.y=Math.round(_lt.y/tx)*tx;_lt.applyMatrix4(_lm);
   sun.target.position.copy(_lt);sun.position.copy(_lt).addScaledVector(D,42);sun.target.updateMatrixWorld();
@@ -62,11 +62,12 @@ function rebuildLamps(){
   const L=[],A=(o,dx,y,dz,c,i,day=0,r=7)=>L.push({x:o.x+o.w/2+dx,y,z:o.y+o.h/2+dz,c:LC[c],i,day,r});
   for(const o of objs){if(o.hide&&o.hide())continue;const T2=S.q.t>=2,k=o.k;
     if((k==='nlamp'||k==='tlamp')&&lampOn(o))A(o,0,1.75,.05,'warm',11);
-    else if((k==='nhouse'&&(!o.east||T2))||k==='ninn')A(o,0,1.1,1.5,'warm',7);
+    else if((k==='nhouse'&&(!o.east||T2))||k==='ninn'||k==='ncourt')A(o,0,1.1,1.5,'warm',7);
     else if(k==='tterrace'&&T2)A(o,0,1,1.5,'warm',7);else if(k==='tfactory'&&T2)A(o,0,1.4,2.1,'warm',10);else if(k==='tclock'&&T2)A(o,0,3,1.8,'warm',8);
     else if(k==='treactor')T2?A(o,0,1.6,1.6,'fire',16,.6,9):0;else if(k==='apalace')A(o,0,1.5,2.7,'warm',14,0,9);else if(k==='aquartz')A(o,0,1,1.3,'teal',6);
     else if(k==='khub')A(o,0,2.4,2,'cyan',14,0,9);else if(k==='ktower'||k==='kdome')A(o,0,1.4,1.5,'cyan',7);else if(k==='kpharm')A(o,0,2,1.4,'green',7);
-    else if(k==='cmaster')A(o,0,1.4,2.2,'warm',11);else if(k==='cmush')A(o,0,1,1.4,'warm',7);else if(k==='cglow')A(o,0,.5,0,'cyan',4,0,4.5);else if(k==='amine')A(o,.3,1.2,1,'warm',8,.3);else if(k==='kcrystal')A(o,0,.6,0,'cyan',2.5,0,3.5)}
+    else if(k==='cmaster')A(o,0,1.4,2.2,'warm',11);else if(k==='cmush')A(o,0,1,1.4,'warm',7);else if(k==='cglow')A(o,0,.5,0,'cyan',4,0,4.5);else if(k==='amine')A(o,.3,1.2,1,'warm',8,.3);else if(k==='kcrystal')A(o,0,.6,0,'cyan',2.5,0,3.5);
+    else if(k==='cdoor')A(o,0,1.2,.8,S.fl[o.v]?'pink':'green',S.fl[o.v]?9:4,0,6);else if(k==='phm')A(o,0,1,.3,'cyan',3,0,3);else if(k==='kquarry')A(o,.6,1,1.5,'warm',6,0,6)}
   lampList=L}
 function updateLamps(tm){
   const n=LIT.night,p=U.pl.value,c=[...lampList],me=NPCI.merchant;if(npcShown(me))c.push({x:me.px/T+.75,y:.7,z:me.py/T+.6,c:LC.warm,i:9,day:0,r:6});
@@ -116,13 +117,30 @@ function emitWorld(dt,tm){
     else if(o.k==='cmush'&&o.v===2)every(id,3,dt,()=>smokeP(cx+.55,2.75,cz-.2,'#efe8e0',.2,.55));
     else if(o.k==='apipe'&&S.q.a1<3)every(id,34,dt,()=>emit({x:cx-.52,y:.42+R(-.08,.08),z:cz+R(-.09,.09),vx:R(-1.3,-.8),vy:R(0,.3),l:.65,s0:.12,s1:.2,c:'#c3c6bb',a:.75,g:3.2}));
     else if(o.k==='kpipe'&&S.q.k<3)every(id,34,dt,()=>emit({x:cx+.6,y:.4+R(-.08,.08),z:cz+R(-.09,.09),vx:R(.7,1.2),vy:R(0,.3),l:.65,s0:.12,s1:.2,c:'#d8cc3e',a:.8,g:3.2}));
+    else if(o.k==='kware'&&S.q.k1<4&&S.dig>=3)every(id,22,dt,()=>emit({x:cx-1.4,y:.3+R(-.06,.06),z:cz+.5+R(-.09,.09),vx:R(-1,-.5),vy:R(0,.3),l:.6,s0:.1,s1:.18,c:'#e6d646',a:.8,g:3.2}));
+    else if(o.k==='cgate'&&S.q.c1>=3)every(id,24,dt,()=>emit({x:cx+R(-.6,.6),y:R(.05,.3),z:cz+R(.4,.8),vx:R(-.2,.2),vy:R(.3,.9),vz:R(.4,1.1),l:.7,s0:.08,s1:.18,c:'#d8f6de',a:.6,g:2.6}));
     else if(o.k==='nsluice'&&S.q.n>=3)every(id,26,dt,()=>emit({x:cx+R(.7,1.2),y:R(.1,.4),z:cz+R(-.5,.5),vx:R(.4,1.2),vy:R(.3,1),l:.8,s0:.08,s1:.2,c:'#eaf8ff',a:.6,g:2.6}));
     else if(o.sid==='fountain')every(id,60,dt,()=>{const a=R(0,6.28);emit({x:cx+Math.cos(a)*.04,y:1.15,z:cz+Math.sin(a)*.04,vx:Math.cos(a)*.55,vz:Math.sin(a)*.55,vy:R(1.5,1.9),l:.85,s0:.05,s1:.07,c:'#e4f6ff',em:1.3,a:.9,g:5.2})});
     else if(o.sid==='spring')every(id,16,dt,()=>emit({x:cx+R(-.25,.25),y:.12,z:cz+R(-.25,.25),vy:R(.3,.8),l:R(.4,1),s0:.05,s1:.03,c:'#ffffff',a:.9,k:.2}))}
   if(near(38,3.5,20))every('fall',QL.part*70,dt,()=>{const s=Math.random()<.35;emit({x:38+R(-1.05,1.05),y:s?.1:R(-.05,.25),z:3.25+R(-.1,.45),vx:R(-.35,.35),vy:s?R(.2,.5):R(.8,1.7),vz:R(.1,.7),l:s?R(1.4,2.4):R(.5,.9),s0:s?.5:.08,s1:s?1.5:.05,c:S.rv.mo?'#fff2b8':'#ffd2bc',a:s?.16:.85,g:s?0:4.2})});
   if(S.q.k<3&&near(64,41,20))every('gas',11,dt,()=>emit({x:R(GAS[0],GAS[2]+1),z:R(GAS[1],GAS[3]+1),y:R(.15,.8),vx:R(-.15,.15),vy:.04,l:R(5,8),s0:1.6,s1:3.2,c:'#c3cc4c',a:.2,k:.3,fi:2}));
+  if(RN.k>.4)every('spl',130,dt,()=>{const [x,z]=rnd2(9);if(!'wb'.includes(tAt(x,z)))emit({x,z,y:.05,vx:R(-.4,.4),vz:R(-.4,.4),vy:R(.7,1.3),l:.28,s0:.05,s1:.03,c:'#f6f2cc',a:.9,g:6,fi:30})});
   if(near(38.5,28.5,16))every('tow',9,dt,()=>{const a=R(0,6.28);emit({x:38.5+Math.cos(a)*.9,z:28.5+Math.sin(a)*.9,y:R(4.6,5.4),vx:-Math.sin(a)*.6,vz:Math.cos(a)*.6,vy:R(.3,.8),l:R(1.5,2.6),s0:.09,s1:.02,c:balCol(),em:6,add:1,k:.3})});
   if(P.spd>1.2&&!'wb'.includes(tAt(p.x,p.z)))every('step',9,dt,()=>emit({x:p.x+R(-.12,.12),z:p.z+R(-.12,.12),y:p.y+.05,vx:R(-.3,.3),vy:R(.15,.4),l:.7,s0:.1,s1:.36,c:{a:'#e6c896',c:'#a5b080',n:'#d8ccb0',k:'#e2e8ea',t:'#948a80'}[zk]||'#ccc',a:.32}));
   if(S.bossOn&&near(NPCI.boss.x,NPCI.boss.y))every('boss',26,dt,()=>{const a=R(0,6.28),r=R(.4,1);emit({x:NPCI.boss.x+.5+Math.cos(a)*r,z:NPCI.boss.y+.5+Math.sin(a)*r,y:R(.1,.5),vy:R(.7,1.7),l:R(1,2),s0:.1,s1:.02,c:'#8affd0',em:5,add:1})});
+}
+/* ---- 산성비: 알칼리아에 경보가 울리는 동안 주인공 둘레로 노르스름한 빗줄기가 떨어진다 ---- */
+const RN={k:0,m:null,u:{uP:{value:V3()},uT:{value:0},uK:{value:0}}};
+function stepRain(dt,tm){
+  const p=U.pl.value,on=S.role&&S.ev?.k==='rain'&&zoneAt(p.x,p.z)==='k';
+  RN.k+=((on?1:0)-RN.k)*(1-Math.exp(-dt*1.5));if(!on&&RN.k<.01){RN.k=0;if(RN.m)RN.m.visible=false;return}
+  if(!RN.m){const N=Math.round(3600*Math.max(.5,QL.part)),A=[],B=[],I=[];
+    for(let i=0;i<N;i++){const q=[R(0,28),R(0,10),R(0,28)],v=R(9,12);for(const [e,s] of [[0,-1],[0,1],[1,-1],[1,1]]){A.push(...q);B.push(v,e,s)}const b=i*4;I.push(b,b+1,b+2,b+2,b+1,b+3)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(A,3));g.setAttribute('aR',new THREE.Float32BufferAttribute(B,3));g.setIndex(I);
+    RN.m=new THREE.Mesh(g,new THREE.ShaderMaterial({uniforms:RN.u,transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,
+      vertexShader:'attribute vec3 aR;uniform vec3 uP;uniform float uT;varying float vA;void main(){vec2 c=uP.xz+mod(position.xz-uP.xz,28.)-14.;float y=mod(position.y-uT*aR.x,10.)+aR.y*.85;vec4 m=viewMatrix*vec4(c.x-y*.09,y,c.y-1.5,1.);m.x+=aR.z*.011;gl_Position=projectionMatrix*m;vA=1.-aR.y;}',
+      fragmentShader:'uniform float uK;varying float vA;void main(){float a=vA*uK;gl_FragColor=vec4(vec3(.84,.78,.34)*a,a);}'}));
+    RN.m.frustumCulled=false;RN.m.renderOrder=6;pts.add(RN.m)}
+  RN.m.visible=true;RN.u.uP.value.copy(p);RN.u.uT.value=tm%600;RN.u.uK.value=RN.k*lerp(.62,.24,LIT.night);
 }
 function burst(x,y,z,cols=['#5fe0c0','#ffd96a','#ffffff'],n=90){if(RM.matches)n=14;for(let i=0;i<n*QL.part;i++){const a=R(0,6.28),e=R(.2,1.4),v=R(1.2,3.8);emit({x,y,z,vx:Math.cos(a)*Math.cos(e)*v,vy:Math.sin(e)*v+.6,vz:Math.sin(a)*Math.cos(e)*v,l:R(.9,2.2),s0:R(.08,.16),s1:.01,c:cols[i%cols.length],em:6,add:1,g:2.4,k:.3})}}

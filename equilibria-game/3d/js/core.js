@@ -89,6 +89,12 @@ const NOTES={
   o_plant:['테르미온 반응로 탱크에는 염산이 들어 있다 (H⁺ 6개).',1,1,'관찰'],
   o_king:['아시디아 성벽은 산에 잘 녹지 않는 석영과 화강암으로 지었다. 대리석(탄산 칼슘)은 산에 녹는다.',1,2,'관찰'],
   o_bottle:['메틸 오렌지와 페놀프탈레인은 둘 다 한 가지 색으로만 변한다. 하나만으로는 세 액성을 다 구분할 수 없다.',1,2,'관찰'],
+  o_oasis:['알칼리아 오아시스에 BTB 용액을 넣었더니 파란색이 아니었다. 원래는 염기성인 물이다.',1,2,'관찰'],
+  o_ware:['알칼리아의 무너진 창고에서 산성 폐수가 새어 나왔다. 모래에 묻힌 수로를 타고 오아시스로 흘러들었다.',1,2,'관찰'],
+  o_marble:['알칼리아의 수로는 대리석이다. 대리석은 염기에는 잘 견디지만 산에는 녹는다.',1,2,'관찰'],
+  o_trib:['크로마의 동쪽 지류에는 산이, 서쪽 지류에는 염기가 섞여 있었다. 같은 때에 양쪽으로 흘러들었다.',1,2,'관찰'],
+  o_heat:['농도가 같은 산과 염기를 5 : 5로 섞을 때 온도가 가장 높았다. H⁺와 OH⁻가 1 : 1로 만나기 때문이다.',1,2,'관찰'],
+  o_crest:['숲속 유적에서 찾은 쪽지에 흰 저울 문양이 찍혀 있다. “모든 물을 같게 하라. 관은 두 나라에 하나씩.”',1,2,'관찰'],
   r_phe:['페놀프탈레인 용액이 무색이면 무조건 산성이래.',0,1,'소문','틀렸어. 페놀프탈레인은 산성과 중성에서 모두 무색이야. 무색이라고 산성이라 단정할 수 없지.'],
   r_vol:['산과 염기를 같은 부피만큼 섞으면 언제나 중성이 된대.',0,1,'소문','틀렸어. 중성이 되려면 H⁺와 OH⁻의 개수가 같아야 해. 부피가 같아도 들어 있는 이온 수가 다르면 중성이 아니야.'],
   r_heat:['중화 반응이 일어나면 열이 나온대. 테르미온 발전소가 그 열로 돌아간다지.',1,1,'소문'],
@@ -102,9 +108,12 @@ const noteInfo=id=>id.startsWith('d_')?{truth:1,val:1,src:'도감'}:{truth:NOTES
 /* ---------- 상태 ---------- */
 const S0=()=>({role:null,day:1,min:8*60,nextDrift:12*60,I:4,inv:{btb:0,phe:0,mo:0,lit:0,cab:0},key:false,handle:false,gear:false,
   antacid:false,stones:false,garden:false,gday:0,dex:{},notes:[],sold:[],trust:0,mday:0,
-  q:{a1:0,a2:0,n:0,k:0,c:0,t:0,m:0,tower:0,s1:0,s2:0,s3:0,co:0},
+  q:{a1:0,a2:0,n:0,k:0,c:0,t:0,m:0,tower:0,s1:0,s2:0,s3:0,co:0,   // 0 시작 전 → 숫자가 커질수록 진행, 마지막 값이면 해결
+    k1:0,k2:0,c1:0,c2:0,t2:0,h:0,j:0,s4:0},
+  kState:'acid',kN:5,kc:0,dig:0,fixed:0,marble:false,thermo:false,temps:[],ci:{h:8,oh:5},cn:{w:0,e:0},doors:['acid','neutral','base'],fl:[0,0,0],sol:{acid:0,neutral:0,base:0},
+  wit:{c:0,t:0},proof:0,mail:[],postOn:false,bot:{h:0,oh:0},holes:[],ev:null,evN:0,evW:0,evT:0,evSeen:[],auto:[],track:'',
   aState:'base',rosa:false,ceru:false,rv:{mo:0,btb:0,phe:0},banUntil:0,keeperDay:0,bottles:null,
-  shards:[],zone:'',miles:0,met:{},toolTaken:false,bossOn:false,litDay:0,coGlyph:null,letterPending:false,quiz:0});
+  shards:[],zone:'',miles:0,met:{},bossOn:false,litDay:0,coGlyph:null,quiz:0});
 const S=Object.assign(S0(),{modal:false,talk:null});
 // 위치는 실수 좌표(wx,wz)로 움직이고, 퀘스트 로직이 쓰는 칸 번호 x·y는 거기서 계산한다
 const P={wx:38.5,wz:31.5,gy:0,ang:0,spd:0,v:0,step:0,dir:'down',mv:null,target:null,

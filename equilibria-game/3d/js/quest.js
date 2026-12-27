@@ -7,7 +7,7 @@ const ions=a=>a.map(k=>`<span class="ion ${k}">${LBL[k]}</span>`).join('');
 const badge=p=>`<span class="ph ${p}">${PH[p]}</span>`;
 // snd: 창을 열 때 낼 소리
 function openModal(html,exit=true,cls='',snd='page'){
-  html=html.replace(/ · /g,'\u00a0· ');                // 줄이 바뀔 때 가운뎃점이 앞에 오지 않게
+  html=html.replace(/ · /g,'\u00a0· ').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');                // 줄이 바뀔 때 가운뎃점이 앞에 오지 않게
   S.modal=true;held.length=0;
   $('modal').className=cls?'m-'+cls:'';$('panel').className=cls;$('panel').innerHTML=(exit?'<button class="x" id="x">나가기</button>':'')+html;
   $('modal').hidden=false;$('panel').scrollTop=0;$('panel').focus({preventScroll:true});
@@ -31,22 +31,16 @@ function register(sid){
   if(n>=4&&S.miles<1){S.miles=1;later(()=>{SFX('mile');toast('도감 4개 달성 · 이제 등록한 물질 위에 액성 색이 표시된다')})}
   if(n>=8&&S.miles<2){S.miles=2;later(()=>{SFX('mile');toast('도감 8개 달성 · 근처의 미등록 물질에 ? 표시가 뜬다')})}
 }
-function letterCheck(){if(S.q.a2===0){S.q.a2=1;S.letterPending=true}}
+function letterCheck(){if(S.q.a2===0){S.q.a2=1;S.mail.push('king')}}
 function grantShard(k){
   if(!S.shards.includes(k))S.shards.push(k);
   S.I=Math.trunc(S.I/2)||0;
   shardQ=k;
-  if(k!=='a')letterCheck();
+  letterCheck();trialCheck();
 }
-// 파편 알림은 이야기가 끝난 다음에, 왕의 편지는 그 알림이 사라진 다음에 띄운다
+// 파편 알림은 이야기가 끝난 다음에, 편지는 그 알림이 사라진 다음에 띄운다
 let shardQ=null;
-function pendingCheck(){if(busy())return;if(shardQ){shardShow(shardQ);shardQ=null;return}if(S.letterPending&&$('shardT').hidden){S.letterPending=false;showLetter()}}
-function showLetter(){
-  openModal(`<h2>아시디아 왕의 편지</h2>
-  <p>“그대가 요즘 세계의 균형을 복원한다고 들었네. 우리 왕국도 도와줄 수 있겠는가?”</p>
-  <p>“아시디아의 석영 성벽이 하루가 다르게 무너지고 있다네. 궁전으로 찾아와 주게.”</p>
-  <p class="cap">— 아시디아 왕 카르난</p>`,true,'letter','letter');
-}
+function pendingCheck(){if(busy())return;if(shardQ){shardShow(shardQ);shardQ=null;return}if(S.mail.length&&$('shardT').hidden)showLetter(S.mail.shift())}
 function expel(){Object.assign(P,{x:25,y:29,px:25*T,py:29*T,mv:null,dir:'right'});S.zone='n'}
 
 /* =========================================================
@@ -84,7 +78,7 @@ const TALK={
       ['석회 가루를 뿌린다',()=>{S.q.s2=2;S.inv.lit+=2;say([['terra','석회는 염기성이라 산성 흙을 중화해 줘. 고마워! 리트머스 종이 두 장 줄게.']],()=>SFX('got','leaf'),{0:'field'})}],
       ['식초를 뿌린다',()=>{worsen(1,'밭이 더 산성이 됐다');say([['terra','으악, 식초는 산성이잖아! 흙이 더 산성이 됐어.']])}]]]]);
   },
-  gossipN(){say([['gossipN','동쪽 구역은 테르미온 발전소가 멈춘 뒤로 밤마다 깜깜해요.'],['gossipN','참, 그거 알아요? 페놀프탈레인 용액이 무색이면 무조건 산성이래요.']],()=>addNote('r_phe'))},
+  gossipN(){say([['gossipN',S.q.t>=2?'테르미온 발전소가 다시 켜진 뒤로 동쪽 구역 밤길이 환해졌어요.':'동쪽 구역은 테르미온 발전소가 멈춘 뒤로 밤마다 깜깜해요.'],['gossipN','참, 그거 알아요? 페놀프탈레인 용액이 무색이면 무조건 산성이래요.']],()=>addNote('r_phe'))},
   elder(){
     const q=S.q.a1;
     if(q>=3)return say([['elder','호수가 다시 청록빛이 됐어. 원래의 산성 호수로 돌아온 거야. 고맙네.']]);
@@ -95,14 +89,14 @@ const TALK={
   },
   king(){
     const q=S.q.a2;
-    if(q>=4)return say([['king','성벽이 다시 빛나는구나. 산성 땅에서는 산에 강한 돌로 지어야 한다는 걸 잊지 않겠네.']]);
+    if(q>=4)return say([['king','성벽이 다시 빛나는구나. 산성 땅에서는 산에 강한 돌로 지어야 한다는 걸 잊지 않겠네.'],...(S.q.j>=4?[['king','알칼리아와는 서로의 물을 살펴 주기로 했네. 진작 물어봤으면 될 일이었지.']]:[])]);
     if(q===0)return say([['king','짐은 아시디아의 왕 카르난이다. 요즘 석영 성벽이 하루가 다르게 무너지고 있어 걱정이로다.'],['me','(아직은 나를 믿지 못하는 눈치다. 다른 곳의 문제를 해결해 이름이 알려지면 부탁할지도 모른다.)']]);
     if(q<=2){S.q.a2=2;return say([['king','오, 편지를 받고 와 주었군! 보다시피 성벽이 무너지고 있네.'],
       ['king','성벽을 고치려면 남쪽 화강암 산악 지대에서 성벽에 쓰인 재료를 구해 와야 하네. 광산 입구의 산 지킴이 그라니트를 찾아가게.']])}
     S.q.a2=4;S.stones=false;S.inv.btb++;S.inv.phe++;S.inv.mo++;S.inv.lit++;addNote('o_king',true);
     say([['king','석영과 화강암이로군! 산에 잘 녹지 않는 돌이지. 곧 성벽을 고치겠네.'],
       ['','석공들이 달려와 무너진 성벽을 석영과 화강암으로 메웠다. 궁전의 탑도 다시 세워졌다.'],
-      ['king','고맙네. 지시약 세트와 정보 쪽지, 그리고 아시디아의 균형의 파편을 받게.',0,['got','glass']]],()=>grantShard('a'),{1:'wall',2:0});
+      ['king','고맙네. 약속한 지시약 세트와 정보 쪽지일세. 부디 요긴하게 쓰게.',0,['got','glass']]],trialCheck,{1:'wall',2:0});
   },
   keeper(){
     if(S.q.a2>=3)return say([['keeper','성벽 재료는 잘 전해 줬나? 산이 지켜보고 있소.']]);
@@ -129,7 +123,7 @@ const TALK={
     if(S.gear)return say([['mira','장비는 꼭 착용하고 다녀. 집에서도 락스와 산성 세제는 절대 섞지 말고!']]);
     say([['mira','방독면 보급소야. 장비를 주기 전에 확인할게. 락스(염기성 표백제)에 산성 세제를 섞으면 어떻게 될까?',[
       ['더 깨끗하게 청소된다',()=>say([['mira','위험한 생각이야! 다시 생각해 봐.',0,['no']]])],
-      ['유독한 기체가 생길 수 있어 위험하다',()=>{S.gear=true;if(S.q.k<1)S.q.k=1;say([['mira','정답. 그래서 절대 섞으면 안 돼. 보안경, 장갑, 방호 앞치마, 방독면이야.',0,['yes']],['','보호 장비를 받았다. 이제 노란 안개 구역에 들어갈 수 있다.',0,['got','cloth']]])}],
+      ['유독한 기체가 생길 수 있어 위험하다',()=>{S.gear=true;say([['mira','정답. 그래서 절대 섞으면 안 돼. 보안경, 장갑, 방호 앞치마, 방독면이야.',0,['yes']],['','보호 장비를 받았다. 이제 산성 폐수를 다루거나 노란 안개 구역에 들어갈 수 있다.',0,['got','cloth']]])}],
       ['아무 일도 일어나지 않는다',()=>say([['mira','아니야. 위험한 기체가 생길 수 있어. 다시 생각해 봐.',0,['no']]])]]]]);
   },
   pharm(){
@@ -137,34 +131,12 @@ const TALK={
     say([['pharm','약국이에요. 제산제는 위산을 중화해서 속쓰림을 줄여 줘요. 바깥 진열대의 제산제 병도 조사해 보세요.']]);
   },
   gossipK(){say([['gossipK','기술 허브의 센서로 운하의 액성을 재고 있어요. 요즘 수치가 엉망이에요.'],['gossipK','연구원들 사이에선 이런 말이 돌아요. 중화 반응이 끝나도 Na⁺나 Cl⁻ 같은 이온은 물속에 그대로 남는대요.']],()=>addNote('r_ion'))},
-  iris(){
-    if(S.q.m===0){S.q.m=1;return say([['iris',S.role==='app'?'왔구나, 내 견습공. 큰일이 났어.':'어서 오렴. 나는 지시약 마스터 이리스란다.'],
-      ['iris','창고가 엉망이 돼서 지시약 병 세 개의 라벨이 떨어져 버렸어. BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액이야.'],
-      ['iris','산성, 중성, 염기성 용액에 하나씩 떨어뜨려 보고 어떤 병인지 맞혀 주겠니?']],bottles)}
-    if(S.q.m===1)return say([['iris','라벨 없는 병 세 개를 구분해 줘.']],bottles);
-    if(S.q.c===0){S.q.c=1;return say([['iris','이제 진짜 문제를 말해 줄게. 크로마의 물줄기는 그 자체가 지시약이야. BTB 시냇물, 페놀프탈레인 강, 그리고 숲 북쪽에 숨은 메틸 오렌지 폭포.'],
-      ['iris','그런데 산성과 염기성 물질이 스며들어 색이 제멋대로야. 색을 읽으면 무엇이 섞여 들었는지 알 수 있어.'],
-      ['iris','세 물줄기를 찾아가 색을 읽고 알맞은 방법으로 되돌려 줘. 폭포는 숲 북쪽, 버섯 마을 서쪽의 나무 사이 좁은 틈으로 가야 해.']])}
-    const n=Object.values(S.rv).filter(Boolean).length;
-    if(S.q.c===1&&n<3)return say([['iris',`물줄기 ${n}/3곳을 되돌렸구나. 남은 곳도 부탁해.`]]);
-    if(S.q.c===1){S.q.c=2;return say([['iris','폭포는 노란색, 시냇물은 초록색, 강은 무색으로 돌아왔어! 리트머스 나무에도 종이 잎이 다시 달렸단다.'],['iris','크로마의 균형의 파편이야. 받아 주렴.']],()=>grantShard('c'),{0:'falls',1:0})}
-    say([['iris','정원에서 매일 지시약을 받아 가렴. 색은 거짓말을 하지 않는단다.']]);
-  },
   cook(){
     if(S.q.s3>=2)return say([['cook','양배추즙 실험 재밌었지? 남은 즙은 지시약으로 써!']]);
     say([['cook','나는 버섯 마을 요리사 포포! 붉은 양배추즙으로 재료의 액성을 맞히는 실험을 하고 있어.'],['cook','양배추즙은 산성에서 붉은색, 중성에서 보라색, 염기성에서 초록색 쪽으로 변해. 같이 해 볼래?']],cabbage);
   },
-  gossipC(){say([['gossipC','숲의 물줄기 색이 이상해서 꽃들이 시무룩해.'],['gossipC','있잖아, 메틸 오렌지는 염기성에서만 노란색이래!']],()=>addNote('r_mo'))},
-  heron(){
-    if(S.q.t>=2)return say([['heron','반응로가 다시 돈다! 기차도 달리고 가스등도 켜졌어.'],['heron','다만 중화열은 산과 염기가 반응하는 동안에만 나와. 반응 물질을 계속 채워 줘야 하지. 무한한 에너지는 없어.']]);
-    if(S.q.t===0){S.q.t=1;const L=[];if(S.role==='eng')L.push(['heron','자네 왔군! 일자리를 되찾고 싶으면 이번 일을 도와주게.']);
-      L.push(['heron','우리 반응로는 중화 반응에서 나오는 열로 증기를 만들어 도시를 움직여. 그런데 H⁺와 OH⁻가 1 : 1로 맞지 않아 멈춰 버렸지.']);
-      L.push(['heron','반응로를 다시 돌리려면 밸브 핸들이 필요해.'+(S.handle?' 자네가 가지고 있군!':' 서쪽 벽돌 공장 앞 공구함에 예비 핸들이 있을 거야.')]);
-      return say(L,()=>addNote('o_plant'))}
-    if(!S.handle)return say([['heron','밸브 핸들은 서쪽 벽돌 공장 앞 공구함에 있어.']]);
-    say([['heron','핸들을 끼웠다! 반응 탱크에 염기를 넣어 정확히 중화점을 맞춰 줘. 온도계를 잘 봐. 완전히 중화될 때 온도가 가장 높아.',0,['tool']]],()=>mix(MIXES.thermion()));
-  },
-  gossipT(){say([['gossipT','기차가 멈추니 부품 나를 일이 없어 심심해.'],['gossipT','들은 얘긴데, 중화 반응이 일어나면 열이 나온대. 반응로가 그 열로 돌아간다지.']],()=>addNote('r_heat'))},
+  gossipC(){say([['gossipC',S.rv.btb&&S.rv.mo&&S.rv.phe?'숲의 물빛이 돌아오니 꽃들도 신이 났어.':'숲의 물줄기 색이 이상해서 꽃들이 시무룩해.'],['gossipC','있잖아, 메틸 오렌지는 염기성에서만 노란색이래!']],()=>addNote('r_mo'))},
+  gossipT(){say([['gossipT',S.q.t2>=2?'기차가 다시 다니니 부품 나르느라 눈코 뜰 새가 없어.':'기차가 멈추니 부품 나를 일이 없어 심심해.'],['gossipT','들은 얘긴데, 중화 반응이 일어나면 열이 나온대. 반응로가 그 열로 돌아간다지.']],()=>addNote('r_heat'))},
   clockk(){say([['clockk',`지금은 ${S.day}일차 ${hhmm()}. 이 시계는 한 번도 틀린 적이 없지.`],['clockk','대륙의 균형은 6시간마다 흔들려. 날이 갈수록 더 크게 흔들리니 서두르게.']])},
   boss(){finale()}
 };
@@ -184,8 +156,8 @@ const USE={
   tower(){
     if(!S.key)return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.',0,['lock']],['','(카드키는 밤의 상인에게서 얻을 수 있다고 한다.)']]);
     if(S.q.tower>=2)return say([['','대륙 균형 장치가 조용히 돌아가고 있다.',0,['palace']]]);
-    if(S.shards.length<5)return say([['','카드키로 문을 열었다. 대륙 균형 장치에 파편 홈이 다섯 개 있다.',0,['card']],['',`채워진 홈: ${S.shards.length}/5 · 다섯 왕국의 균형의 파편을 모두 모아야 장치가 작동한다.`]]);
-    finale();
+    if(S.shards.length<5)return say([['','카드키로 문을 열었다. 대륙 균형 장치에 파편 홈이 다섯 개 있다.',0,['card']],['',`모은 파편: ${S.shards.length}/5 · 다섯 왕국의 균형의 파편을 모두 모아야 장치가 작동한다.`]]);
+    S.holes.length<5?slots():finale();
   },
   seal(){
     if(S.q.co>=2)return say([['','지하 수로 문이 열려 있다. 맑은 물소리가 들린다.',0,['dip']]]);
@@ -208,7 +180,7 @@ const USE={
   },
   mhouse(){SFX('knock','c');say([['','지시약 병이 빼곡한 마스터의 집. 마스터 이리스는 집 앞에 나와 있다.']])},
   garden(){
-    if(!S.garden)return say([['','울타리가 잠겨 있다. 지시약 마스터의 허락이 있어야 들어갈 수 있다.',0,['lock']]]);
+    if(!S.garden)return say([['','울타리가 잠겨 있다. 지시약 마스터의 추천서가 있어야 들어갈 수 있다.',0,['lock']]]);
     if(S.gday===S.day)return say([['','오늘 몫의 지시약은 이미 받았다. 내일 다시 오자.',0,['leaf']]]);
     S.gday=S.day;S.inv.btb++;S.inv.phe++;S.inv.mo++;say([['','지시약 정원에서 BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액을 하나씩 얻었다.',0,['got','glass']]]);
   },
@@ -219,12 +191,7 @@ const USE={
     say([['','리트머스 나무. 오늘은 이미 한 장 땄다.',0,['leaf']]]);
   },
   clock(){SFX('clock');TALK.clockk()},
-  reactor(){SFX(S.q.t>=2?'steam':'cold');say([['',S.q.t>=2?'반응로 깊은 곳에서 주황빛 노심이 힘차게 빛난다.':'차갑게 식은 반응로. 반응로 앞의 발전소장 헤론에게 말을 걸어 보자.']])},
-  factory(){SFX(S.q.t>=2?'steam':'cold');say([['',S.q.t>=2?'공장 굴뚝에서 증기가 피어오른다.':'멈춰 선 공장. 기계에 먼지가 쌓였다.']])},
-  tool(){
-    if(S.handle)return say([['',S.toolTaken?'비어 있는 공구함.':'공구함. 쓸 만한 건 이미 가지고 있다.',0,['cold']]]);
-    S.handle=true;S.toolTaken=true;SFX('tool');say([['','공구함에서 반응로 밸브 핸들을 찾았다!',0,['got','metal']]]);
-  }
+  factory(){SFX(S.q.t>=2?'steam':'cold');say([['',S.q.t>=2?'공장 굴뚝에서 증기가 피어오른다.':'멈춰 선 공장. 기계에 먼지가 쌓였다.']])}
 };
 const WACT={
   alake(){lakeAct()},ariver(){lakeAct()},
@@ -233,7 +200,7 @@ const WACT={
   nE(){if(S.q.n>=3)return examine('nriver');
     say([['','말라붙은 강바닥에 흰 가루가 하얗게 남아 있다. 맛을 보니… 짜다. 소금이다.',0,['gravel']],['me','물이 증발하고 소금만 남았구나. 이 강은 산과 염기가 중화되어 생긴 소금물(염이 녹은 물)이었던 거야.']],()=>addNote('o_salt'))},
   kcanal(){SFX('dip');say([['',S.q.k>=3?'옅은 연둣빛 염기성 운하. 미끈한 물이 조용히 흐른다.':'운하가 누렇게 탁하고 코를 찌르는 냄새가 난다. 가까이 가면 위험하다.']])},
-  cbtb(){river('btb')},cphe(){river('phe')},cmo(){river('mo')},
+  cphe(){river('phe')},cmo(){river('mo')},
   tcanal(){SFX('dip');say([['','기름이 떠 있는 어두운 운하. 공장 폐열로 미지근하다.']])}
 };
 function lakeAct(){
@@ -330,7 +297,7 @@ function bottles(){
     S.q.m=2;const wasGarden=S.garden;S.garden=true;S.inv.mo+=2;S.inv.btb+=1;addNote('o_bottle');
     mark(fb,1,'good');fb.innerHTML=`<b>완벽해!</b> BTB는 세 액성의 색이 모두 다르고, 페놀프탈레인은 염기성에서만, 메틸 오렌지는 산성에서만 색이 변해. 그래서 페놀프탈레인이나 메틸 오렌지 하나만으로는 세 액성을 다 구분할 수 없지.<button id="go" class="main">완료 ▶︎</button>`;
     $('panel').querySelectorAll('[data-i],#chk,select').forEach(x=>x.disabled=true);
-    $('go').onclick=()=>{closeModal();letterCheck();say([['iris',wasGarden?'역시 내 견습공이야. 메틸 오렌지 두 병을 더 줄게.':'고마워! 보답으로 지시약 정원을 열어 줄게. 정원은 서쪽 시냇물 건너편에 있어. 하루에 한 번 지시약을 받아 가렴.'],['iris','그리고… 부탁이 하나 더 있단다. 다시 말을 걸어 주렴.']])};
+    $('go').onclick=()=>{closeModal();letterCheck();say([['iris',wasGarden?'역시 내 견습공이야. 메틸 오렌지 두 병을 더 줄게.':'고마워! 보답으로 추천서를 써 줄게. 서쪽 시냇물 건너편 지시약 정원에 보여 주면 하루에 한 번 지시약을 받을 수 있단다.'],...(wasGarden?[]:[['','마스터의 추천서를 받았다.',0,['got','leaf']]]),['iris','그리고… 부탁이 하나 더 있단다. 다시 말을 걸어 주렴.']])};
   };
 }
 
@@ -353,34 +320,31 @@ function cabbage(){
 }
 
 /* =========================================================
-   크로마 · 색이 말해 주는 강
+   크로마 · 색이 변한 폭포와 강
    ========================================================= */
 const RIV={
   mo:{n:'메틸 오렌지 폭포',sw:[['#e0552c','지금: 붉은색']],was:'원래: 노란색',ans:'acid',note:'o_mo',
     fix:[['염기를 조금씩 넣으며 노란색으로 돌아오는지 본다',1],['산을 더 넣는다',0,'산을 더 넣으면 더 붉어질 뿐이야.'],['물을 조금 퍼낸다',0,'퍼낸다고 섞여 든 산이 사라지지는 않아.']],
     ok:'메틸 오렌지는 산성에서만 붉어져. 염기를 조금씩 넣어 산을 중화하니 다시 노란색이 됐다.'},
-  btb:{n:'BTB 시냇물',sw:[['#e2c52c','노란 얼룩'],['#2f6fc4','파란 얼룩']],was:'원래: 초록색',ans:'both',note:'o_btb',
-    fix:[['물줄기를 고루 섞은 뒤, BTB 색을 보며 모자란 쪽을 조금 넣는다',1],['산을 잔뜩 붓는다',0,'노란 부분이 더 늘어날 뿐이야.'],['염기를 잔뜩 붓는다',0,'파란 부분이 더 늘어날 뿐이야.']],
-    ok:'노란 부분(산)과 파란 부분(염기)이 섞이며 서로 중화됐다. 남은 쪽을 조금 맞추니 초록색이 됐다.'},
   phe:{n:'페놀프탈레인 강',sw:[['','상류: 무색'],['#e0407a','하류: 붉은색']],was:'원래: 무색',ans:'base',note:'o_phe',
     fix:[['붉은색이 사라질 때까지 산을 마구 붓는다',0,'페놀프탈레인은 산성에서도 무색이야. 무색이 됐다고 중성인 게 아니라 산을 너무 많이 넣었을 수도 있어!'],['산을 조금씩 넣고 BTB로 초록색(중성)인지 확인한다',1],['염기를 더 넣는다',0,'더 붉어질 뿐이야.']],
     ok:'산을 조금씩 넣으며 BTB로 확인하니, 붉은색이 사라지고 BTB도 초록색인 지점에서 멈출 수 있었다.'}
 };
 function river(k){
   const R=RIV[k];
-  if(S.rv[k])return say([['',`${R.n}. ${k==='mo'?'노란 물이 쏟아져 내린다.':k==='btb'?'초록빛 시냇물이 흐른다.':'맑고 투명한 강이 흐른다.'}`,0,['dip']]]);
+  if(S.rv[k])return say([['',`${R.n}. ${k==='mo'?'노란 물이 쏟아져 내린다.':'맑고 투명한 강이 흐른다.'}`,0,['dip']]]);
   if(S.q.c<1)return say([['',`${R.n}. 물빛이 이상하다.`,0,['dip']],['','크로마의 지시약 마스터 이리스에게 물어보자.']]);
   openModal(`<h2>${R.n}</h2><p class="cap">이 물줄기는 그 자체가 지시약이다. ${R.was}</p>
   ${riverArt(k)}<div class="res rr">${R.sw.map(([c,t])=>`<div>${swatch(c)}<span>${t}</span></div>`).join('')}</div>
-  <p class="q">무엇이 섞여 들었을까?</p><div class="ctrl" id="q1">${[['acid','산성 물질'],['base','염기성 물질'],['both','산성과 염기성 물질 둘 다']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div>
+  <p class="q">무엇이 섞여 들었을까?</p><div class="ctrl" id="q1">${[['acid','산성 물질'],['base','염기성 물질']].map(([v,t])=>`<button data-v="${v}">${t}</button>`).join('')}</div>
   <div id="q2wrap" hidden><p class="q">어떻게 되돌릴까?</p><div class="ctrl" id="q2">${R.fix.map(([t],i)=>`<button data-f="${i}">${t}</button>`).join('')}</div></div><div id="fb" class="fb" hidden></div>`,true,'','dip');
   $('q1').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb');fb.hidden=false;
     if(b.dataset.v!==R.ans){mark(fb,0);fb.innerHTML='<b>색을 다시 읽어 봐.</b> 원래 색과 지금 색을 비교하면 어느 쪽 물질이 들어왔는지 알 수 있어.';return}
     addNote(R.note);mark(fb,1);fb.innerHTML='<b>맞아.</b> 색이 그렇게 말해 주고 있어. 이제 되돌릴 방법을 고르자.';$('q1').querySelectorAll('button').forEach(x=>x.disabled=true);$('q2wrap').hidden=false});
   $('q2').querySelectorAll('button').forEach(b=>b.onclick=()=>{const fb=$('fb'),f=R.fix[+b.dataset.f];fb.hidden=false;
     if(!f[1]){worsen(1,'잘못된 처치 · 대륙 균형 악화');mark(fb,0);fb.innerHTML=`<b>앗.</b> ${f[2]}`;return}
-    S.rv[k]=1;mark(fb,1,'good');$('panel').querySelector('.rv').classList.add('ok');fb.innerHTML=`<b>성공!</b> ${R.ok} (지도 조각 ${Object.values(S.rv).filter(Boolean).length}/3)<button id="go" class="main">완료 ▶︎</button>`;
-    $('q2').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=()=>{closeModal();if(Object.values(S.rv).every(Boolean))toast('세 물줄기를 모두 되돌렸다 · 이리스에게 알리자')}});
+    S.rv[k]=1;mark(fb,1,'good');$('panel').querySelector('.rv').classList.add('ok');fb.innerHTML=`<b>성공!</b> ${R.ok} (${[S.rv.mo,S.rv.phe].filter(Boolean).length}/2)<button id="go" class="main">완료 ▶︎</button>`;
+    $('q2').querySelectorAll('button').forEach(x=>x.disabled=true);$('go').onclick=()=>{closeModal();if(S.rv.mo&&S.rv.phe)toast('폭포와 강을 모두 되돌렸다 · 이리스에게 알리자')}});
 }
 
 /* =========================================================
@@ -417,22 +381,23 @@ const RG={hcl1:{label:'묽은 염산 · H⁺ 1개',ion:'h',n:1,c:'cl',cn:1},hcl2
   na1:{label:'묽은 NaOH · OH⁻ 1개',ion:'oh',n:1,c:'na',cn:1},na3:{label:'진한 NaOH · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3},ca:{label:'Ca(OH)₂ · OH⁻ 2개',ion:'oh',n:2,c:'ca',cn:1},
   aq:{label:'아시디아 수로 열기 · H⁺ 2개',ion:'h',n:2,c:'cl',cn:2},kq:{label:'알칼리아 수로 열기 · OH⁻ 3개',ion:'oh',n:3,c:'na',cn:3}};
 const MIXES={
-  acidia:()=>({th:'a',title:'아시디아 호수 · 수질 조절 탱크',goal:'a',min:3,max:5,start:S.aState==='base'?{oh:3,na:3}:{na:2,cl:2,w:2},reag:[RG.hcl1,RG.hcl2],
+  acidia:()=>({th:'a',title:'아시디아 호수 · 수질 조절 탱크',goal:'a',pl:'호수',min:3,max:5,start:S.aState==='base'?{oh:3,na:3}:{na:2,cl:2,w:2},reag:[RG.hcl1,RG.hcl2],
     text:'목표: 호수를 원래의 산성 범위(H⁺ 3~5개, OH⁻ 0개)로 되돌리기. 중성이 목표가 아니다!',
     log:S.aState==='base'?'호수 물 시료: 흘러든 NaOH 때문에 OH⁻ 3개와 Na⁺ 3개가 있다.':'호수 물 시료: 흘러든 염기가 원래 있던 산을 모두 중화해 중성이 됐다 (Na⁺ 2개, Cl⁻ 2개, 물 2개).',
-    done:()=>{S.q.a1=3;letterCheck();say([['elder','호수가 원래의 청록빛으로 돌아왔어! 들어온 OH⁻만큼 중화하고, 산성 범위만큼 H⁺를 남긴 거로군.'],['elder','모든 물이 중성일 필요는 없다네. 우리 호수의 생물들은 산성 물에 맞춰 살아왔거든.']],0,{0:'shore',1:'lake'})}}),
-  alkaria:()=>({th:'k',title:'알칼리아 락스 운하 · 시료 탱크',goal:'b',min:2,max:4,start:{h:2,cl:2},reag:[RG.na1,RG.ca],
+    done:()=>{S.q.a1=3;say([['elder','호수가 원래의 청록빛으로 돌아왔어! 들어온 OH⁻만큼 중화하고, 산성 범위만큼 H⁺를 남긴 거로군.'],['elder','모든 물이 중성일 필요는 없다네. 우리 호수의 생물들은 산성 물에 맞춰 살아왔거든.'],['elder','호수가 맑아지니 바닥에서 이런 게 떠올랐네. 균형의 파편일세. 그대가 가져가게.',0,['got','glass']]],()=>grantShard('a'),{0:'shore',1:'lake',2:0})}}),
+  alkaria:()=>({th:'k',title:'알칼리아 락스 운하 · 시료 탱크',goal:'b',pl:'운하',min:2,max:4,start:{h:2,cl:2},reag:[RG.na1,RG.ca],
     text:'목표: 운하를 원래의 염기성 범위(OH⁻ 2~4개, H⁺ 0개)로 되돌리기',log:'운하 물 시료: 흘러든 염산 때문에 H⁺ 2개와 Cl⁻ 2개가 있다.',
-    done:()=>{S.q.k=3;grantShard('k');say([['albe','운하가 원래의 염기성으로 돌아왔어! 노란 안개도 걷히고 있어.'],['albe','알칼리아의 균형의 파편이야. 그리고 꼭 기억해. 락스와 산은 절대 섞으면 안 돼.']],0,{0:'gas',1:0})}}),
+    done:()=>{S.q.k=3;calm(2);S.bot.h++;say([['albe','운하가 원래의 염기성으로 돌아왔어! 노란 안개도 걷히고 있어.'],['albe','폐수에서 거른 산을 묽혀 담은 병이야. 대륙이 염기성으로 기울면 써. 그리고 꼭 기억해. 락스와 산은 절대 섞으면 안 돼.',0,['got','glass']]],0,{0:'gas',1:0})}}),
   sluice:()=>({th:'n',title:'뉴트랄리스 합류 수문',goal:'n',wmin:6,start:{},reag:[RG.aq,RG.kq],
     text:'목표: 물(H₂O)이 6개 이상 생기면서 H⁺와 OH⁻가 남지 않도록(중성) 두 수로를 여는 횟수 정하기',log:'수문이 비어 있다.',
-    done:()=>{S.q.n=3;grantShard('n');say([['orten','강이 다시 흐른다! 아시디아 수로 3번(H⁺ 6개), 알칼리아 수로 2번(OH⁻ 6개).'],['orten','여는 횟수가 같아야 하는 게 아니라, H⁺와 OH⁻의 개수가 1 : 1이어야 했던 거야.'],['','다리 위의 바리케이드가 치워졌다. 두 연합 단장이 머쓱하게 웃으며 손을 맞잡았다.'],['orten','뉴트랄리스의 균형의 파편이야. 받아.']],0,{0:'river',2:'bridge',3:0})}}),
+    done:()=>{S.q.n=3;calm(2);gift({btb:1,phe:1});say([['orten','강이 다시 흐른다! 아시디아 수로 3번(H⁺ 6개), 알칼리아 수로 2번(OH⁻ 6개).'],['orten','여는 횟수가 같아야 하는 게 아니라, H⁺와 OH⁻의 개수가 1 : 1이어야 했던 거야.'],['','다리 위의 바리케이드가 치워졌다. 두 연합 단장이 머쓱하게 웃으며 손을 맞잡았다.'],['orten','고마워. 물을 살필 때 쓰던 BTB 용액과 페놀프탈레인 용액이야. 가져가.',0,['got','glass']]],0,{0:'river',2:'bridge',3:0})}}),
   thermion:()=>({th:'t',title:'테르미온 반응로 · 반응 탱크',goal:'n',start:{h:6,cl:6},reag:[RG.na1,RG.na3],thermo:true,
     text:'목표: H⁺와 OH⁻를 1 : 1로 맞춰 완전 중화하기 (온도가 가장 높아지는 순간)',log:'반응 탱크: 염산이 채워져 있다 (H⁺ 6개, Cl⁻ 6개).',
-    done:()=>{S.q.t=2;grantShard('t');say([['heron','온도가 최고점이야! 중화열로 증기 터빈이 돈다!'],['heron','H⁺와 OH⁻가 정확히 1 : 1로 만날 때 열이 가장 많이 나와. 테르미온의 균형의 파편이야.'],['','멈춰 있던 기차가 다시 달리기 시작했다. 가스등과 뉴트랄리스 동쪽 구역에도 불이 들어온다.']],0,{0:'react',2:'train'})}}),
+    done:()=>{S.q.h=2;calm(2);gift({btb:1,mo:1});say([['heron','온도가 최고점이야! 중화열로 예비 터빈이 돈다!'],['heron','H⁺와 OH⁻가 정확히 1 : 1로 만날 때 열이 가장 많이 나와. 고맙네, 이 지시약들을 가져가게.',0,['got','glass']],
+      ['heron',S.q.t>=2?'예비 탱크까지 살아났으니 이제 불이 꺼질 걱정은 없겠어.':'하지만 예비 탱크 하나로는 도시 전체를 못 돌려. 발전소 본체도 켜야 해. 역 앞의 기관사 모터가 온도계를 가지고 있으니 찾아가 봐.']],0,{0:'react',1:0})}}),
   tower:()=>{const I=S.I;return {th:'z',title:'균형의 탑 · 대륙 균형 장치',goal:'n',start:I>0?{h:I,cl:I}:{oh:-I,na:-I},reag:I>0?[RG.na1,RG.na3]:[RG.hcl1,RG.hcl3],thermo:true,
     text:'목표: 각 왕국의 액성은 그대로 두고, 대륙 전체의 H⁺와 OH⁻를 1 : 1로 맞추기',log:`대륙 전체의 균형: ${balText()}`,
-    done:()=>{S.I=0;S.q.tower=2;S.bossOn=false;say([['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.'],['','백색의 수장은 투구를 벗고, 말없이 탑을 떠났다.']],ending)}}}
+    done:()=>{towerOn();say([['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.'],['','백색의 수장은 투구를 벗고, 말없이 탑을 떠났다.']],ending)}}}
 };
 let M,MC;
 function mix(cfg,again){
@@ -448,7 +413,7 @@ function mix(cfg,again){
   ${S.role==='tech'?'<p id="calc" class="note"></p>':''}
   <div class="ctrl"><button id="drain">처음부터</button><button id="spec" aria-pressed="false">구경꾼 이온 흐리게</button><button id="open" class="main">결과 확정</button></div><div id="fb" class="fb" hidden></div>`,true,'lab',again?'':'lab');
   LB=new Lab($('labc'),cfg,M,showCount);
-  if(MC.two)LB.rgC=[[104,196,184],[120,170,232]];
+  if(MC.wmin)LB.rgC=[[104,196,184],[120,170,232]];
   $('panel').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>addR(cfg.reag[+b.dataset.r],+b.dataset.r));
   $('spec').onclick=()=>{const v=LB.fade?0:1;LB.fade=v;$('spec').setAttribute('aria-pressed',!!v);if(RM.matches)LB.draw()};
   $('drain').onclick=()=>{SFX('drain');mix(cfg,1)};$('open').onclick=judge;renderMix();
@@ -477,13 +442,13 @@ function showCount(V){
 }
 function renderMix(){
   $('tlog').textContent=M.log;
-  const ion=MC.reag[0].ion,n0=M.hist[0],xl=MC.two?'수로를 연 횟수(번)':`넣은 ${LBL[ion]} 수(개)`,xt=MC.two?n=>n?`${n}번 열었을 때`:'열기 전':n=>n?`${LBL[ion]} ${n}개 넣었을 때`:'넣기 전',base={pts:M.hist,from:M.from,xl,xt,mark:M.mark,xu:'개',xmin:Math.max(6,Math.max(n0.h,n0.oh)+2)};
+  const ion=MC.reag[0].ion,n0=M.hist[0],xl=MC.xl||(MC.two?'수로를 연 횟수(번)':`넣은 ${LBL[ion]} 수(개)`),xt=MC.xt||(MC.two?n=>n?`${n}번 열었을 때`:'열기 전':n=>n?`${LBL[ion]} ${n}개 넣었을 때`:'넣기 전'),base={pts:M.hist,from:M.from,xl,xt,mark:M.mark,xu:'개',xmin:Math.max(6,Math.max(n0.h,n0.oh)+2)};
   chart($('g1'),{...base,ttl:MC.two?'H⁺, OH⁻, H₂O 수(개)':'이온 수 변화(개)',keys:MC.two?['h','oh','w']:MC.keys.filter(k=>k!=='w'),hi:Math.max(6,n0.h,n0.oh),h:MC.thermo?158:176});
   if(MC.thermo)chart($('g2'),{...base,ttl:'온도 변화(°C)',keys:['temp'],name:'온도',unit:'°C',color:{temp:'#d99a3c'},lo:20,hi:20+1.6*Math.max(n0.h,n0.oh)+1,h:140});
   if($('calc')){
     let t;
     if(MC.wmin)t=`H⁺는 2개씩, OH⁻는 3개씩 들어온다. 둘이 같아지는 가장 작은 수는 6이니 아시디아 수로 3번, 알칼리아 수로 2번이면 된다. (지금 H⁺ ${M.h} · OH⁻ ${M.oh} · 물 ${M.w})`;
-    else if(MC.goal==='n')t=M.h?`H⁺ ${M.h}개가 남았으니 OH⁻ ${M.h}개를 더 넣으면 중화점이다.`:M.oh?`OH⁻가 ${M.oh}개 넘쳤다. 처음부터 다시 하자.`:'지금이 중화점이다.';
+    else if(MC.goal==='n'){const k=M.h?'h':M.oh?'oh':'',o=k==='h'?'oh':'h';t=!k?'지금이 중화점이다.':MC.two||MC.reag[0].ion===o?`${LBL[k]} ${M[k]}개가 남았으니 ${LBL[o]} ${M[k]}개를 더 넣으면 중화점이다.`:`${LBL[k]}가 ${M[k]}개 넘쳤다. 처음부터 다시 하자.`}
     else if(MC.goal==='a'){const lo=M.oh+MC.min-M.h,hi=M.oh+MC.max-M.h;t=hi<0?`H⁺가 너무 많다. 처음부터 다시.`:lo>0?`H⁺를 ${lo}~${hi}개 더 넣으면 목표다 (OH⁻ ${M.oh}개 중화 + 산성 범위만큼 남기기).`:'지금이 목표 범위다.'}
     else{const lo=M.h+MC.min-M.oh,hi=M.h+MC.max-M.oh;t=hi<0?`OH⁻가 너무 많다. 처음부터 다시.`:lo>0?`OH⁻를 ${lo}~${hi}개 더 넣으면 목표다 (H⁺ ${M.h}개 중화 + 염기성 범위만큼 남기기).`:'지금이 목표 범위다.'}
     $('calc').textContent='기술공의 계산 · '+t;
@@ -493,18 +458,18 @@ function judge(){
   if(LB.busy())LB.settle();
   const fb=$('fb'),show=()=>fb.scrollIntoView({block:'nearest',behavior:RM.matches?'auto':'smooth'}),bad=t=>{mark(fb,0,'bad');fb.innerHTML=t;fb.hidden=false;show()};
   if(MC.goal==='n'){
-    if(M.h)return bad(`<b>아직 산성이야.</b> H⁺가 ${M.h}개 남았어 (BTB 노란색).`);
-    if(M.oh)return bad(`<b>너무 많이 넣었어!</b> OH⁻가 ${M.oh}개 남아 염기성이 됐어 (BTB 파란색). 처음부터 다시 해 보자.`);
+    const k=M.h?'h':M.oh?'oh':'',st=M.h?'산성':'염기성',co=`BTB ${M.h?'노란색':'파란색'}`;
+    if(k)return bad(!MC.two&&MC.reag[0].ion===k?`<b>너무 많이 넣었어!</b> ${LBL[k]}가 ${M[k]}개 남아 ${st}이 됐어 (${co}). 처음부터 다시 해 보자.`:`<b>아직 ${st}이야.</b> ${LBL[k]}가 ${M[k]}개 남았어 (${co}).`);
     if(MC.wmin&&M.w<MC.wmin)return bad(`<b>중성이긴 하지만 물이 ${M.w}개뿐이야.</b> 강이 흐르려면 물이 ${MC.wmin}개 이상 생겨야 해. 두 수로를 더 열어 보자.`);
   }else if(MC.goal==='a'){
     if(M.oh)return bad(`<b>아직 염기성이야.</b> OH⁻ ${M.oh}개를 먼저 중화해야 해.`);
-    if(!M.h)return bad('<b>지금은 중성이야.</b> 하지만 이 호수의 원래 모습은 산성이야. 중성이 목표가 아니야!');
-    if(M.h<MC.min)return bad(`<b>산성이긴 하지만 약해.</b> H⁺가 ${M.h}개뿐이야. 원래 호수는 H⁺ ${MC.min}~${MC.max}개 수준이야.`);
+    if(!M.h)return bad(`<b>지금은 중성이야.</b> 하지만 이 ${MC.pl}의 원래 모습은 산성이야. 중성이 목표가 아니야!`);
+    if(M.h<MC.min)return bad(`<b>산성이긴 하지만 약해.</b> H⁺가 ${M.h}개뿐이야. 원래 ${MC.pl}는 H⁺ ${MC.min}~${MC.max}개 수준이야.`);
     if(M.h>MC.max)return bad(`<b>너무 강한 산성이야.</b> H⁺가 ${M.h}개야. 원래보다 강한 산성이면 호수 생물이 살 수 없어. 처음부터 다시.`);
   }else{
     if(M.h)return bad(`<b>아직 산성이야.</b> H⁺ ${M.h}개를 먼저 중화해야 해.`);
-    if(!M.oh)return bad('<b>지금은 중성이야.</b> 하지만 이 운하의 원래 모습은 염기성이야. 중성이 목표가 아니야!');
-    if(M.oh<MC.min)return bad(`<b>염기성이긴 하지만 약해.</b> OH⁻가 ${M.oh}개뿐이야. 원래 운하는 OH⁻ ${MC.min}~${MC.max}개 수준이야.`);
+    if(!M.oh)return bad(`<b>지금은 중성이야.</b> 하지만 이 ${MC.pl}의 원래 모습은 염기성이야. 중성이 목표가 아니야!`);
+    if(M.oh<MC.min)return bad(`<b>염기성이긴 하지만 약해.</b> OH⁻가 ${M.oh}개뿐이야. 원래 ${MC.pl}는 OH⁻ ${MC.min}~${MC.max}개 수준이야.`);
     if(M.oh>MC.max)return bad(`<b>너무 강한 염기성이야.</b> OH⁻가 ${M.oh}개야. 처음부터 다시.`);
   }
   const left=['cl','na','ca'].filter(k=>M[k]).map(k=>`${LBL[k]} ${M[k]}개`).join(', ');
@@ -519,12 +484,10 @@ function judge(){
    ========================================================= */
 function finale(){
   SFX('boss');
-  if(!S.bossOn){let s=null;
-    for(const d of [2,3,1])for(const k of ['down','left','right','up']){const [dx,dy]=DIRS[k];const x=P.x+dx*d,y=P.y+dy*d;if(!s&&passable(x,y)&&(d===1||passable(P.x+dx,P.y+dy)))s=[x,y,k]}
-    s=s||[38,32,'down'];const face={up:'down',down:'up',left:'right',right:'left'}[s[2]];
-    Object.assign(NPCI.boss,{x:s[0],y:s[1],px:s[0]*T,py:s[1]*T,dir:face});S.bossOn=true}
+  if(!S.bossOn){summon('boss',[2,3,1],[38,32,'down']);S.bossOn=true}
   say([['boss','멈춰라, 균형의 설계자.'],
     ['boss','나는 백색의 수장. 대륙의 모든 갈등은 서로 다르기 때문에 생겼다. 그러니 모든 땅을 pH 7, 중성으로 통일하면 싸울 일도 없지.'],
+    ['boss','두 나라에 폐수를 흘려보낸 것도, 지류에 산과 염기를 푼 것도 나다. 어차피 모두 같아질 물이니까.'],
     ['boss','이 장치로 아시디아의 호수도, 알칼리아의 운하도, 크로마의 강도 전부 중성으로 만들 것이다. 너도 동의하겠지?',[
       ['모든 왕국을 중성으로 통일한다',badFuture],
       ['각 왕국의 원래 액성은 지키고, 대륙 전체의 H⁺와 OH⁻만 맞춘다',goodChoice]]]]);
@@ -534,82 +497,17 @@ function badFuture(){say([['','장치에 모든 왕국을 중성으로 만드는
   ['me','이건 균형이 아니라… 모든 걸 똑같이 만드는 거잖아.'],
   ['boss','…다시 묻겠다. 어떻게 할 것이냐?',[['각 왕국의 원래 액성은 지키고, 대륙 전체의 H⁺와 OH⁻만 맞춘다',goodChoice]]]])}
 function goodChoice(){say([['boss','서로 다른 채로 공존한다고? …그게 가능하다면 보여 봐라.'],['',`카드키를 꽂자 대륙 균형 장치가 깨어났다. 지금 대륙은 ${balText()} 상태다.`]],
-  ()=>{if(S.I===0){S.q.tower=2;S.bossOn=false;say([['','장치가 보여 주는 대륙의 H⁺와 OH⁻가 이미 1 : 1이다!'],['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.']],ending)}else mix(MIXES.tower())},{1:'gem'})}
+  ()=>{if(S.I===0){towerOn();say([['','장치가 보여 주는 대륙의 H⁺와 OH⁻가 이미 1 : 1이다!'],['boss','…모든 것을 같게 만들지 않아도 전체의 균형은 맞출 수 있는 거였나.']],ending)}else mix(MIXES.tower())},{1:'gem'})}
 
 /* =========================================================
-   여관 · 도감 · 지도
+   여관 · 과학 문제
    ========================================================= */
 function rest(){
-  openModal(`<h2>여관 «저울과 잔»</h2><p>지금은 ${S.day}일차 ${hhmm()}. 얼마나 쉴까?</p><p class="cap">쉬는 동안에도 대륙의 균형은 6시간마다 흔들린다.</p>
+  openModal(`<h2>여관 «저울과 잔»</h2><p>지금은 ${S.day}일차 ${hhmm()}. 얼마나 쉴까?</p><p class="cap">쉬는 동안에도 대륙의 균형은 6시간마다 흔들린다.${S.ev?` 돌발 퀘스트 «${EV[S.ev.k].t}»도 ${evLeft()}시간 뒤에 끝난다.`:''}</p>
   <div class="ctrl"><button id="toNight" class="main">밤까지 쉬기 (20:00)</button><button id="toMorning">다음 날 아침까지 (06:00)</button></div>`,true,'','inn');
   $('toNight').disabled=isNight();
   $('toNight').onclick=()=>{advance(20*60-S.min);closeModal();SFX('night');toast('밤이 되었다 · 밤의 상인이 시장에 나타났다')};
   $('toMorning').onclick=()=>{advance(S.min<6*60?6*60-S.min:1440-S.min+6*60);closeModal();SFX('morning')};
-}
-function questList(){
-  const L=[],rv=Object.values(S.rv).filter(Boolean).length;
-  L.push({k:'key',t:'뉴트랄리스 · 밤의 상인과의 거래',done:S.key,hint:`정보 쪽지를 모아 밤(20시~5시)에 광장 서남쪽 시장의 밤의 상인에게 팔자. 신뢰 ${S.trust}/5`});
-  L.push({k:'m',t:'크로마 · 마스터의 잃어버린 지시약',done:S.q.m>=2,hint:'크로마 숲의 지시약 마스터 이리스를 찾아가자.'});
-  L.push({k:'dex',t:'도감 채우기',done:dexCount()>=NSUB,hint:`지시약으로 물질을 확인해 도감에 등록하자 (${dexCount()}/${NSUB}). 4개, 8개마다 보조 기능이 열린다.`});
-  L.push({k:'a1',main:1,t:'아시디아 · 강물 되돌리기',done:S.q.a1>=3,s:S.q.a1,hint:['아시디아 호숫가(성 북쪽)의 마을 이장을 만나자.','물가에 서서 호수에 지시약을 떨어뜨려 보자.','탁한 물줄기를 거슬러 올라가 숨겨진 유입관을 찾자. 성 동문으로 나가 강 동쪽 기슭을 따라 북쪽으로.'][S.q.a1]});
-  L.push({k:'a2',main:1,t:'아시디아 · 무너지는 석영 성벽',done:S.q.a2>=4,s:S.q.a2,hint:banned()?`아시디아 출입 금지 중 (${S.banUntil}일차부터 가능)`:['다른 왕국의 문제를 먼저 해결하면 편지가 올지도 모른다.','아시디아 궁전 앞의 왕을 만나자.','아시디아 성 남쪽 화강암 광산 입구의 산 지킴이를 찾아가자.','얻은 성벽 재료를 아시디아 왕에게 가져가자.'][Math.min(3,S.q.a2)]});
-  L.push({k:'n',main:1,t:'뉴트랄리스 · 갈라진 강',done:S.q.n>=3,s:S.q.n,hint:['남쪽 다리 위에서 다투는 두 연합 단장을 만나자.','다른 쪽 단장의 이야기도 들어 보자.','서쪽 성 밖 합류 수문의 수문지기 오르텐을 만나자.'][Math.min(2,S.q.n)]});
-  L.push({k:'k',main:1,t:'알칼리아 · 락스 운하의 노란 안개',done:S.q.k>=3,s:S.q.k,hint:S.q.k===0?'알칼리아 운하 남쪽의 운하 기술자 알베를 만나자.':!S.gear?'서쪽 방독면 보급소의 미라에게 보호 장비를 받자.':'노란 안개 속 운하 남쪽 끝의 산성 폐수 유입관을 찾자.'});
-  L.push({k:'c',main:1,t:'크로마 · 색이 말해 주는 강',done:S.q.c>=2,s:S.q.c,hint:S.q.m<2?'먼저 마스터 이리스의 부탁(라벨 없는 지시약)을 들어주자.':S.q.c===0?'이리스에게 다시 말을 걸자.':rv<3?`세 물줄기의 색을 읽고 되돌리자 (${rv}/3). BTB 시냇물(서쪽), 페놀프탈레인 강(동쪽), 숨은 폭포(북쪽).`:'이리스에게 알리자.'});
-  L.push({k:'t',main:1,t:'테르미온 · 멈춘 중화 반응로',done:S.q.t>=2,s:S.q.t,hint:S.q.t===0?'테르미온 동쪽 반응로 앞의 발전소장 헤론을 만나자.':!S.handle?'밸브 핸들이 필요하다. 서쪽 벽돌 공장 앞 공구함을 찾아보자.':'헤론에게 말을 걸어 반응로를 가동하자.'});
-  L.push({k:'s1',t:'서브 · 속쓰린 상인',done:S.q.s1>=2,s:S.q.s1,hint:S.q.s1===0?'뉴트랄리스 시장의 과일 상인 마르코.':!S.antacid?'알칼리아 약국의 약사에게 제산제를 얻자.':'마르코에게 제산제를 가져다주자.'});
-  L.push({k:'s2',t:'서브 · 텃밭의 토양',done:S.q.s2>=2,s:S.q.s2,hint:'뉴트랄리스 성 밖 남서쪽 밭의 농부 테라.'});
-  L.push({k:'s3',t:'서브 · 요리사의 실험',done:S.q.s3>=2,s:S.q.s3,hint:'크로마 버섯 마을의 요리사 포포.'});
-  L.push({k:'co',t:'협동 · 봉인된 지하 수로',done:S.q.co>=2,s:S.q.co,hint:'뉴트랄리스 광장 북동쪽의 봉인된 문. 카드키, 지시약, 액성 지식이 모두 필요하다.'});
-  L.push({k:'tower',t:'균형의 탑 · 대륙 균형 장치',done:S.q.tower>=2,hint:'카드키와 균형의 파편 다섯 개를 모아 균형의 탑으로.'});
-  return L;
-}
-const PREF={tech:['n','c','a1','a2','k','t'],app:['c','n','a1','a2','k','t'],eng:['t','n','a1','a2','k','c']};
-// 다음 목표: k는 퀘스트 이름(길 안내가 쓴다), t는 화면에 보여 줄 문장
-const nextGoal=()=>goalInfo().t;
-function goalInfo(){
-  if(!S.role)return {k:'',t:''};
-  if(S.q.tower>=2)return {k:'',t:'대륙의 균형을 되찾았다. 자유롭게 둘러보자.'};
-  const Q=Object.fromEntries(questList().map(q=>[q.k,q]));
-  if(S.q.a2===1&&!banned())return {k:'a2',t:'아시디아 왕의 편지가 왔다. '+Q.a2.hint};
-  if(S.shards.length>=5)return S.key?{k:'tower',t:'균형의 탑으로 가서 대륙 균형 장치를 작동하자.'}:{k:'key',t:'카드키가 필요하다. '+Q.key.hint};
-  const pref=PREF[S.role].filter(k=>!(k==='a2'&&S.q.a2<1));
-  if(S.role==='app'&&S.q.m<2)return {k:'m',t:Q.m.hint+' (라벨 없는 병 구분)'};
-  const act=pref.find(k=>!Q[k].done&&Q[k].s>0);
-  if(act)return {k:act,t:Q[act].hint};
-  const nx=pref.find(k=>!Q[k].done);
-  if(nx)return {k:nx,t:Q[nx].hint};
-  return {k:'key',t:Q.key.hint};
-}
-function drawWorldMap(c){
-  const g=c.getContext('2d'),s=c.width/(MW*T);g.drawImage(worldMap(),0,0,c.width,c.height);
-  g.font='600 14px '+OVF;g.textAlign='center';
-  for(const z in ZONES){const [a,b,cc,d]=ZONES[z].r;const x=(a+cc+1)/2*T*s,y=(b+d+1)/2*T*s;g.fillStyle='rgba(18,22,26,.8)';const w=g.measureText(ZONES[z].name).width+10;g.fillRect(x-w/2,y-9,w,18);g.fillStyle='#f6efdf';g.fillText(ZONES[z].name,x,y+5)}
-  for(const n of npcs){if(!npcShown(n))continue;const m=markOf(n);if(!m)continue;g.fillStyle='#1e2320';g.fillRect(n.x*T*s-4,n.y*T*s-4,9,9);g.fillStyle=m==='?'?'#7fe0d0':'#ffe14d';g.fillRect(n.x*T*s-3,n.y*T*s-3,7,7)}
-  g.fillStyle='#ffffff';g.beginPath();g.arc((P.x+.5)*T*s,(P.y+.5)*T*s,6,0,7);g.fill();g.fillStyle='#e2574c';g.beginPath();g.arc((P.x+.5)*T*s,(P.y+.5)*T*s,4,0,7);g.fill();
-}
-function book(){
-  const role=ROLES[S.role],Ls=questList();
-  const zs=['n','a','k','c','t'];
-  const memo=S.q.m>=2||S.role==='app';
-  openModal(`<h2>도감 · 퀘스트</h2>
-  <h3>지도</h3><canvas id="mapc" width="608" height="480" aria-label="대륙 지도: 흰 점이 현재 위치, 노란 칸은 퀘스트가 있는 인물"></canvas>
-  <h3>나 · ${role.name}</h3><p class="cap">${role.ab}</p>
-  <h3>균형의 파편 ${S.shards.length}/5</h3><p>${Object.keys(SHARDS).map(k=>`<span class="ph ${S.shards.includes(k)?'neutral':''}" style="${S.shards.includes(k)?'':'background:#888'}">${SHARDS[k]}</span>`).join(' ')}</p>
-  <h3>퀘스트</h3><ul class="list">${Ls.map(q=>`<li class="${q.done?'done':''}"><span>${q.t}${q.done?'':`<br><span class="cap">${q.hint}</span>`}</span><span>${q.done?'해결':''}</span></li>`).join('')}</ul>
-  <h3>정보 쪽지 ${S.notes.length-S.sold.length}장 · 상인의 신뢰 ${S.trust}</h3>
-  ${S.notes.length?`<ul class="list">${S.notes.map(id=>`<li class="${S.sold.includes(id)?'done':''}"><span><span class="cap">[${noteInfo(id).src}]</span> ${noteText(id)}</span><span>${S.sold.includes(id)?'판매함':''}</span></li>`).join('')}</ul>`:'<p class="cap">아직 없다. 물질을 조사하거나 사람들의 이야기를 들으면 모인다.</p>'}
-  <h3>물질 도감 ${dexCount()}/${NSUB}</h3><ul class="list">${zs.flatMap(z=>Object.keys(SUBS).filter(k=>SUBS[k].z===z).map(k=>
-    `<li><span>${S.dex[k]?SUBS[k].n:'???'} <span class="cap">· ${ZONES[z].name}</span></span><span>${S.dex[k]?badge(SUBS[k].ph):''}</span></li>`)).join('')}</ul>
-  ${memo?`<h3>지시약 색 메모</h3><ul class="list">
-    <li><span>BTB 용액</span><span>산성 노랑 · 중성 초록 · 염기성 파랑</span></li>
-    <li><span>페놀프탈레인 용액</span><span>산성·중성 무색 · 염기성 붉은색</span></li>
-    <li><span>메틸 오렌지 용액</span><span>산성 붉은색 · 중성·염기성 노랑</span></li>
-    <li><span>리트머스 종이</span><span>산성: 푸른→붉은 · 염기성: 붉은→푸른</span></li>
-    <li><span>붉은 양배추즙</span><span>산성 붉은색 · 중성 보라 · 염기성 초록~노랑</span></li></ul>
-    <p class="cap">게임 속 색은 교과서의 단순화한 표를 따른다. 실제 지시약은 색이 바뀌는 pH 범위가 있어, 약한 산이나 염기에서는 중간색이 나올 수 있다.</p>`:''}`,true,'','book');
-  $('panel').insertAdjacentHTML('beforeend','<h3>과학 문제</h3><p class="cap">중화 반응을 얼마나 이해했는지 다섯 단계로 확인해 보자.'+(S.quiz?' 다섯 문제를 모두 풀었다.':'')+'</p><div class="ctrl"><button id="qz">'+(S.quiz?'다시 풀기':'문제 풀기')+'</button></div>');$('qz').onclick=()=>quiz(0);
-  drawWorldMap($('mapc'));
 }
 /* 과학 문제: 팀 문서의 '과학 문제' 탭을 고르기 문제로 옮겼다 */
 const QUIZ=[
@@ -632,28 +530,6 @@ function quiz(i){
   $('panel').querySelectorAll('[data-z]').forEach(b=>b.onclick=()=>{const k=+b.dataset.z;if(many){sel.has(k)?sel.delete(k):sel.add(k);b.setAttribute('aria-pressed',sel.has(k))}else{sel.clear();sel.add(k);check()}});
   if(many)$('zok').onclick=check;
 }
-function markOf(n){
-  switch(n.id){
-    case 'nova':return S.met.nova?'':'!';
-    case 'merchant':return S.notes.some(id=>!S.sold.includes(id))?'?':'';
-    case 'rosa':return S.q.n<2&&!S.rosa?'!':'';case 'ceru':return S.q.n<2&&!S.ceru?'!':'';
-    case 'orten':return S.q.n===2?'!':'';
-    case 'marco':return S.q.s1===0?'!':S.q.s1===1&&S.antacid?'?':'';
-    case 'terra':return S.q.s2<2?'!':'';
-    case 'elder':return S.q.a1===0?'!':'';
-    case 'king':return S.q.a2===1||S.q.a2===3?'?':'';
-    case 'keeper':return S.q.a2===2&&!banned()&&S.keeperDay!==S.day?'!':'';
-    case 'albe':return S.q.k===0?'!':'';
-    case 'mira':return S.q.k>=1&&!S.gear?'!':'';
-    case 'pharm':return S.q.s1===1&&!S.antacid?'!':'';
-    case 'iris':return S.q.m<2||S.q.c===0?'!':S.q.c===1&&Object.values(S.rv).every(Boolean)?'?':'';
-    case 'cook':return S.q.s3<2?'!':'';
-    case 'heron':return S.q.t===0?'!':S.q.t===1&&S.handle?'?':'';
-    case 'boss':return '!';
-  }
-  return '';
-}
-
 /* =========================================================
    시작 · 엔딩
    ========================================================= */
@@ -673,8 +549,9 @@ const INTRO=[['','다섯 왕국은 저마다 다른 물 위에 세워졌다.'],
   ['','테르미온은 산과 염기가 만날 때 나오는 열로 기차를 움직였다.'],
   ['','그 모두를 이어 주던 균형의 탑이, 어느 날 멈췄다.']],INTROC={0:'sky',1:'lake',2:'canal',3:'woods',4:'yard',5:'tower',6:0};
 function start(role){
-  const r=ROLES[role],keepI=(Math.random()<.5?1:-1)*(3+rnd(3));
-  Object.assign(S,S0(),{beam:0,role,I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral'});
+  const r=ROLES[role],keepI=(Math.random()<.5?1:-1)*(3+rnd(3)),lo=4+rnd(2),hi=lo+2+rnd(2),n=Math.random()<.5?3:5;
+  Object.assign(S,S0(),{beam:0,role,I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral',
+    kN:n,kState:n>3?'acid':'neutral',ci:Math.random()<.5?{h:hi,oh:lo}:{h:lo,oh:hi},doors:shuffle(ALLPH.slice())});
   Object.assign(P,{x:r.x,y:r.y,px:r.x*T,py:r.y*T,dir:'down',mv:null,step:0});
   CAM.init=0;P.gy=walkH(P.wx,P.wz);closeModal();SFX('begin');syncWorld();say([...INTRO,...r.hello],()=>zoneTitle(r.home),INTROC,{auto:1,skip:INTRO.length});
 }
@@ -689,7 +566,7 @@ function endPanel(){
   <p>대륙 전체의 H⁺와 OH⁻가 1 : 1로 돌아왔다. 그래도 아시디아의 호수는 산성, 알칼리아의 운하는 염기성, 크로마의 강은 저마다의 색 그대로다.</p>
   <p>균형이란 모든 것을 같게 만드는 것이 아니라, 서로 다른 것들이 공존하도록 조절하는 것이었다.</p>
   <ul class="list"><li><span>인물</span><span>${ROLES[S.role].name}</span></li><li><span>걸린 시간</span><span>${S.day}일</span></li><li><span>물질 도감</span><span>${dexCount()}/${NSUB}</span></li>
-  <li><span>해결한 서브·협동 퀘스트</span><span>${['s1','s2','s3','co'].filter(k=>S.q[k]>=2).length}/4</span></li><li><span>판 정보 쪽지</span><span>${S.sold.length}장</span></li></ul>
+  <li><span>왕국 퀘스트</span><span>${MAINQ.filter(q=>questDone(q)).length}/${MAINQ.length}</span></li><li><span>직접 해결한 서브·협동 퀘스트</span><span>${SUBQ.filter(k=>questDone(k)&&!S.auto.includes(k)).length}/${SUBQ.length}</span></li><li><span>막아 낸 돌발 퀘스트</span><span>${S.evW}번</span></li><li><span>판 정보 쪽지</span><span>${S.sold.length}장</span></li></ul>
   <div class="ctrl"><button id="stay" class="main">계속 둘러보기</button><button id="again">다른 인물로 처음부터</button></div>`,false);
   $('stay').onclick=closeModal;$('again').onclick=()=>{closeModal();S.role=null;title()};
 }
@@ -697,7 +574,8 @@ function endPanel(){
 /* =========================================================
    이어하기 · 시작
    ========================================================= */
-const SAVE=['quiz','role','day','min','nextDrift','I','inv','key','handle','gear','antacid','stones','garden','gday','dex','notes','sold','trust','mday','q','aState','rosa','ceru','rv','banUntil','keeperDay','bottles','shards','zone','miles','met','toolTaken','litDay','coGlyph','bossOn'];
+const SAVE=['quiz','role','day','min','nextDrift','I','inv','key','handle','gear','antacid','stones','garden','gday','dex','notes','sold','trust','mday','q','aState','rosa','ceru','rv','banUntil','keeperDay','bottles','shards','zone','miles','met','litDay','coGlyph','bossOn',
+  'kState','kN','kc','dig','fixed','marble','thermo','temps','ci','cn','doors','fl','sol','wit','proof','mail','postOn','bot','holes','ev','evN','evW','evT','evSeen','auto','track'];
 window.claude?.hot?.snapshot?.(()=>({S:Object.fromEntries(SAVE.map(k=>[k,S[k]])),P:{x:P.x,y:P.y,dir:P.dir}}));
 let booted=0;
 function boot(d){
@@ -706,6 +584,7 @@ function boot(d){
     const f=S0();
     for(const k of SAVE)if(s[k]!==undefined)S[k]=(s[k]&&typeof s[k]==='object')?JSON.parse(JSON.stringify(s[k])):s[k];
     S.inv={...f.inv,...S.inv};S.q={...f.q,...S.q};S.rv={...f.rv,...S.rv};S.met=S.met||{};
+    if(S.q.t>=2&&S.q.t2===0)S.postOn=true;                 // 편지를 받기 전에 끊겼으면 집배원이 역에서 기다린다
     const p=d.P||{};if(Number.isInteger(p.x)&&Number.isInteger(p.y)&&passable(p.x,p.y)){P.x=p.x;P.y=p.y}else{P.x=ROLES[s.role].x;P.y=ROLES[s.role].y}
     if(DIRS[p.dir]){P.dir=p.dir;P.ang=YAW[p.dir]}
     if(S.bossOn&&S.q.tower<2){S.bossOn=false}

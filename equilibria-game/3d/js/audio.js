@@ -130,7 +130,7 @@ function auTick(){
 
 /* ---------- 환경음: 바람, 물, 새, 풀벌레, 공장, 기차 ---------- */
 function auLoops(){const x=AU.x,lp=(k,type,f,q,r=1)=>{const s=x.createBufferSource(),g=AU.G(0,AU.amb);s.buffer=AU.B[k];s.loop=true;if(AU.B[k].end)s.loopEnd=AU.B[k].end;s.playbackRate.value=r;const F=AU.F(type,f,q,g);s.connect(F);s.start(0,Math.random()*2);return {g:g.gain,f:F.frequency}};
-  AU.L={wind:lp('pink','bandpass',420,.8),leaf:lp('white','highpass',4200,.4,.8),water:lp('white','bandpass',900,.6,.6),wat2:lp('pink','bandpass',2100,1.1,1.2),fall:lp('brown','lowpass',1500,.3),cric:lp('cricket','highpass',2500,.3),hum:lp('brown','lowpass',95,.8,.7),gas:lp('white','highpass',5200,.5)}}
+  AU.L={wind:lp('pink','bandpass',420,.8),leaf:lp('white','highpass',4200,.4,.8),water:lp('white','bandpass',900,.6,.6),wat2:lp('pink','bandpass',2100,1.1,1.2),fall:lp('brown','lowpass',1500,.3),cric:lp('cricket','highpass',2500,.3),hum:lp('brown','lowpass',95,.8,.7),gas:lp('white','highpass',5200,.5),rain:lp('white','bandpass',3400,.35,.9)}}
 const panOf=(px,pz)=>{const dx=px-P.wx,dz=pz-P.wz,l=Math.hypot(dx,dz)||1;return (dx*Math.cos(CAM.y)-dz*Math.sin(CAM.y))/l*Math.min(1,l/5)*.7};
 function auWorld(dt,now){
   const L=AU.L,set=(l,v,k=.5)=>l.g.setTargetAtTime(v,now,k),z=S.role?S.zone:'n',ex=EYE.x,ez=EYE.z,nt=S.role&&isNight(),B=AU.B;
@@ -140,7 +140,7 @@ function auWorld(dt,now){
   const wf=Math.pow(clamp(1-w/7,0,1),1.6),ff=Math.pow(clamp(1-f/13,0,1),1.5);
   set(L.wind,AU.gust*({a:.42,t:.24,k:.26,c:.16,n:.17}[z]||.2),1.2);L.wind.f.setTargetAtTime(300+AU.gust*380,now,1.4);set(L.leaf,AU.gust*({c:.05,n:.022}[z]||.004),1.1);
   set(L.water,wf*.2+ff*.1);set(L.wat2,wf*(.1+Math.random()*.07)+ff*.16,.12);set(L.fall,ff*1.5);
-  set(L.cric,nt?({n:.09,c:.13,a:.06,k:.035,t:.02}[z]||0):0,2);set(L.hum,({t:S.q.t>=2?.3:.17,k:.1}[z]||0),1.5);
+  set(L.rain,RN.k*.13,.5);set(L.cric,nt?({n:.09,c:.13,a:.06,k:.035,t:.02}[z]||0):0,2);set(L.hum,({t:S.q.t>=2?.3:.17,k:.1}[z]||0),1.5);
   const gd=Math.hypot(ex-64,ez-41);set(L.gas,S.q.k<3?Math.pow(clamp(1-gd/12,0,1),1.4)*.07:0);
   if((AU.bird-=dt)<0){AU.bird=(z==='c'?1.4:2.6)+Math.random()*5;const v=.05+Math.random()*.09,pan=Math.random()*1.6-.8;
     if(!nt&&(z==='c'||z==='n'||z==='k'&&Math.random()<.35)||!S.role)hit('bird'+rnd(4),{v,pan,r:.86+Math.random()*.3,to:AU.amb,wet:.25});else if(nt&&z==='c'&&Math.random()<.3)hit('owl',{v:.16,pan,r:.95+Math.random()*.1,to:AU.amb,wet:.4});else if(z==='t'&&Math.random()<.4)hit('hiss',{v:.07,pan,r:.8+Math.random()*.4,to:AU.amb,wet:.2})}
@@ -150,7 +150,7 @@ function auWorld(dt,now){
   const cd=Math.hypot(P.wx-38,P.wz-50);if((AU.tk+=dt)>1){AU.tk=0;AU.ti=!AU.ti;const v=Math.pow(clamp(1-cd/14,0,1),1.3)*.3;if(v>.01)hit(AU.ti?'i':'o',{v,pan:panOf(38,50),to:AU.amb,wet:.12})}
   const h=Math.floor(S.min/60);if(h!==AU.h){if(AU.h>=0&&!S.modal&&(z==='t'||h===6||h===20))for(let i=0;i<(h===6||h===20?2:1);i++)hit('big',{t:now+.05+i*1.7,v:z==='t'?.2:.09,pan:panOf(38,50),to:AU.amb,wet:.3});AU.h=h}
   // 기차
-  if(S.q.t>=2&&cars[0]){const c=cars[0].position,d=Math.hypot(c.x-ex,c.z-ez),v=Math.pow(clamp(1-d/17,0,1),1.5);if(v>.01){for(;AU.chug<now+.25;AU.chug=Math.max(AU.chug,now)+.23){AU.cn=((AU.cn||0)+1)%4;hit('chuf',{t:Math.max(AU.chug,now),v:v*(AU.cn?.2:.34),r:.9+Math.random()*.12,pan:panOf(c.x,c.z),to:AU.amb,wet:.1})}
+  if(S.q.t2>=2&&cars[0]){const c=cars[0].position,d=Math.hypot(c.x-ex,c.z-ez),v=Math.pow(clamp(1-d/17,0,1),1.5);if(v>.01){for(;AU.chug<now+.25;AU.chug=Math.max(AU.chug,now)+.23){AU.cn=((AU.cn||0)+1)%4;hit('chuf',{t:Math.max(AU.chug,now),v:v*(AU.cn?.2:.34),r:.9+Math.random()*.12,pan:panOf(c.x,c.z),to:AU.amb,wet:.1})}
     if((AU.wh-=dt)<0){AU.wh=26+Math.random()*22;hit('toot',{v:v*.2,pan:panOf(c.x,c.z),to:AU.amb,wet:.35})}}}
   if(S.q.tower>=2&&(AU.bell-=dt)<0){AU.bell=1.2+Math.random()*2.4;const v=clamp(1-Math.hypot(P.wx-38.5,P.wz-28.5)/15,0,1)*.07;if(v>.005)hit('glass',{f:mHz(74+[0,2,4,7,9,12,14][rnd(7)]),v,pan:panOf(38.5,28.5),to:AU.amb,wet:.3})}
 }

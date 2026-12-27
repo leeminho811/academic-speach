@@ -2,24 +2,49 @@
    길 안내: 목표 찾기 · 바닥의 금빛 화살표 · 목표의 빛기둥 · 작은 지도
    ========================================================= */
 const NAV={on:true,t:0,mt:0,kt:3,key:'',goal:null,D:new Int32Array(MW*MH),pts:[],len:[],L:0,cell:-1,far:0,a:0};
-const objOf=k=>{const o=objs.find(o=>o.k===k);return o&&{x:o.x+o.w/2,z:o.y+o.h/2,r:[o.x,o.y,o.x+o.w-1,o.y+o.h-1]}};
+const objOf=(k,f=()=>1)=>{const o=objs.find(o=>o.k===k&&f(o));return o&&{x:o.x+o.w/2,z:o.y+o.h/2,r:[o.x,o.y,o.x+o.w-1,o.y+o.h-1]}};
 const npcOf=id=>{const n=NPCI[id];return n&&npcShown(n)?{x:n.px/T+.5,z:n.py/T+.5,r:[n.x,n.y,n.x,n.y]}:null};
+// 지금 자리에서 걸어서 갈 수 있는 칸. 길이 열리거나 막힐 때만 다시 센다
+const WLK={k:'',m:new Uint8Array(MW*MH)};
+function walkSet(){
+  const k=[S.gear,banned(),S.q.n>=3,S.q.c1>=3].join(),m=WLK.m,s=P.y*MW+P.x;if(k===WLK.k&&m[s])return m;
+  WLK.k=k;m.fill(0);m[s]=1;const q=[[P.x,P.y]];
+  while(q.length){const [x,y]=q.pop();for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){const a=x+i,b=y+j;if(!inB(a,b)||m[b*MW+a])continue;const w=blockedWhy(a,b);if(w&&!(w==='npc'&&npcAt(a,b).wander))continue;m[b*MW+a]=1;q.push([a,b])}}
+  return m;
+}
 // 물가: 수역 b의 칸 가운데 걸어서 닿을 수 있는 가장 가까운 칸
-function shoreOf(b){let m=null,d=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(wb[y][x]!==b)continue;const e=Math.hypot(x+.5-P.wx,y+.5-P.wz);if(e<d&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>passable(x+i,y+j))){d=e;m={x:x+.5,z:y+.5,r:[x,y,x,y]}}}return m}
-const subOf=()=>{let m=null,d=1e9;for(const o of objs){if(o.k!=='sub'||S.dex[o.sid])continue;const e=Math.hypot(o.x-P.x,o.y-P.y);if(e<d){d=e;m={x:o.x+.5,z:o.y+.5,r:[o.x,o.y,o.x,o.y]}}}return m};
+function shoreOf(b){let m=null,d=1e9;const W=walkSet();for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(wb[y][x]!==b)continue;const e=Math.hypot(x+.5-P.wx,y+.5-P.wz);if(e<d&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>inB(x+i,y+j)&&W[(y+j)*MW+x+i])){d=e;m={x:x+.5,z:y+.5,r:[x,y,x,y]}}}return m}
+const subOf=()=>{let m=null,d=1e9;for(const o of objs){if(o.k!=='sub'||S.dex[o.sid])continue;const e=Math.hypot(o.x-P.x,o.y-P.y);if(e<d){d=e;m={x:o.x+.5,z:o.y+.5,r:[o.x,o.y,o.x,o.y]}}}return m||(S.dex.nriver?null:shoreOf(SUBS.nriver.water))};
+const nearest=L=>L.filter(Boolean).reduce((m,g)=>!m||Math.hypot(g.x-P.wx,g.z-P.wz)<Math.hypot(m.x-P.wx,m.z-P.wz)?g:m,null);
 // 지금 목표가 가리키는 사람이나 물건
-function goalPos(){
-  const k=goalInfo().k,q=S.q;
+const goalPos=()=>posOf(goalInfo().k);
+function posOf(k){
+  const q=S.q,E=S.ev;
   switch(k){
-    case 'key':return S.notes.length===S.sold.length?subOf():isNight()?npcOf('merchant'):objOf('ninn');
-    case 'm':return npcOf('iris');
     case 'a1':return banned()?null:q.a1===0?npcOf('elder'):q.a1===1?shoreOf('alake'):objOf('apipe');
-    case 'a2':return banned()?null:npcOf(q.a2===2?'keeper':'king');
+    case 'a2':return banned()?null:angry()?objOf('ninn'):npcOf(q.a2===2?'keeper':'king');
+    case 'k1':return q.k1===0?npcOf('water'):q.k1===1?shoreOf('koasis'):q.k1===2?objOf('kchan',o=>o.v===S.dig):S.gear?objOf('kware'):npcOf('mira');
+    case 'k2':return q.k2===1?npcOf('quarry'):objOf('kchan',o=>o.v===S.fixed);
+    case 'c1':return q.c1===0?npcOf('iris'):q.c1===2?objOf('cgate'):nearest([!S.cn.w&&shoreOf('cwest'),!S.cn.e&&shoreOf('ceast')]);
+    case 'c2':{const i=nextDoor();return i<0?npcOf('iris'):objOf('cdoor',o=>o.v===i)}
+    case 't':return q.t===0?npcOf('driver'):objOf('treactor');
+    case 't2':return npcOf(q.t2===0?'post':'cargo');
+    case 'j':return npcOf(q.j===1&&!S.wit.c?'iris':q.j===1&&!S.wit.t?'driver':'judge');
+    case 'tower':return objOf('ntower');
+    case 'key':return S.notes.length===S.sold.length?subOf():isNight()?npcOf('merchant'):objOf('ninn');
+    case 'inn':return objOf('ninn');
+    case 'm':return npcOf('iris');
+    case 'dex':return subOf();
+    case 's1':return npcOf(q.s1===1&&!S.antacid?'pharm':'marco');
+    case 's2':return npcOf('terra');case 's3':return npcOf('cook');case 's4':return npcOf('kid');
     case 'n':return npcOf(q.n>=2?'orten':S.rosa?'ceru':'rosa');
     case 'k':return q.k===0?npcOf('albe'):S.gear?objOf('kpipe'):npcOf('mira');
-    case 'c':{if(q.m<2||q.c===0)return npcOf('iris');let m=null,d=1e9;for(const r of ['btb','phe','mo'])if(!S.rv[r]){const s=shoreOf('c'+r),e=s?Math.hypot(s.x-P.wx,s.z-P.wz):1e9;if(e<d){d=e;m=s}}return m||npcOf('iris')}
-    case 't':return q.t>0&&!S.handle?objOf('ttool'):npcOf('heron');
-    case 'tower':return objOf('ntower');
+    case 'c':return q.c===0||S.rv.mo&&S.rv.phe?npcOf('iris'):nearest([!S.rv.mo&&shoreOf('cmo'),!S.rv.phe&&shoreOf('cphe')]);
+    case 'h':return q.h===0||S.handle?npcOf('heron'):posOf(q.t<2?'t':'t2');
+    case 'co':return S.key?objOf('nseal'):posOf('key');
+    // 돌발 퀘스트: 아직 살펴보지 않은 곳 가운데 가까운 곳
+    case 'ev':return E.k==='cart'?npcOf('carter'):E.k==='meter'?nearest(E.pair.filter(z=>!E.ok.includes(z)).map(z=>objOf('phm',o=>o.z===z))):
+      nearest([0,1,2,3,4].filter(v=>!E.chk[v]).map(v=>objOf('kgut',o=>o.v===v)))||nearest([0,1,2,3,4].filter(v=>!E.cov[v]).map(v=>objOf('kgut',o=>o.v===v&&o.m==='marble')));
   }
   return null;
 }
@@ -56,7 +81,7 @@ function makeGuide(){
 }
 function stepGuide(dt,tm){
   if(!chevM||!S.role){if(chevM)chevM.visible=colM.visible=padM.visible=false;return}
-  if((NAV.t-=dt)<0){NAV.t=.35;const g=goalPos(),k=g?[...g.r,S.gear,S.banUntil,S.q.n>=3].join():'';if(k!==NAV.key){NAV.key=k;NAV.cell=-1;if(g)goalField(g);else{NAV.pts=[];NAV.L=0}}NAV.goal=g}
+  if((NAV.t-=dt)<0){NAV.t=.35;const g=goalPos(),k=g?[...g.r,S.gear,S.banUntil,S.q.n>=3,S.q.c1>=3,S.q.j,S.postOn,S.ev?.k].join():'';if(k!==NAV.key){NAV.key=k;NAV.cell=-1;if(g)goalField(g);else{NAV.pts=[];NAV.L=0}}NAV.goal=g}
   const c=P.y*MW+P.x;if(NAV.goal&&c!==NAV.cell){NAV.cell=c;goalPath()}
   const G=NAV.goal,show=NAV.on&&G&&!S.talk&&!S.modal&&CIN.m==='f';NAV.far=G?Math.hypot(G.x-P.wx,G.z-P.wz):0;
   NAV.a=lerp(NAV.a,show?1:0,1-Math.exp(-dt*(show?3:9)));

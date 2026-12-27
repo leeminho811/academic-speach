@@ -345,7 +345,7 @@ function buildChar(look,one){
   // 가까이서 보는 정밀한 모델과 멀리서 보는 간단한 모델이 뼈대 하나를 함께 쓴다
   for(const [G1,far] of one||!QL.det?[[G,0]]:[[G,0],[charGeo(look,QL.det-1).G,1]])for(const k in G1){let mt;if(k==='face'){if(far)continue;const t=faceTex(look,o,X).clone();t.needsUpdate=true;mt=face=patch(new THREE.MeshStandardMaterial({map:t,transparent:true,depthWrite:false,roughness:.5,envMapIntensity:.45,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),{key:'face',see:false,map:'#include <map_fragment>\nrgT=.8;'})}else mt=matOf(k,true);
     const m=new THREE.SkinnedMesh(G1[k],mt);if(k!=='face')lod[far].push(m);m.visible=!far;m.bind(sk,I);m.frustumCulled=false;m.castShadow=k!=='g'&&k!=='face';m.receiveShadow=true;m.renderOrder=k==='g'?3:k==='face'?1:0;g.add(m)}
-  if(X.includes('cape'))g.scale.setScalar(1.24);
+  if(X.includes('cape'))g.scale.setScalar(1.24);if(o.sz)g.scale.setScalar(o.sz);
   return {g,b,sk,face,lod,far:0,robe:!!o.robe,ps:o.ps||'relax',item:Object.keys(ITEMS).some(k=>X.includes(k)),h:{tall:1.74,chef:1.62,top:1.56,hood:1.48,mush:1.53,crown:1.5,helm:1.6}[o.hat]||1.46,yaw:0,pit:0,bk:1+Math.random()*3,fr:-1,q:{},run:0};
 }
 

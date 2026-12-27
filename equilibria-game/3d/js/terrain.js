@@ -13,7 +13,8 @@ const tAt=(x,y)=>{const i=Math.floor(x),j=Math.floor(y);return inB(i,j)?map[j][i
 const bodyAt=(()=>{const g=[];for(let y=0;y<MH;y++){g.push([]);for(let x=0;x<MW;x++){let b=wb[y][x]&&map[y][x]!=='F'?wb[y][x]:'';
   if(map[y][x]==='b'){out:for(let d=1;d<4;d++)for(const [dx,dy] of [[-1,0],[0,-1],[0,1],[1,0]]){const a=x+dx*d,c=y+dy*d;if(inB(a,c)&&map[c][a]==='w'){b=wb[c][a];break out}}}g[y].push(b)}}
   return (x,y)=>{const i=Math.floor(x),j=Math.floor(y);return inB(i,j)?g[j][i]:''}})();
-const NATURAL={alake:1,ariver:1,amurk:1,cbtb:1,cphe:1,cmo:1};
+const NATURAL={alake:1,ariver:1,amurk:1,cbtb:1,cphe:1,cmo:1,koasis:1,cwest:1,ceast:1};
+const sandAt=(x,y)=>tAt(x,y)==='s';                         // 알칼리아 남쪽의 모래땅
 
 let dMt,dWa,dLa,dSo;                                        // 산 안쪽 깊이, 물 안쪽 깊이, 물까지 거리, 북쪽 빈터에서 남으로 떨어진 거리
 const smin=(a,b,k)=>{const h=Math.max(k-Math.abs(a-b),0)/k;return Math.min(a,b)-h*h*k*.25};
@@ -28,7 +29,7 @@ const W8=new Float32Array(GW*GH*8),TN3=new Float32Array(GW*GH*3);
 function makeHeights(){
   const mI=new Uint8Array(GW*GH),wI=new Uint8Array(GW*GH),lI=new Uint8Array(GW*GH),wx=new Float32Array(GW*GH),wy=new Float32Array(GW*GH);
   for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){
-    const x=i/GR-MG,y=j/GR-MG,k=gi(i,j),z=zoneAt(x,y),built=cityAt(x,y)||z==='k'||z==='t';
+    const x=i/GR-MG,y=j/GR-MG,k=gi(i,j),z=zoneAt(x,y),built=cityAt(x,y)||z==='k'&&y<46||z==='t';
     const near=bodyAt(x,y)||bodyAt(x+.5,y)||bodyAt(x-.5,y)||bodyAt(x,y+.5)||bodyAt(x,y-.5);
     const amp=near?(NATURAL[near]?.7:0):built?.12:.85;
     wx[k]=x+1e-3+(fbm(x*.9+40,y*.9+40,201,3)-.5)*amp;wy[k]=y+1e-3+(fbm(x*.9+80,y*.9+20,203,3)-.5)*amp;
@@ -55,8 +56,8 @@ function makeHeights(){
       const b=bodyAt(wx[k],wy[k]);h=-.16-(b==='amurk'?.16:.5)*smooth(0,NATURAL[b]?.9:.3,dWa[k]);
     }else{
       const pathy=t==='p'||t==='r'?.35:1;
-      h=(fbm(x*.28,y*.28,221,4)-.5)*AMP[z]*(city?.12:1)*pathy*(1-flatAt(x,y));
-      if(z==='a'&&!city)h+=(Math.sin(y*.9+x*.35+fbm(x*.3,y*.3,223,2)*5)*.5+.5)*.16*(1-flatAt(x,y))*pathy;
+      h=(fbm(x*.28,y*.28,221,4)-.5)*(t==='s'?.4:AMP[z])*(city?.12:1)*pathy*(1-flatAt(x,y));
+      if(z==='a'&&!city||t==='s')h+=(Math.sin(y*.9+x*.35+fbm(x*.3,y*.3,223,2)*5)*.5+.5)*.16*(1-flatAt(x,y))*pathy;
       const b=dLa[k];if(b<1.1){const nb=NATURAL[bodyAt(x+.9,y)||bodyAt(x-.9,y)||bodyAt(x,y+.9)||bodyAt(x,y-.9)];h=lerp(nb?-.06:.02,h,smooth(0,nb?1:.5,b))}
       if(t==='f')h+=Math.sin(y*12.56)*.05+.03;
     }
@@ -77,6 +78,7 @@ function makeHeights(){
       if(z==='n'){w('rock',st);w('grass',1-st);col(k,n>.5?'#8fae5a':'#7f9f52');g=(1-st)*.75}
       else if(z==='c'){w('rock',st*.8);w('grass',1-st*.8);col(k,n>.5?'#5f8f4c':'#4f7f46');g=(1-st)*.8}
       else if(z==='a'){w('rock',.35+st*.65);w('sand',.65-st*.65);col(k,n>.5?'#d9a878':'#c08a62')}
+      else if(z==='k'&&y>45.5){w('sand',.75-st*.6);w('rock',.25+st*.6);col(k,n>.5?'#e6d3ad':'#cdb48a')}
       else if(z==='k'){w('salt',1-st*.7);w('rock',st*.7);col(k,n>.5?'#c2c9ca':'#a9b2b6')}
       else{w('rock',1);col(k,n>.5?'#6b615b':'#544c49')}
     }else if(wI[k]||bodyAt(x,y)){
@@ -87,11 +89,13 @@ function makeHeights(){
       else{w('grass',1);col(k,n>.5?'#8da65a':'#75944b');g=1}
     }else if(z==='c'){if(t==='p'){w('dirt',1);col(k,'#947b5e')}else{w('grass',.9);w('dirt',.1);col(k,n>.5?'#5c8a4a':'#46743f');g=1}}
     else if(z==='a'){if(city||t==='p'){w('slab',.75);w('sand',.25);col(k,t==='p'?'#c99f6c':'#d2b07c')}else{w('sand',1);col(k,n>.5?'#e8c48a':'#dcb277');const d=dLa[k];g=d<2.4?smooth(2.4,.5,d)*.55*(n>.4?1:.2):0}}
+    else if(t==='s'){w('sand',1);col(k,n>.5?'#eed6a6':'#e2c48e');const d=dLa[k];g=d<2?smooth(2,.4,d)*.6*(n>.4?1:.25):0}
+    else if(z==='k'&&y>45){w('sand',.6);w('slab',.4);col(k,'#d8c6a0')}
     else if(z==='k'){if(t==='p'){w('dirt',.55);w('tile',.45);col(k,'#8d979d')}else{w('tile',1);col(k,'#b4bfc4')}}
     else{w('cobble',1);col(k,t==='p'?'#a3917f':'#8d847c');if(n>.62&&t==='g')g=.12}
     if(x<2.2&&z==='c'||0)g*=1;
     // 물가는 흙·젖은 모래
-    if(!wI[k]&&!mI[k]&&dLa[k]<.42&&(z==='c'||z==='a'||(z==='n'&&!city))){W8[k*8]*=.25;w('dirt',.7);TN3[k*3]*=.72;TN3[k*3+1]*=.7;TN3[k*3+2]*=.68;g*=.35}
+    if(!wI[k]&&!mI[k]&&dLa[k]<.42&&(z==='c'||z==='a'||t==='s'||(z==='n'&&!city))){W8[k*8]*=.25;w('dirt',.7);TN3[k*3]*=.72;TN3[k*3+1]*=.7;TN3[k*3+2]*=.68;g*=.35}
     GD[k]=g;
   }
   // 풀이 자라면 안 되는 곳: 건물 밑, 물체 자리
@@ -106,7 +110,7 @@ function walkH(x,z){const i=Math.floor(x),j=Math.floor(z);if(inB(i,j)&&map[j][i]
 const terrain=new THREE.Group();
 function makeHeightTex(){
   const d=new Uint16Array(GW*GH*4),H=THREE.DataUtils.toHalfFloat;
-  for(let k=0;k<GW*GH;k++){const x=(k%GW)/GR-MG,y=Math.floor(k/GW)/GR-MG,z=zoneAt(x,y);d[k*4]=H(HF[k]);d[k*4+1]=H(GD[k]);d[k*4+2]=H({n:.62,c:1,a:.8,k:0,t:.34}[z]*(cityAt(x,y)?.6:1));d[k*4+3]=H({n:0,c:1,a:2,k:2,t:2}[z])}
+  for(let k=0;k<GW*GH;k++){const x=(k%GW)/GR-MG,y=Math.floor(k/GW)/GR-MG,z=zoneAt(x,y);d[k*4]=H(HF[k]);d[k*4+1]=H(GD[k]);d[k*4+2]=H((z==='k'&&y>47?.85:{n:.62,c:1,a:.8,k:0,t:.34}[z])*(cityAt(x,y)?.6:1));d[k*4+3]=H({n:0,c:1,a:2,k:2,t:2}[z])}
   const t=new THREE.DataTexture(d,GW,GH,THREE.RGBAFormat,THREE.HalfFloatType);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
   U.hTex.value=t;U.hSize.value.set(MG,MG,GR/GW,GR/GH);
 }
@@ -162,8 +166,8 @@ function buildTerrain(){
 /* =========================================================
    물 (Water Shader): 물결 노멀 · 물가 거품 · 깊이색 · 반사
    ========================================================= */
-const BODIES=['alake','ariver','amurk','nW','nE','kcanal','cbtb','cphe','cmo','tcanal'];
-const FLOW={alake:[.12,.05],ariver:[.25,.5],amurk:[-.7,0],nW:[.6,0],nE:[.6,0],kcanal:[0,.35],cbtb:[0,.7],cphe:[0,.7],cmo:[0,.3],tcanal:[0,.25]};
+const BODIES=['alake','ariver','amurk','nW','nE','kcanal','cbtb','cphe','cmo','tcanal','koasis','cwest','ceast'],NB=BODIES.length;
+const FLOW={alake:[.12,.05],ariver:[.25,.5],amurk:[-.7,0],nW:[.6,0],nE:[.6,0],kcanal:[0,.35],cbtb:[0,.7],cphe:[0,.7],cmo:[0,.3],tcanal:[0,.25],koasis:[.1,.05],cwest:[.6,0],ceast:[-.6,0]};
 // [얕은 색, 깊은 색, 얼룩 색, 얼룩 방식(0없음 1탁함 2노랑·파랑 3하류만), 불투명도] · null이면 마른 바닥
 function waterLook(b){
   switch(b){
@@ -175,6 +179,9 @@ function waterLook(b){
     case 'cbtb':return S.rv.btb?['#5fce6d','#1f8a40','#ffffff',0,.74]:['#efcf28','#d9b414','#2563c9',2,.9];
     case 'cphe':return S.rv.phe?['#dff1f7','#9fc8d8','#ffffff',0,.42]:['#dff1f7','#a9cedc','#e2307a',3,.55];
     case 'cmo':return S.rv.mo?['#ffdc4a','#e0ac14','#ffffff',0,.8]:['#f2643a','#c83c18','#ffffff',0,.86];
+    case 'koasis':return S.q.k1>=5?['#8fe3e8','#2584b4','#ffffff',0,.6]:['#cfc9ae','#8f8a68','#eeead6',1,.94];
+    case 'cwest':return S.q.tower>=2?['#5fce6d','#1f8a40','#ffffff',0,.74]:['#5f96ea','#1f55bd','#ffffff',0,.84];
+    case 'ceast':return S.q.tower>=2?['#5fce6d','#1f8a40','#ffffff',0,.74]:['#f6dd48','#d9b414','#ffffff',0,.86];
     default:return ['#3f7d80','#1c4246','#ffffff',0,.82];
   }
 }
@@ -199,7 +206,7 @@ function buildWater(){
   patch(m,{key:'wat',noise:1,see:false,uni:{...WU,uHT:U.hTex,uHS:U.hSize,uHor:U.horC,uSky:U.skyC},
     vp:'attribute vec2 aF;attribute float aB;varying vec2 vF;varying float vB;varying vec4 vRP;uniform mat4 uRM;uniform float uWat;',
     vert:'vF=aF;vB=aB;float wv=sin(position.x*2.1+uTime*1.6)*cos(position.z*1.7+uTime*1.2);transformed.y+=wv*.022*uWat*uWind;vRP=uRM*vec4(transformed,1.);',
-    fp:`varying vec2 vF;varying float vB;varying vec4 vRP;uniform vec3 uS[10],uD[10],uM[10],uK[10];uniform sampler2D uHT,uRT;uniform vec4 uHS;uniform vec3 uHor,uSky;uniform float uRO,uWat;float foam,cau;vec3 wN;
+    fp:`varying vec2 vF;varying float vB;varying vec4 vRP;uniform vec3 uS[${NB}],uD[${NB}],uM[${NB}],uK[${NB}];uniform sampler2D uHT,uRT;uniform vec4 uHS;uniform vec3 uHor,uSky;uniform float uRO,uWat;float foam,cau;vec3 wN;
       // 방향이 다른 잔물결 여섯 겹을 더하고, 노이즈로 일그러뜨려 규칙을 지운다
       vec3 wnor(vec2 p){float t=uTime;vec2 g=vec2(0.);p+=vec2(vns(p*.9+vF*t*.3),vns(p*.9+9.-vF*t*.25))*.9-vF*t*.55;float f=2.3,a=.075;vec2 d=normalize(vec2(.8,.6));
         for(int i=0;i<6;i++){float ph=dot(d,p)*f+t*(1.1+float(i)*.35);g+=d*cos(ph)*a*(.6+.4*sin(ph*.37));d=normalize(vec2(d.x*.36-d.y*.93,d.x*.93+d.y*.36)+.12);f*=1.42;a*=.86;}
@@ -229,7 +236,7 @@ function buildWater(){
   for(let j=0;j<SG;j++)for(let i=0;i<SX;i++)for(const [a,c] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]){fp.push(...P2[j+c][i+a]);fu.push((i+a)/SX,(j+c)/SG)}
   const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.setAttribute('uv',new THREE.Float32BufferAttribute(fu,2));fg.computeVertexNormals();
   const fm=patch(new THREE.MeshStandardMaterial({roughness:.25,transparent:true,side:THREE.DoubleSide,envMapIntensity:1.2}),{key:'fall',noise:1,see:false,uni:WU,vp:'varying vec2 vFu;',vert:'vFu=uv;',
-    fp:'varying vec2 vFu;uniform vec3 uS[10],uD[10];uniform float uWat;',
+    fp:`varying vec2 vFu;uniform vec3 uS[${NB}],uD[${NB}];uniform float uWat;`,
     // 세로로 길게 늘인 물줄기 세 겹을 빠르기를 달리해 흘려보낸다. 아래로 갈수록 하얗게 부서진다
     map:`float fv=vFu.y,fx=vFu.x+(vns(vec2(vFu.x*5.,fv*2.2-uTime*.9))-.5)*.07;
       float s1=vns(vec2(fx*44.,fv*1.5-uTime*1.9)),s2=vns(vec2(fx*18.+7.,fv*.8-uTime*1.3)),s3=vns(vec2(fx*90.,fv*3.-uTime*3.3)),sq=s1*.42+s2*.4+s3*.22;

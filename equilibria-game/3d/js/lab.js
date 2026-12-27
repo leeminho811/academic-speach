@@ -47,6 +47,7 @@ function silhou(g,W,H,y,c,L){
     else if(t==='glass'){g.rect(l,y-h*.4,w,h*.4);g.ellipse(x,y-h*.4,w/2,h*.6,0,Math.PI,0);g.rect(x-1.5,p-9,3,10)}
     else if(t==='chim'){g.moveTo(l,y);g.lineTo(l+w*.2,p);g.lineTo(l+w*.8,p);g.lineTo(l+w,y);g.rect(l+w*.08,p-4,w*.84,6)}
     else if(t==='saw'){g.rect(l,p+h*.36,w,h*.64);for(let i=0;i<3;i++){const a=l+w*i/3;g.moveTo(a,p+h*.36);g.lineTo(a,p);g.lineTo(a+w/3,p+h*.36)}}
+    else if(t==='mush'){g.rect(x-w*.08,p+h*.4,w*.16,h*.6);g.moveTo(l,p+h*.45);g.bezierCurveTo(l+w*.04,p-h*.12,l+w*.96,p-h*.12,l+w,p+h*.45)}
     else if(t==='hill'){g.moveTo(l,y);g.quadraticCurveTo(x,p-h,l+w,y)}
     else g.rect(l,p,w,h);
     g.fill()}
@@ -58,6 +59,8 @@ const LABT={
     L1:[['glass',.22,.16,.26],['cone',.6,.05,.4],['glass',.8,.12,.24]],L2:[['cone',.1,.06,.44],['glass',.3,.2,.3],['wall',.5,.3,.12],['glass',.56,.26,.4],['cone',.74,.05,.5],['glass',.9,.16,.3]]},
   n:{sky:['#1d3038','#4a6f71','#9db79b'],far:'#5d8583',near:'#2a4346',c:'#8f938a',st:'stone',
     L1:[['hill',.15,.6,.12],['hill',.8,.7,.13],['cone',.5,.07,.5]],L2:[['wall',.5,1,.15],['cone',.13,.08,.33],['cone',.36,.07,.28],['cone',.66,.07,.29],['cone',.88,.08,.34]]},
+  c:{sky:['#14262b','#37665a','#a3c587'],far:'#4c7d66',near:'#1f3a30',c:'#90967c',st:'stone',
+    L1:[['hill',.18,.6,.14],['hill',.82,.7,.16],['mush',.3,.16,.36],['mush',.68,.2,.42]],L2:[['hill',.5,1.3,.1],['mush',.1,.2,.44],['mush',.36,.12,.28],['mush',.6,.13,.3],['mush',.88,.22,.5]]},
   t:{sky:['#241f24','#5f3f34','#b0744c'],far:'#774c3d',near:'#38262a',c:'#a87b3a',st:'brass',
     L1:[['chim',.2,.05,.46],['chim',.62,.05,.42],['saw',.42,.3,.24],['chim',.9,.05,.5]],L2:[['saw',.16,.26,.26],['chim',.33,.055,.5],['wall',.5,.2,.18],['cone',.52,.09,.48],['saw',.78,.28,.27],['chim',.7,.05,.44]]},
   z:{sky:['#0c1020','#232748','#4a4672'],far:'#31345c',near:'#171a33',c:'#4c5064',st:'gold',
@@ -289,7 +292,7 @@ class Lab{
    ========================================================= */
 // pts: [{x, ...값}], keys: 그릴 값, mark: 중화점 위치, from: 새로 그릴 구간의 시작
 function chart(el,o){
-  const W=Math.max(240,el.clientWidth),one=o.keys.length===1,H=o.h||170,L=one?40:28,R=one?16:58,T=22,B=38,P=o.pts,last=P[P.length-1];
+  const W=Math.max(240,el.clientWidth),one=o.keys.length===1,H=o.h||170,L=one?40:28,R=one?16:58,T=22,B=38,P=o.pts,last=P[o.cur??P.length-1];
   const xm=Math.max(o.xmin||6,Math.ceil(last.x)),vals=P.flatMap(p=>o.keys.map(k=>p[k])),lo=o.lo||0,hi0=Math.max(o.hi||6,...vals),stp=[1,2,5,10,20].find(s=>(hi0-lo)/s<=4)||50,hi=lo+Math.ceil((hi0-lo)/stp-1e-6)*stp;
   const X=v=>L+(W-L-R)*v/xm,Y=v=>H-B-(H-B-T)*(v-lo)/(hi-lo),xs=[1,2,5,10,20].find(s=>xm/s<=8)||50;let s='';
   for(let v=lo;v<=hi+.01;v+=stp)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" class="gl${v===lo?' ax':''}"/><text x="${L-7}" y="${Y(v)+4.5}" text-anchor="end">${v}</text>`;
@@ -299,11 +302,13 @@ function chart(el,o){
   const path=A=>A.map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+' '+Y(p[1]).toFixed(1)).join('');
   for(const k of o.keys){const A=P.map(p=>[p.x,p[k]]),old=A.filter(p=>p[0]<=o.from+1e-6),nw=A.filter(p=>p[0]>=o.from-1e-6),c=o.color?.[k]||GLINE[k];
     if(old.length>1)s+=`<path d="${path(old)}" stroke="${c}" class="ln"/>`;if(nw.length>1)s+=`<path d="${path(nw)}" stroke="${c}" class="ln grow" pathLength="1"/>`}
+  if(o.dots)for(const p of P)s+=`<circle cx="${X(p.x)}" cy="${Y(p[o.keys[0]])}" r="3.500" fill="${o.color[o.keys[0]]}"/>`;
   // 끝 이름표: 값이 같으면 묶고, 겹치면 벌린다
   const E=[];for(const k of o.keys){const v=last[k],e=E.find(q=>Math.abs(q.v-v)<.05);e?e.k.push(k):E.push({v,k:[k],y:Y(v)})}
   E.sort((a,b)=>a.y-b.y);for(let i=1;i<E.length;i++)E[i].y=Math.max(E[i].y,E[i-1].y+16);const over=E.length?E[E.length-1].y-(H-B+3):0;if(over>0)for(let i=E.length-1;i>=0;i--)E[i].y=Math.min(E[i].y,(i<E.length-1?E[i+1].y-16:H-B+3));
   for(const k of o.keys)s+=`<circle cx="${X(last.x)}" cy="${Y(last[k])}" r="4.5" fill="${o.color?.[k]||GLINE[k]}" class="dot"/>`;
   if(!one)for(const e of E)s+=`<text x="${X(last.x)+10}" y="${e.y+4.5}" class="nm">${e.k.map(k=>LBL[k]).join(' ')}</text>`;
+  else if(o.dots)s+=`<text x="${X(last.x)}" y="${Y(last[o.keys[0]])-12}" text-anchor="middle" class="nm">${last[o.keys[0]].toFixed(1)}${o.unit}</text>`;
   else{const e=E[0],end=X(last.x)>W-R-44;s+=`<text x="${X(last.x)+(end?-2:9)}" y="${Math.max(T+4,e.y-(end?11:-4))}" text-anchor="${end?'end':'start'}" class="nm">${last[o.keys[0]].toFixed(1)}${o.unit}</text>`}
   const row=P.filter(p=>Math.abs(p.x-Math.round(p.x))<1e-6);
   el.innerHTML=`<figcaption>${o.ttl}</figcaption><div class="gx"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.ttl}. 아래 표와 같은 값이다">${s}<line class="ch" y1="${T-4}" y2="${H-B}" hidden/></svg><div class="tip" hidden></div></div>
@@ -338,9 +343,8 @@ const tubeTxt=(k,r)=>k==='lit'?`<b>리트머스 종이</b><br>푸른 종이: ${r
 
 /* ---------- 크로마의 강: 섞여 든 물질을 걷어 내면 원래 물빛이 드러난다 ---------- */
 function riverArt(k){
-  const base={mo:'#efc83c',btb:'#46ad68',phe:'#b9dfe8'}[k],R=LRND();let bad='',w='',top='',bot='';
+  const base={mo:'#efc83c',phe:'#b9dfe8'}[k],R=LRND();let bad='',w='',top='',bot='';
   if(k==='mo')bad='<path d="M-20-20h680v160H-20z" fill="#dd5029"/><ellipse cx="150" cy="70" rx="130" ry="16" fill="#f07a3a"/><ellipse cx="470" cy="48" rx="150" ry="14" fill="#c23f20"/>';
-  if(k==='btb')for(let i=0;i<9;i++)bad+=`<ellipse cx="${30+i*73}" cy="${44+R()*34}" rx="${50+R()*22}" ry="${22+R()*14}" fill="${i%2?'#2f6fc4':'#e6c62e'}"/>`;
   if(k==='phe')bad='<defs><linearGradient id="rvp"><stop offset=".3" stop-color="#e0407a" stop-opacity="0"/><stop offset=".72" stop-color="#e0407a"/></linearGradient></defs><path d="M-20 0h680v120H-20z" fill="url(#rvp)"/>';
   for(let i=0;i<9;i++){const y=30+i*7.2;let d=`M-160 ${y}`;for(let x=-160;x<800;x+=80)d+=`q20 ${-3-R()*3} 40 0t40 0`;w+=`<path d="${d}" stroke="#fff" stroke-opacity="${(.14+R()*.3).toFixed(2)}" stroke-width="${(1+R()*1.6).toFixed(1)}" stroke-dasharray="${40+R()*60} ${30+R()*70}" style="animation-duration:${(7+R()*7).toFixed(1)}s"/>`}
   const edge=(y,s)=>{let d=`M0 ${s<0?0:120}V${y}`;for(let x=0;x<640;x+=40)d+=`q${12+R()*8} ${(R()*9-2)*s} 40 ${((R()-.5)*5).toFixed(1)}`;return d+`V${s<0?0:120}z`};

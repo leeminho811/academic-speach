@@ -58,9 +58,9 @@ function makeTrain(){
   for(const K of [eng,car])for(const s of [-1,1])for(const z of [-.36,0,.36])K.cyl('metal','#8a2f2a',.12,.12,.05,s*.29,.12,z,{rz:Math.PI/2,n:14}).cyl('metal','#c9d0d4',.03,.03,.07,s*.3,.165,z,{rz:Math.PI/2,n:8});
   const c0=car.build();cars=[eng.build(),c0,c0.clone()];cars.forEach(c=>scene.add(c))}
 let trainT=2;
-function stepTrain(dt){const L=LOOP.length;if(S.q.t>=2)trainT=(trainT+dt*2.2)%L;const at=f=>{f=(f%L+L)%L;const i=Math.floor(f),k=f-i,a=LOOP[i],b=LOOP[(i+1)%L];return [a[0]+(b[0]-a[0])*k+.5,a[1]+(b[1]-a[1])*k+.5]};
+function stepTrain(dt){const L=LOOP.length;if(S.q.t2>=2)trainT=(trainT+dt*2.2)%L;const at=f=>{f=(f%L+L)%L;const i=Math.floor(f),k=f-i,a=LOOP[i],b=LOOP[(i+1)%L];return [a[0]+(b[0]-a[0])*k+.5,a[1]+(b[1]-a[1])*k+.5]};
   cars.forEach((c,i)=>{const f=trainT-i*1.24,p=at(f+.42),q=at(f-.42),x=(p[0]+q[0])/2,z=(p[1]+q[1])/2;c.position.set(x,(tAt(x,z)==='b'?.13:hAt(x,z))+.08,z);c.rotation.y=Math.atan2(p[0]-q[0],p[1]-q[1])});
-  if(S.q.t>=2&&!RM.matches&&Math.abs(cars[0].position.x-U.pl.value.x)<18)every('train',14,dt,()=>{const c=cars[0],a=c.rotation.y;smokeP(c.position.x+Math.sin(a)*.36,1.15,c.position.z+Math.cos(a)*.36,'#e6e2dc',.3,.9)})}
+  if(S.q.t2>=2&&!RM.matches&&Math.abs(cars[0].position.x-U.pl.value.x)<18)every('train',14,dt,()=>{const c=cars[0],a=c.rotation.y;smokeP(c.position.x+Math.sin(a)*.36,1.15,c.position.z+Math.cos(a)*.36,'#e6e2dc',.3,.9)})}
 /* ---- 균형의 탑 꼭대기 결정 ---- */
 let gem=null;
 function makeGem(){const g=new THREE.OctahedronGeometry(.4,0);g.scale(1,1.5,1);gem=new THREE.Mesh(g,new THREE.MeshStandardMaterial({emissive:'#fff',emissiveIntensity:1.6,roughness:.15}));gem.position.set(38.5,5.75,28.5);scene.add(gem)}
@@ -102,7 +102,7 @@ function overlay(tm){
     if(hot){const q=proj(cx,Math.min(h,P.gy+2.6)+.1,cz);if(q)label(o.name,q[0],q[1]-(o.k==='sub'?12:0),1)}}
   if(tg&&tg.w){const q=proj(tg.x+.5,.35,tg.y+.5);if(q)label((wb[tg.y][tg.x]==='nE'&&S.q.n>=3?'뉴트랄리스 강':WNAME[wb[tg.y][tg.x]])||'물',q[0],q[1],1)}
 }
-const WNAME={alake:'아시디아 호수',ariver:'아시디아 청록 강',amurk:'탁한 물줄기',nW:'뉴트랄리스 강',nE:'말라붙은 강바닥',kcanal:'락스 운하',cbtb:'BTB 시냇물',cphe:'페놀프탈레인 강',cmo:'메틸 오렌지 폭포',tcanal:'테르미온 운하'};
+const WNAME={alake:'아시디아 호수',ariver:'아시디아 청록 강',amurk:'탁한 물줄기',nW:'뉴트랄리스 강',nE:'말라붙은 강바닥',kcanal:'락스 운하',cbtb:'BTB 시냇물',cphe:'페놀프탈레인 강',cmo:'메틸 오렌지 폭포',tcanal:'테르미온 운하',koasis:'대리석 오아시스',cwest:'서쪽 지류',ceast:'동쪽 지류'};
 
 /* ---- 화면 밖 렌더링: 초상화와 대륙 지도 ---- */
 const SNAP=fsm({t:{value:null},e:{value:1},op:{value:0}},'uniform sampler2D t;uniform float e,op;void main(){vec4 c=texture2D(t,vU);float a=op>.5?1.:c.a;vec3 x=c.rgb*e;x=clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);gl_FragColor=vec4(pow(x,vec3(1./2.2)),a);}');
@@ -122,7 +122,7 @@ function portrait(look,full){
   const im=full?snap(c,320,480,.95):snap(c,192,192,.95);scene.remove(b.g);dispose(b.g);
   sun.position.copy(L[0]);sun.target.position.copy(L[1]);sun.target.updateMatrixWorld();sun.color.copy(L[2]);sun.intensity=L[3];hemi.intensity=L[4];hemi.color.copy(L[5]);scene.environment=L[6];U.night.value=n;pls.forEach((l,i)=>l.intensity=ps[i]);return pcache[key]=im}
 let mapImg=null,mapKey='';
-const worldKey=()=>chunks.map(c=>c.key).join('|')+[S.q.a1>=3,S.q.n>=3,S.q.k>=3,S.rv.btb,S.rv.phe,S.rv.mo].join();
+const worldKey=()=>chunks.map(c=>c.key).join('|')+[S.q.a1>=3,S.q.n>=3,S.q.k>=3,S.rv.btb,S.rv.phe,S.rv.mo,S.q.k1>=5,S.q.tower>=2].join();
 function worldMap(){const k=worldKey();if(mapImg&&mapKey===k)return mapImg;mapKey=k;const c=new THREE.OrthographicCamera(-MW/2,MW/2,MH/2,-MH/2,1,120);c.position.set(MW/2,60,MH/2);c.up.set(0,0,-1);c.lookAt(MW/2,0,MH/2);c.updateMatrixWorld();
   const L=[sun.color.clone(),sun.intensity,hemi.intensity,scene.environment,U.sh.value,sun.position.clone()],o=[WU.uRO.value],lv=chunks.map(c=>c.g.visible);U.sh.value=0;WU.uRO.value=0;sun.color.set('#fff2dc');sun.intensity=3;sun.position.copy(sun.target.position).add(V3(-14,34,16));hemi.intensity=1;if(envs)scene.environment=envs.day;
   const mk=QL.det?16:10;mapImg=snap(c,MW*mk,MH*mk,1,1);sun.color.copy(L[0]);sun.intensity=L[1];hemi.intensity=L[2];scene.environment=L[3];U.sh.value=L[4];sun.position.copy(L[5]);WU.uRO.value=o[0];return mapImg}

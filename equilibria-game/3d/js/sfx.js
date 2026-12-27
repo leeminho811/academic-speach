@@ -116,6 +116,11 @@ const CUT={
   react(){duck(2.4);gears(1);raw('hiss',.5,.44);raw('hiss',2.3,.56,{r:.8});[2.7,3,3.25,3.5].forEach(d=>raw('chuf',d,.46));run('harp',[0,7,12],2.4,.12,.3)},
   train(){raw('toot',.15,.32,{wet:.35});[1.1,1.45,1.75,2,2.2].forEach(d=>raw('chuf',d,.4))},
   wall(){duck(2);for(let i=0;i<7;i++)raw(i%2?'rock1':'rock0',i*.27+Math.random()*.05,.4,{pan:(i%3-1)*.3});tun('metal0',.42,.09);tun('metal0',1.24,.09,{pan:.3});run('glass',[12,19,24],2,.12,.13,{wet:.5})},
+  oasis(){raw('dip',.1,.22,{wet:.3});run('oud',[-5,0,7],.35,.2,.24,{wet:.3});run('glass',[12,19],1.1,.16,.1,{wet:.5})},
+  gate(){duck(2);raw('gate',0,.32,{r:.9});gust(3.4,'lowpass',[[0,200],[.45,2300],[1,800]],.4,.42,{b:'white',d:.4});raw('pour',1.3,.28)},
+  ruins(){raw('rustle',0,.16);raw('groan',.6,.34,{r:.85});run('kalimba',[0,5,12],1.4,.2,.15,{wet:.45})},
+  court(){son('big',-12,.05,.2,{wet:.5});raw('door',.2,.24,{r:.72})},
+  loco(){raw('hiss',.1,.26);raw('chuf',.9,.26,{r:.75})},
   field(){raw('rustle',0,.12);raw('rustle',.55,.1,{pan:.3});run('kalimba',up(0,4,7,12,16),.4,.14,.18,{wet:.2})}
 };
 /* ---------- 상황별 효과음 ---------- */
@@ -153,6 +158,7 @@ const FXS={
   flow(){raw('valve',0,.46,{r:1.3});gust(2.4,'lowpass',[[0,260],[.4,2200],[1,700]],.4,.4,{b:'white',d:.5})},
   // 실험: 색이 바뀌면 맑은 음이 따라온다
   pour:()=>hit('pour',{v:.5}),gate(){hit('gate',{v:.44});hit('pour',{v:.4,t:AU.x.currentTime+.62,r:.8})},drain:()=>hit('drain',{v:.55}),
+  drip(){hit('drop',{v:.55,r:.8,wet:.25});hit('drop',{t:AU.x.currentTime+.26,v:.42,r:1.08,pan:.15,wet:.25})},cloth(){raw('cloth',0,.3)},
   drop(change){hit('drop',{v:.8,r:.9+Math.random()*.25,wet:.12});if(change)run('glass',[12,19],.2,.09,.09,{wet:.2})},
   tink:n=>son('bell',12+[0,2,4,7,9,12,14,16][Math.min(7,n||0)],0,.19,{wet:.1}),
   // 장면

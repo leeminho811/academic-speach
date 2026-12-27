@@ -2,7 +2,7 @@
 /* =========================================================
    지도: 문자 타일 + 지역(zg) + 수역(wb) + 성 안쪽(inner)
    M 산·절벽  g 땅  p 길  W 뉴트랄리스 성벽  Q 아시디아 석영 성벽
-   w 물(수역별 색)  b 다리  r 철로  f 밭  F 폭포
+   w 물(수역별 색)  b 다리  r 철로  f 밭  F 폭포  s 모래(알칼리아 오아시스)
    ========================================================= */
 const map=[],zg=[],wb=[],inner=[];
 for(let y=0;y<MH;y++){map.push(Array(MW).fill('M'));zg.push(Array(MW).fill(''));wb.push(Array(MW).fill(''));inner.push(Array(MW).fill(0))}
@@ -65,6 +65,13 @@ for(let x=30;x<=46;x++)LOOP.push([x,46]);for(let y=47;y<=56;y++)LOOP.push([46,y]
 for(let x=45;x>=30;x--)LOOP.push([x,56]);for(let y=55;y>=47;y--)LOOP.push([30,y]);
 LOOP.forEach(([x,y])=>{if(map[y][x]!=='b')map[y][x]='r'});
 
+/* ---- 알칼리아 남쪽의 대리석 오아시스, 크로마의 두 지류와 숲속 유적 ---- */
+fillR(70,46,72,47,'p','k');fillR(60,48,74,57,'s','k');
+for(let y=48;y<=53;y++)for(let x=61;x<=69;x++)if(((x-65)/3.7)**2+((y-51)/2.1)**2<=1)wat(x,y,'koasis');
+watR(19,1,24,2,'cwest');watR(27,1,32,2,'ceast');
+fillR(25,3,26,3,'g','c');wb[3][25]=wb[3][26]='';                 // 두 지류가 만나는 곳의 수문 자리
+fillR(9,5,16,13,'g','c');fillR(13,9,18,10,'p','c');
+
 /* ---- 지역 스타일(경계 산의 모양을 정할 가장 가까운 지역) ---- */
 const sz=[];for(let y=0;y<MH;y++)sz.push(zg[y].slice());
 {const q=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(sz[y][x])q.push([x,y]);
@@ -78,7 +85,7 @@ const O=o=>{o.w=o.w||1;o.h=o.h||1;objs.push(o);return o};
 // 뉴트랄리스
 O({k:'ntower',name:'균형의 탑',use:'tower',x:37,y:27,w:3,h:3});
 O({k:'ninn',name:'여관 «저울과 잔»',use:'inn',x:33,y:20,w:3,h:2});
-O({k:'nhouse',v:0,name:'민가',use:'house',x:41,y:20,w:3,h:2});
+O({k:'ncourt',name:'뉴트랄리스 법원',use:'court',x:41,y:20,w:3,h:2});
 O({k:'nhouse',v:1,name:'민가',use:'house',x:29,y:24,w:3,h:2});
 O({k:'nhouse',v:2,name:'동쪽 구역 민가',use:'house',x:45,y:24,w:3,h:2,east:1});
 O({k:'nhouse',v:3,name:'동쪽 구역 민가',use:'house',x:45,y:32,w:3,h:2,east:1});
@@ -111,6 +118,17 @@ O({k:'kdome',v:1,name:'유리 돔 거주지',use:'house',x:66,y:32,w:3,h:2});
 O({k:'kpharm',name:'약국',use:'house',x:71,y:24,w:3,h:2});
 O({k:'kdepot',name:'방독면 보급소',use:'depot',x:55,y:32,w:3,h:2});
 O({k:'kpipe',name:'산성 폐수 유입관',use:'kpipe',x:62,y:44});
+const chanName=v=>S.fixed>v?'대리석 수로':S.dig>v?'무너진 수로':'모래에 묻힌 수로';
+// 대리석 오아시스: 모래에 묻힌 수로를 따라가면 무너진 창고가 나온다
+O({k:'kchan',v:0,get name(){return chanName(this.v)},use:'chan',x:65,y:54,w:1,h:2});
+O({k:'kchan',v:1,get name(){return chanName(this.v)},use:'chan',x:65,y:56,w:3,h:1});
+O({k:'kchan',v:2,get name(){return chanName(this.v)},use:'chan',x:68,y:56,w:3,h:1});
+O({k:'kware',name:'무너진 창고',use:'ware',x:71,y:55,w:3,h:2});
+O({k:'kquarry',name:'대리석 채석장',use:'quarry',x:60,y:54,w:3,h:3});
+for(const [x,y] of [[62,48],[68,48],[61,52],[69,53],[73,50],[60,49],[74,48]])O({k:'apalm',x,y,deco:1,v:0});
+for(const [x,y] of [[74,53],[60,57]])O({k:'arock',x,y,deco:1,v:0});
+// 빗물 수로: 돌발 퀘스트 '산성비 경보'에서 대리석으로 된 것만 덮개를 씌운다 (m: 재료)
+[[62,21,'marble'],[73,23,'glass'],[57,26,'marble'],[69,31,'marble'],[62,31,'glass']].forEach(([x,y,m],v)=>O({k:'kgut',v,m,name:'빗물 수로',use:'gut',x,y}));
 // 크로마
 O({k:'cmaster',name:'지시약 마스터의 집',use:'mhouse',x:29,y:4,w:4,h:3});
 O({k:'cgarden',name:'지시약 정원',use:'garden',x:20,y:4,w:3,h:2});
@@ -119,6 +137,10 @@ O({k:'cmush',v:1,name:'버섯 집',use:'house',x:46,y:3,w:2,h:2});
 O({k:'cmush',v:2,name:'요리사의 버섯 부엌',use:'kitchen',x:43,y:6,w:2,h:2});
 O({k:'cmush',v:1,name:'버섯 집',use:'house',x:46,y:6,w:2,h:2});
 for(const [x,y] of [[28,12],[33,12],[35,7],[42,12],[47,12],[23,12],[28,6]])O({k:'clitmus',name:'리트머스 나무',use:'litmus',x,y});
+O({k:'cgate',name:'두 지류의 수문',use:'cgate',x:25,y:3,w:2,h:1});
+O({k:'cvine',name:'가시덩굴',use:'vine',x:17,y:9,w:1,h:2,hide:()=>S.q.c1>=3});
+for(const [v,x] of [[0,9],[1,12],[2,15]])O({k:'cdoor',v,name:'지시약 꽃의 문',use:'cdoor',x,y:5,w:2,h:2});
+O({k:'ccart',name:'뒤집힌 마차',use:'cart',x:52,y:7,w:2,h:1,hide:()=>S.ev?.k!=='cart'});
 // 테르미온
 O({k:'tclock',name:'시계탑',use:'clock',x:37,y:49,w:2,h:2});
 O({k:'treactor',name:'지하 중화 반응로 입구',use:'reactor',x:51,y:53,w:4,h:3});
@@ -131,10 +153,13 @@ for(const [x,y] of [[36,47],[40,47],[33,52],[43,52],[28,52],[48,52],[22,46],[36,
 const SUBPOS={lemon:[15,24],vinegar:[8,37],soda:[16,42],soap:[59,33],lime:[65,34],ammonia:[74,26],antacid:[74,24],
   sugar:[23,5],bsoda:[48,7],hcl:[48,51],naoh:[49,51],brine:[24,51],fountain:[35,25],cola:[32,34]};
 for(const id in SUBPOS){const [x,y]=SUBPOS[id];SUBS[id].x=x;SUBS[id].y=y;O({k:'sub',sid:id,name:SUBS[id].n,use:'sub',x,y})}
+// pH 측정기: 왕국마다 한 대. sid는 재고 있는 물
+for(const [x,y,z,sid] of [[34,25,'n','fountain'],[16,24,'a','lemon'],[66,34,'k','lime'],[24,5,'c','sugar'],[23,52,'t','brine']])O({k:'phm',z,sid,name:'pH 측정기',use:'phm',x,y});
 
 /* =========================================================
    인물(NPC)
    ========================================================= */
+const inTrial=()=>S.q.j>0&&S.q.j<4;                         // 재판이 열린 동안: 두 나라 대표와 증인이 법원 앞에 있다
 const npcs=[
   {id:'nova',name:'시민 노바',x:36,y:32,dir:'down',look:'nova'},
   {id:'merchant',name:'밤의 상인',x:32,y:33,dir:'down',look:'merchant',night:true},
@@ -143,9 +168,9 @@ const npcs=[
   {id:'orten',name:'수문지기 오르텐',x:27,y:35,dir:'down',look:'orten'},
   {id:'marco',name:'과일 상인 마르코',x:29,y:32,dir:'right',look:'marco'},
   {id:'terra',name:'농부 테라',x:28,y:39,dir:'left',look:'terra'},
-  {id:'gossipN',name:'수다쟁이 주민 벨라',x:40,y:22,dir:'down',look:'bella',wander:[36,21,44,23]},
+  {id:'gossipN',name:'수다쟁이 주민 벨라',x:38,y:22,dir:'down',look:'bella',wander:[36,21,39,23]},
   {id:'elder',name:'호숫가 마을 이장 사브',x:13,y:24,dir:'up',look:'elder'},
-  {id:'king',name:'아시디아 왕 카르난',x:11,y:31,dir:'down',look:'king'},
+  {id:'king',name:'아시디아 왕 카르난',x:11,y:31,dir:'down',look:'king',hide:()=>inTrial()},
   {id:'keeper',name:'산 지킴이 그라니트',x:8,y:44,dir:'down',look:'keeper'},
   {id:'guard',name:'아시디아 성문 경비',x:20,y:27,dir:'left',look:'guard'},
   {id:'gossipA',name:'향신료 상인 자흐라',x:9,y:35,dir:'down',look:'zahra'},
@@ -153,12 +178,30 @@ const npcs=[
   {id:'mira',name:'보급소장 미라',x:56,y:34,dir:'down',look:'mira'},
   {id:'pharm',name:'약사 소다',x:72,y:26,dir:'down',look:'pharm'},
   {id:'gossipK',name:'연구원 루멘',x:67,y:28,dir:'down',look:'lumen',wander:[65,27,69,29]},
-  {id:'iris',name:'지시약 마스터 이리스',x:30,y:7,dir:'down',look:'iris'},
+  {id:'iris',name:'지시약 마스터 이리스',x:30,y:7,dir:'down',look:'iris',hide:()=>inTrial()&&S.wit.c},
   {id:'cook',name:'버섯 마을 요리사 포포',x:45,y:8,dir:'down',look:'cook'},
   {id:'gossipC',name:'숲의 요정 피오',x:41,y:11,dir:'down',look:'fio',wander:[40,11,48,12]},
   {id:'heron',name:'발전소장 헤론',x:52,y:56,dir:'up',look:'heron'},
   {id:'gossipT',name:'정비공 볼트',x:34,y:53,dir:'down',look:'bolt',wander:[32,53,44,54]},
   {id:'clockk',name:'시계탑지기 틱',x:36,y:51,dir:'down',look:'tick'},
+  // 알칼리아: 물장수, 대통령, 채석장 지킴이
+  {id:'water',name:'물장수 와디',x:70,y:50,dir:'left',look:'water'},
+  {id:'pres',name:'알칼리아 대통령 셀렌',x:67,y:21,dir:'down',look:'pres',hide:()=>inTrial()},
+  {id:'quarry',name:'채석장 지킴이 마르모',x:63,y:55,dir:'down',look:'quarry'},
+  // 테르미온: 기관사, 화물 담당
+  {id:'driver',name:'기관사 모터',x:34,y:47,dir:'down',look:'driver',hide:()=>inTrial()&&S.wit.t},
+  {id:'cargo',name:'화물 담당 로프',x:32,y:48,dir:'down',look:'cargo'},
+  // 크로마: 벌에 쏘인 아이, 돌발 퀘스트의 마부
+  {id:'kid',name:'벌에 쏘인 아이 니아',x:22,y:7,dir:'down',look:'kid'},
+  {id:'carter',name:'마부 콜',x:54,y:8,dir:'left',look:'carter',hide:()=>S.ev?.k!=='cart'},
+  // 재판: 소환장이 온 뒤 법원 앞에 모인다
+  {id:'judge',name:'재판관 리브라',x:42,y:22,dir:'down',look:'judge'},
+  {id:'king2',name:'아시디아 왕 카르난',x:41,y:23,dir:'right',look:'king',hide:()=>!inTrial()},
+  {id:'pres2',name:'알칼리아 대통령 셀렌',x:43,y:23,dir:'left',look:'pres',hide:()=>!inTrial()},
+  {id:'iris2',name:'지시약 마스터 이리스',x:40,y:21,dir:'right',look:'iris',hide:()=>!(inTrial()&&S.wit.c)},
+  {id:'driver2',name:'기관사 모터',x:44,y:23,dir:'left',look:'driver',hide:()=>!(inTrial()&&S.wit.t)},
+  // 편지를 들고 플레이어를 찾아온다
+  {id:'post',name:'집배원 핀',x:38,y:47,dir:'down',look:'post',hide:()=>!S.postOn},
   {id:'boss',name:'백색의 수장',x:38,y:30,dir:'down',look:'boss',hide:()=>!S.bossOn}
 ];
 
@@ -174,6 +217,7 @@ keepR(20,20,21,27);keepR(12,21,17,21);keepR(1,17,3,25);keepR(1,17,19,18);  // �
 keepR(14,40,21,45);keepR(1,44,13,45);
 keepR(25,31,27,35);keepR(28,38,36,40);
 keepR(59,37,69,45);
+keepR(18,1,33,4);keepR(9,7,18,13);keepR(52,6,55,9);keepR(40,21,45,24);keepR(31,47,35,49);
 const DECO={c:[['ctree',.42],['cbush',.06],['cglow',.03]],a:[['apalm',.05],['acactus',.05],['acrystal',.04],['arock',.03]],
   n:[['ncypress',.12]],k:[['kcrystal',.05],['kvent',.03]],t:[['tcrate',.05],['tpipe',.04]]};
 // 장식은 길을 끊지 않을 때만 놓는다 (연결성 검사)
