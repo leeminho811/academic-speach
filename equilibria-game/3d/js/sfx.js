@@ -136,6 +136,8 @@ const FXS={
   dex(d=0){raw('pen',d,.42);raw('stamp',d+.84,.5);son('bell',19,d+.9,.08,{wet:.2})},
   mile(){duck(1);run('harp',up(0,4,7,12,16,19,24),0,.07,.32);son('bell',up(31)[0],.5,.1,{wet:.4})},
   goal(){run('harp',[0,7],0,.13,.26);son('bell',19,.26,.07,{wet:.2})},
+  quest(main){if(main){duck(1.4,.6);son('big',-12,0,.1,{wet:.4})}run('harp',main?[0,7,12,19]:[7,12,19],0,.1,.34);son('bell',main?24:19,main?.44:.32,.1,{wet:.35})},
+  solved(){run('harp',up(7,12,16),0,.09,.3);son('bell',up(24)[0],.29,.09,{wet:.3})},
   sell(ok){raw(ok?'paper1':'paper0',0,.2);if(ok)run('glass',[7,12],.18,.12,.15,{wet:.2});else FXS.no(.22)},
   // 맞고 틀림
   yes(){run('harp',[7,12],0,.09,.36);son('bell',24,.09,.09,{wet:.15})},

@@ -5,10 +5,10 @@
 const LBL={h:'H⁺',oh:'OH⁻',cl:'Cl⁻',na:'Na⁺',ca:'Ca²⁺',w:'H₂O'};
 const ions=a=>a.map(k=>`<span class="ion ${k}">${LBL[k]}</span>`).join('');
 const badge=p=>`<span class="ph ${p}">${PH[p]}</span>`;
+const tidy=h=>h.replace(/ · /g,'\u00a0· ').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');                // 줄이 바뀔 때 가운뎃점이 앞에 오지 않게
 // snd: 창을 열 때 낼 소리
 function openModal(html,exit=true,cls='',snd='page'){
-  html=html.replace(/ · /g,'\u00a0· ').replace(/(\d) : (?=\d)/g,'$1\u00a0:\u00a0');                // 줄이 바뀔 때 가운뎃점이 앞에 오지 않게
-  S.modal=true;held.length=0;
+  html=tidy(html);S.modal=true;MENU='';held.length=0;
   $('modal').className=cls?'m-'+cls:'';$('panel').className=cls;$('panel').innerHTML=(exit?'<button class="x" id="x">나가기</button>':'')+html;
   $('modal').hidden=false;$('panel').scrollTop=0;$('panel').focus({preventScroll:true});
   if(exit){$('x').onclick=closeModal;if(snd)SFX(snd)}
@@ -154,17 +154,18 @@ const USE={
   house(o){const z=zg[o.y][o.x]||'n';SFX('knock',z);const f=FLAVOR[z]||FLAVOR.n;let t=f[(o.x+o.y)%f.length];if(o.east&&S.q.t<2&&isNight())t='불이 꺼진 집. 테르미온 발전소가 멈춘 뒤로 동쪽 구역은 전기가 끊겼다.';if(z==='k'&&S.q.k>=3)t='반짝이는 대리석 건물. 얼룩을 닦아 내는 작업이 한창이다.';say([['',t]])},
   stall(o){SFX('crate');say([['',o.k==='astall'?'레몬, 식초에 절인 채소, 붉은 향신료가 놓인 노점.':'과일과 탄산음료가 쌓인 노점.']])},
   tower(){
-    if(!S.key)return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.',0,['lock']],['','(카드키는 밤의 상인에게서 얻을 수 있다고 한다.)']]);
+    S.met.tower=1;if(!S.key){S.met.card=1;return say([['','균형의 탑 중화 구역. 카드키가 있어야 문이 열린다.',0,['lock']],['','(카드키는 밤의 상인에게서 얻을 수 있다고 한다.)']])}
     if(S.q.tower>=2)return say([['','대륙 균형 장치가 조용히 돌아가고 있다.',0,['palace']]]);
     if(S.shards.length<5)return say([['','카드키로 문을 열었다. 대륙 균형 장치에 파편 홈이 다섯 개 있다.',0,['card']],['',`모은 파편: ${S.shards.length}/5 · 다섯 왕국의 균형의 파편을 모두 모아야 장치가 작동한다.`]]);
     S.holes.length<5?slots():finale();
   },
   seal(){
+    S.met.seal=1;
     if(S.q.co>=2)return say([['','지하 수로 문이 열려 있다. 맑은 물소리가 들린다.',0,['dip']]]);
     if(!S.key)return say([['','봉인된 지하 수로 문. 카드키 판독기가 있다.',0,['lock']],['','(카드키, 지시약, 물질의 액성 지식이 모두 필요한 협동 퀘스트다.)']]);
     coop();
   },
-  sluice(){TALK.orten()},
+  sluice(){S.met.orten=1;TALK.orten()},
   palace(){SFX('palace');say([['',S.q.a2>=4?'다시 세워진 석영 궁전. 금빛 양파 돔이 눈부시다.':'석영 궁전. 성벽과 탑 곳곳에 금이 가 있다. 왕은 궁전 앞에 나와 있다.']])},
   mine(){SFX('mine');say([['','화강암 광산 입구. 어둠 속에서 석영 결정이 반짝인다.']])},
   apipe(){
@@ -184,7 +185,7 @@ const USE={
     if(S.gday===S.day)return say([['','오늘 몫의 지시약은 이미 받았다. 내일 다시 오자.',0,['leaf']]]);
     S.gday=S.day;S.inv.btb++;S.inv.phe++;S.inv.mo++;say([['','지시약 정원에서 BTB 용액, 페놀프탈레인 용액, 메틸 오렌지 용액을 하나씩 얻었다.',0,['got','glass']]]);
   },
-  kitchen(){TALK.cook()},
+  kitchen(){S.met.cook=1;TALK.cook()},
   litmus(){
     if(S.q.c<2)return say([['','종이 잎이 모두 떨어져 있다. 붉은 잎과 푸른 잎… 리트머스 종이다. 숲의 물줄기가 망가진 탓일까.',0,['leaf']]]);
     if(S.litDay!==S.day){S.litDay=S.day;S.inv.lit++;return say([['','붉은 종이 잎과 푸른 종이 잎이 바람에 흔들린다. 리트머스 종이 한 장을 땄다.',0,['got','leaf']]])}
@@ -550,7 +551,7 @@ const INTRO=[['','다섯 왕국은 저마다 다른 물 위에 세워졌다.'],
   ['','그 모두를 이어 주던 균형의 탑이, 어느 날 멈췄다.']],INTROC={0:'sky',1:'lake',2:'canal',3:'woods',4:'yard',5:'tower',6:0};
 function start(role){
   const r=ROLES[role],keepI=(Math.random()<.5?1:-1)*(3+rnd(3)),lo=4+rnd(2),hi=lo+2+rnd(2),n=Math.random()<.5?3:5;
-  Object.assign(S,S0(),{beam:0,role,I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral',
+  clearNotice();Object.assign(S,S0(),{beam:0,role,seen:r.key?['key']:[],I:keepI,inv:{...r.inv},key:r.key,handle:r.handle,garden:r.garden,zone:r.home,aState:Math.random()<.5?'base':'neutral',
     kN:n,kState:n>3?'acid':'neutral',ci:Math.random()<.5?{h:hi,oh:lo}:{h:lo,oh:hi},doors:shuffle(ALLPH.slice())});
   Object.assign(P,{x:r.x,y:r.y,px:r.x*T,py:r.y*T,dir:'down',mv:null,step:0});
   CAM.init=0;P.gy=walkH(P.wx,P.wz);closeModal();SFX('begin');syncWorld();say([...INTRO,...r.hello],()=>zoneTitle(r.home),INTROC,{auto:1,skip:INTRO.length});
@@ -575,7 +576,7 @@ function endPanel(){
    이어하기 · 시작
    ========================================================= */
 const SAVE=['quiz','role','day','min','nextDrift','I','inv','key','handle','gear','antacid','stones','garden','gday','dex','notes','sold','trust','mday','q','aState','rosa','ceru','rv','banUntil','keeperDay','bottles','shards','zone','miles','met','litDay','coGlyph','bossOn',
-  'kState','kN','kc','dig','fixed','marble','thermo','temps','ci','cn','doors','fl','sol','wit','proof','mail','postOn','bot','holes','ev','evN','evW','evT','evSeen','auto','track'];
+  'kState','kN','kc','dig','fixed','marble','thermo','temps','ci','cn','doors','fl','sol','wit','proof','mail','postOn','bot','holes','ev','evN','evW','evT','evSeen','auto','track','back','last','seen','fresh','tip'];
 window.claude?.hot?.snapshot?.(()=>({S:Object.fromEntries(SAVE.map(k=>[k,S[k]])),P:{x:P.x,y:P.y,dir:P.dir}}));
 let booted=0;
 function boot(d){
@@ -584,6 +585,7 @@ function boot(d){
     const f=S0();
     for(const k of SAVE)if(s[k]!==undefined)S[k]=(s[k]&&typeof s[k]==='object')?JSON.parse(JSON.stringify(s[k])):s[k];
     S.inv={...f.inv,...S.inv};S.q={...f.q,...S.q};S.rv={...f.rv,...S.rv};S.met=S.met||{};
+    if(!s.seen)S.seen=ALLQ.filter(found);                   // 알림이 없던 때의 기록은 만난 사람으로 따진다
     if(S.q.t>=2&&S.q.t2===0)S.postOn=true;                 // 편지를 받기 전에 끊겼으면 집배원이 역에서 기다린다
     const p=d.P||{};if(Number.isInteger(p.x)&&Number.isInteger(p.y)&&passable(p.x,p.y)){P.x=p.x;P.y=p.y}else{P.x=ROLES[s.role].x;P.y=ROLES[s.role].y}
     if(DIRS[p.dir]){P.dir=p.dir;P.ang=YAW[p.dir]}

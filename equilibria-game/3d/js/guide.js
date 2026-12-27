@@ -1,7 +1,7 @@
 /* =========================================================
-   길 안내: 목표 찾기 · 바닥의 금빛 화살표 · 목표의 빛기둥 · 작은 지도
+   길 찾기: 목표의 자리 · 바닥의 금빛 화살표 · 목표의 빛기둥 · 작은 지도. 퀘스트 창에서 고른 퀘스트가 있을 때만 나온다
    ========================================================= */
-const NAV={on:true,t:0,mt:0,kt:3,key:'',goal:null,D:new Int32Array(MW*MH),pts:[],len:[],L:0,cell:-1,far:0,a:0};
+const NAV={on:false,t:0,mt:0,kt:3,key:'',goal:null,D:new Int32Array(MW*MH),pts:[],len:[],L:0,cell:-1,far:0,a:0};
 const objOf=(k,f=()=>1)=>{const o=objs.find(o=>o.k===k&&f(o));return o&&{x:o.x+o.w/2,z:o.y+o.h/2,r:[o.x,o.y,o.x+o.w-1,o.y+o.h-1]}};
 const npcOf=id=>{const n=NPCI[id];return n&&npcShown(n)?{x:n.px/T+.5,z:n.py/T+.5,r:[n.x,n.y,n.x,n.y]}:null};
 // 지금 자리에서 걸어서 갈 수 있는 칸. 길이 열리거나 막힐 때만 다시 센다
@@ -16,13 +16,12 @@ function walkSet(){
 function shoreOf(b){let m=null,d=1e9;const W=walkSet();for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(wb[y][x]!==b)continue;const e=Math.hypot(x+.5-P.wx,y+.5-P.wz);if(e<d&&[[1,0],[-1,0],[0,1],[0,-1]].some(([i,j])=>inB(x+i,y+j)&&W[(y+j)*MW+x+i])){d=e;m={x:x+.5,z:y+.5,r:[x,y,x,y]}}}return m}
 const subOf=()=>{let m=null,d=1e9;for(const o of objs){if(o.k!=='sub'||S.dex[o.sid])continue;const e=Math.hypot(o.x-P.x,o.y-P.y);if(e<d){d=e;m={x:o.x+.5,z:o.y+.5,r:[o.x,o.y,o.x,o.y]}}}return m||(S.dex.nriver?null:shoreOf(SUBS.nriver.water))};
 const nearest=L=>L.filter(Boolean).reduce((m,g)=>!m||Math.hypot(g.x-P.wx,g.z-P.wz)<Math.hypot(m.x-P.wx,m.z-P.wz)?g:m,null);
-// 지금 목표가 가리키는 사람이나 물건
-const goalPos=()=>posOf(goalInfo().k);
+// 퀘스트마다 지금 찾아갈 사람이나 물건
 function posOf(k){
   const q=S.q,E=S.ev;
   switch(k){
-    case 'a1':return banned()?null:q.a1===0?npcOf('elder'):q.a1===1?shoreOf('alake'):objOf('apipe');
-    case 'a2':return banned()?null:angry()?objOf('ninn'):npcOf(q.a2===2?'keeper':'king');
+    case 'a1':return banned()?objOf('ninn'):q.a1===0?npcOf('elder'):q.a1===1?shoreOf('alake'):objOf('apipe');
+    case 'a2':return banned()||angry()?objOf('ninn'):npcOf(q.a2===2?'keeper':'king');
     case 'k1':return q.k1===0?npcOf('water'):q.k1===1?shoreOf('koasis'):q.k1===2?objOf('kchan',o=>o.v===S.dig):S.gear?objOf('kware'):npcOf('mira');
     case 'k2':return q.k2===1?npcOf('quarry'):objOf('kchan',o=>o.v===S.fixed);
     case 'c1':return q.c1===0?npcOf('iris'):q.c1===2?objOf('cgate'):nearest([!S.cn.w&&shoreOf('cwest'),!S.cn.e&&shoreOf('ceast')]);
@@ -30,9 +29,8 @@ function posOf(k){
     case 't':return q.t===0?npcOf('driver'):objOf('treactor');
     case 't2':return npcOf(q.t2===0?'post':'cargo');
     case 'j':return npcOf(q.j===1&&!S.wit.c?'iris':q.j===1&&!S.wit.t?'driver':'judge');
-    case 'tower':return objOf('ntower');
+    case 'tower':return S.key?objOf('ntower'):posOf('key');
     case 'key':return S.notes.length===S.sold.length?subOf():isNight()?npcOf('merchant'):objOf('ninn');
-    case 'inn':return objOf('ninn');
     case 'm':return npcOf('iris');
     case 'dex':return subOf();
     case 's1':return npcOf(q.s1===1&&!S.antacid?'pharm':'marco');
@@ -81,7 +79,7 @@ function makeGuide(){
 }
 function stepGuide(dt,tm){
   if(!chevM||!S.role){if(chevM)chevM.visible=colM.visible=padM.visible=false;return}
-  if((NAV.t-=dt)<0){NAV.t=.35;const g=goalPos(),k=g?[...g.r,S.gear,S.banUntil,S.q.n>=3,S.q.c1>=3,S.q.j,S.postOn,S.ev?.k].join():'';if(k!==NAV.key){NAV.key=k;NAV.cell=-1;if(g)goalField(g);else{NAV.pts=[];NAV.L=0}}NAV.goal=g}
+  if((NAV.t-=dt)<0){NAV.t=.35;stepTrack();const g=posOf(tracked()),k=g?[...g.r,S.gear,S.banUntil,S.q.n>=3,S.q.c1>=3,S.q.j,S.postOn,S.ev?.k].join():'';if(k!==NAV.key){NAV.key=k;NAV.cell=-1;if(g)goalField(g);else{NAV.pts=[];NAV.L=0}}NAV.goal=g}
   const c=P.y*MW+P.x;if(NAV.goal&&c!==NAV.cell){NAV.cell=c;goalPath()}
   const G=NAV.goal,show=NAV.on&&G&&!S.talk&&!S.modal&&CIN.m==='f';NAV.far=G?Math.hypot(G.x-P.wx,G.z-P.wz):0;
   NAV.a=lerp(NAV.a,show?1:0,1-Math.exp(-dt*(show?3:9)));
@@ -96,9 +94,8 @@ function stepGuide(dt,tm){
   if(G&&v>.02){const y=Math.max(walkH(G.x,G.z),0);colM.position.set(G.x,y,G.z);padM.position.set(G.x,y+.07,G.z)}
   // 완성된 지도 그림은 세상이 바뀌었을 때만, 멈춰 있는 틈에 다시 찍는다
   if((NAV.kt-=dt)<0){NAV.kt=1.5;if(!lazyB&&(S.modal||S.talk||P.spd<.1)&&mapKey!==worldKey())worldMap()}
-  if((NAV.mt-=dt)<0&&!S.modal&&CIN.m!=='c'){NAV.mt=.08;drawMini()}
+  if(NAV.on&&(NAV.mt-=dt)<0&&!S.modal&&CIN.m!=='c'){NAV.mt=.08;drawMini()}
 }
-function toggleGuide(){NAV.on=!NAV.on;$('mm').setAttribute('aria-pressed',NAV.on);SFX('pick');toast(NAV.on?'길 안내를 켰다':'길 안내를 껐다')}
 
 /* ---------- 작은 지도 ---------- */
 const mmC=$('mmc'),mmX=mmC.getContext('2d');

@@ -2,7 +2,7 @@
 /* =========================================================
    시간 · 균형
    ========================================================= */
-function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2800)}
+function toast(t,ms=2800){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,ms)}
 const balText=()=>S.I>0?`H⁺ 과잉 ${S.I}`:S.I<0?`OH⁻ 과잉 ${-S.I}`:'균형';
 function drift(){
   const step=1+rnd(1+Math.floor(S.day/2));
@@ -95,8 +95,7 @@ function update(dt){
   const tl=P.target?(P.target.n?'대화하기':P.target.w?'물 살펴보기':'조사하기'):'';
   if(tl!==update.tl){update.tl=tl;$('act').hidden=!tl;$('actT').textContent=tl}
   wander(dt);
-  hud();
-  if(hud.n&&!busy()&&$('shardT').hidden&&performance.now()-AU.fx>1300){hud.n=false;SFX('goal')}   // 목표가 바뀌면 이야기가 끝난 뒤에 알린다
+  hud();stepNotice(dt);
 }
 // 가까운 순서와 바라보는 방향을 함께 따져 상호작용할 대상을 고른다
 function findTarget(){
@@ -165,8 +164,9 @@ function interactAt(x,y){
   return false;
 }
 const KEY={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+let MENU='';                                                   // 열어 둔 창(퀘스트·지도·도감)의 글쇠. 다시 누르면 닫힌다
 addEventListener('keydown',e=>{
-  if(S.modal)return;
+  if(S.modal){if(!e.repeat&&$('x')&&(e.code==='Escape'||MENU&&e.code===MENU)){e.preventDefault();closeModal()}return}
   const d=KEY[e.code];
   if(S.talk&&S.talk.ask){
     if(d){e.preventDefault();if(!e.repeat)moveChoice(d==='up'||d==='left'?-1:1);return}
@@ -176,7 +176,7 @@ addEventListener('keydown',e=>{
   if(['Space','Enter','KeyE','KeyZ'].includes(e.code)){e.preventDefault();if(!e.repeat)action()}
   const pn={Digit1:questPanel,Digit2:mapPanel,Digit3:book}[e.code];if(pn&&!S.talk&&S.role)pn();
   if(e.code==='KeyG'&&!S.talk)toggleGfx();
-  if(e.code==='KeyF'&&!S.talk&&S.role&&!e.repeat)toggleGuide();
+  if(e.code==='KeyF'&&!S.talk&&S.role&&!e.repeat)toggleGuide();                    // 길 찾기 켜고 끄기
   if(e.code==='Escape'&&S.talk)skipCine();
   if(e.code==='KeyV'){Object.assign(CAM,{yaw:0,pitch:.6,dist:11});SFX('nav')}
 });
@@ -200,7 +200,7 @@ $('btnA').addEventListener('pointerdown',e=>{e.preventDefault();action()});
 // 원판을 누른 채 다른 손가락으로도 눌리도록 pointerdown으로 받는다 (click은 키보드·보조 기기용)
 const toggleDash=()=>{$('btnR').setAttribute('aria-pressed',dash=!dash);SFX(dash?'hey':'close')};
 $('btnR').addEventListener('pointerdown',e=>{e.preventDefault();toggleDash()});$('btnR').addEventListener('click',e=>{if(!e.detail)toggleDash()});
-$('skip').addEventListener('click',skipCine);$('mm').addEventListener('click',()=>toggleGuide());
+$('skip').addEventListener('click',skipCine);$('mm').addEventListener('click',()=>{if(!S.talk&&S.role)mapPanel()});
 $('talk').addEventListener('click',e=>{if(S.talk&&!S.talk.ask&&!e.target.closest('button'))nextLine()});
 for(const [id,f] of [['quests',()=>questPanel()],['mapB',()=>mapPanel()],['book',()=>book()]])$(id).addEventListener('click',()=>{if(!S.talk&&S.role)f()});
 
@@ -243,7 +243,7 @@ function hud(){
   if($('hud').classList.contains('off')!==!S.role)$('hud').classList.toggle('off',!S.role);
   const z=ZONES[S.zone]?.name||'길';
   const where=`${z} · ${S.day}일차 ${hhmm()} ${isNight()?'밤':'낮'}`;
-  const key=where+JSON.stringify([S.I,S.inv,S.key,S.handle,S.gear,S.stones,S.antacid,S.garden,S.thermo,S.marble,S.shards.length,dexCount(),S.notes.length,S.sold.length,S.q,S.rv,S.trust,S.bot,S.sol,S.cn,S.wit,S.dig,S.fixed,S.fl,S.track,S.postOn,S.ev,S.ev&&evLeft()]);
+  const key=where+JSON.stringify([S.I,S.inv,S.key,S.handle,S.gear,S.stones,S.antacid,S.garden,S.thermo,S.marble,S.shards.length,dexCount(),S.notes.length,S.sold.length,S.q,S.rv,S.trust,S.bot,S.sol,S.cn,S.wit,S.dig,S.fixed,S.fl,S.fresh.length,S.ev&&evLeft()]);
   if(key===hudKey)return;hudKey=key;
   $('where').textContent=where;
   const f=$('gfill'),w=Math.min(50,Math.abs(S.I)/24*50*2.2);
@@ -253,5 +253,6 @@ function hud(){
     [S.bot.h,`산 병 ${S.bot.h}`],[S.bot.oh,`염기 병 ${S.bot.oh}`],[S.q.c1<3&&(S.cn.w||S.cn.e),`지도 조각 ${S.cn.w+S.cn.e}/2`],[S.q.c2===1,`식초 ${S.sol.acid}`],[S.q.c2===1,`설탕물 ${S.sol.neutral}`],[S.q.c2===1,`비눗물 ${S.sol.base}`]].filter(a=>a[0]).map(a=>`<span>${a[1]}</span>`).join('');
   $('inv').innerHTML=INDS.map(k=>`<span class="${S.inv[k]?'':'off'}"><i style="background:${INDC[k]}"></i>${ISH[k]} ${S.inv[k]}</span>`).join('')+items+
     `<span class="sh">균형의 파편 ${S.shards.length}/5</span><span>도감 ${dexCount()}/${NSUB}</span><span>쪽지 ${S.notes.length-S.sold.length}</span>`;
-  const gi=goalInfo(),gk=gi.k+gi.t.replace(/\d+/g,'');$('hint').innerHTML=goalHtml();if(gk!==hud.g){hud.n=hud.g!==undefined&&!!S.role;hud.g=gk}
+  $('evt').hidden=!S.ev;if(S.ev)$('evt').textContent=`돌발 퀘스트 ${evLeft()}시간 남음`;
+  const nw=unread().length;$('quests').classList.toggle('new',nw>0);$('quests').setAttribute('aria-label',nw?`퀘스트, 새 퀘스트 ${nw}개`:'퀘스트');
 }

@@ -109,7 +109,7 @@ class Lab{
     for(let i=0;i<90;i++)this.push(.03);
     this.ro=new ResizeObserver(()=>{if(cv.isConnected&&Math.abs(cv.parentNode.clientWidth-this.W)>1){this.size();this.draw()}});this.ro.observe(cv.parentNode);
     this.on(this.V);this.draw();
-    if(!RM.matches){let l=performance.now();const f=n=>{if(LB!==this||!cv.isConnected){this.ro.disconnect();return}requestAnimationFrame(f);const d=Math.min(.05,(n-l)/1000);l=n;this.step(d);this.draw()};requestAnimationFrame(f)}
+    if(!RM.matches){let l=performance.now();const f=n=>{if(LB!==this||!cv.isConnected){this.ro.disconnect();return}requestAnimationFrame(f);const d=clamp((n-l)/1000,0,.05);l=n;this.step(d);this.draw()};requestAnimationFrame(f)}
   }
   size(){
     const cv=this.cv,W=this.W=Math.max(240,cv.parentNode.clientWidth),H=this.H=Math.round(clamp(W*.6,226,Math.min(346,innerHeight*.5))),d=this.d=Math.min(2,Math.max(1,devicePixelRatio||1));

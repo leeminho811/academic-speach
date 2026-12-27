@@ -111,7 +111,7 @@ const S0=()=>({role:null,day:1,min:8*60,nextDrift:12*60,I:4,inv:{btb:0,phe:0,mo:
   q:{a1:0,a2:0,n:0,k:0,c:0,t:0,m:0,tower:0,s1:0,s2:0,s3:0,co:0,   // 0 시작 전 → 숫자가 커질수록 진행, 마지막 값이면 해결
     k1:0,k2:0,c1:0,c2:0,t2:0,h:0,j:0,s4:0},
   kState:'acid',kN:5,kc:0,dig:0,fixed:0,marble:false,thermo:false,temps:[],ci:{h:8,oh:5},cn:{w:0,e:0},doors:['acid','neutral','base'],fl:[0,0,0],sol:{acid:0,neutral:0,base:0},
-  wit:{c:0,t:0},proof:0,mail:[],postOn:false,bot:{h:0,oh:0},holes:[],ev:null,evN:0,evW:0,evT:0,evSeen:[],auto:[],track:'',
+  wit:{c:0,t:0},proof:0,mail:[],postOn:false,bot:{h:0,oh:0},holes:[],ev:null,evN:0,evW:0,evT:0,evSeen:[],auto:[],track:'',back:'',last:'',seen:[],fresh:[],sig:{},tip:0,
   aState:'base',rosa:false,ceru:false,rv:{mo:0,btb:0,phe:0},banUntil:0,keeperDay:0,bottles:null,
   shards:[],zone:'',miles:0,met:{},bossOn:false,litDay:0,coGlyph:null,quiz:0});
 const S=Object.assign(S0(),{modal:false,talk:null});

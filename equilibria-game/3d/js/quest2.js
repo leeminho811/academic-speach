@@ -426,11 +426,10 @@ function startEvent(k){
 // 이야기나 창이 끝난 틈에 알리고, 시간이 다 되면 실패로 끝낸다
 function evTick(){
   const E=S.ev;if(!E||busy())return;
-  if(E.nw){if($('shardT').hidden&&$('zoneT').hidden){E.nw=0;evTitle()}return}
+  if(E.nw){E.nw=0;if(!S.fresh.includes('ev'))S.fresh.push('ev');hudKey='';notify('ev','ev')}
   if(absMin()>=E.until)evFail();
 }
 const evLeft=()=>Math.max(0,Math.ceil((S.ev.until-absMin())/60));
-function evTitle(){const e=$('zoneT');e.innerHTML=`<b>${EV[S.ev.k].t}</b><span>돌발 퀘스트 · ${EV[S.ev.k].s}</span>`;replay(e);SFX('warn')}
 const BOT={h:['산 병','묽은 염산 30 mL · H⁺ 3개'],oh:['염기 병','묽은 수산화 나트륨 수용액 30 mL · OH⁻ 3개']};
 function evEnd(){S.evN++;S.evT=absMin()+720;S.ev=null;hudKey=''}
 function evWin(L,cam){
